@@ -1,0 +1,1091 @@
+:root {
+  --vf-bg-warm: #f7f4eb;
+  --vf-bg-ivory: #fcfaf4;
+  --vf-bg-card: #fffefa;
+  --vf-forest: #173b32;
+  --vf-forest-mid: #426753;
+  --vf-forest-panel: #20483d;
+  --vf-forest-badge: #365c4f;
+  --vf-sage-ink: #41594f;
+  --vf-sage-muted: #53665b;
+  --vf-ochre: #86552c;
+  --vf-gold: #c49a59;
+  --vf-gold-soft: #e3bc84;
+  --vf-gold-pale: #f1d5a7;
+  --vf-border: #e0dbcd;
+  --vf-border-btn: #bebdae;
+  --vf-role-teacher: #f4ebdd;
+  --vf-role-student: #e9f0e6;
+  --vf-tag-writing: #f3e7e1;
+  --vf-mindmap-bg: #f5f6ee;
+  --vf-mindmap-dot: #dfe5d6;
+  --vf-mindmap-line: #97ab9b;
+  --vf-mindmap-border: #d8ded1;
+  --vf-font-display: "Noto Serif Display", "Noto Serif", Georgia, serif;
+  --vf-font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:where(.vf-home-body) h1,
+:where(.vf-home-body) h2,
+:where(.vf-home-body) h3,
+:where(.vf-home-body) p {
+  margin: 0;
+}
+
+.vf-home-body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--vf-bg-warm);
+  color: var(--vf-forest);
+  font-family: var(--vf-font-sans);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.vf-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-left: 96px;
+  padding-right: 96px;
+}
+
+/* 01 · Điều hướng */
+.vf-navbar {
+  background-color: var(--vf-bg-ivory);
+  border-bottom: 1px solid var(--vf-border);
+  position: sticky;
+  top: 0;
+  z-index: 60;
+}
+
+.vf-navbar-inner {
+  height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.vf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--vf-forest);
+  flex-shrink: 0;
+}
+
+.vf-brand-mark {
+  width: 37px;
+  height: 37px;
+  border-radius: 8px;
+  background-color: var(--vf-forest);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.vf-brand-mark img {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+
+.vf-brand-name {
+  font-family: var(--vf-font-display);
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 32px;
+  font-variation-settings: "CTGR" 100, "wdth" 100;
+}
+
+.vf-nav {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  height: 100%;
+  margin-left: 112px;
+}
+
+.vf-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  text-decoration: none;
+  color: var(--vf-sage-muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.vf-nav-link:hover {
+  color: var(--vf-forest);
+}
+
+.vf-nav-link.is-active {
+  color: var(--vf-forest);
+  font-weight: 600;
+}
+
+.vf-nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 1px;
+  background-color: var(--vf-gold);
+}
+
+.vf-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.vf-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--vf-border-btn);
+  border-radius: 8px;
+  background: var(--vf-bg-card);
+  color: var(--vf-forest);
+  cursor: pointer;
+}
+
+/* Buttons */
+.vf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: var(--vf-font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.vf-btn:hover {
+  transform: translateY(-1px);
+}
+
+.vf-btn-arrow {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.vf-btn-primary {
+  background-color: var(--vf-forest);
+  border: 1px solid var(--vf-forest);
+  color: var(--vf-bg-card);
+  min-width: 196px;
+}
+
+.vf-btn-primary:hover {
+  background-color: #112d26;
+}
+
+.vf-btn-outline {
+  background-color: transparent;
+  border: 1px solid var(--vf-border-btn);
+  color: var(--vf-forest);
+  min-width: 190px;
+}
+
+.vf-btn-outline:hover {
+  background-color: var(--vf-bg-card);
+  border-color: var(--vf-forest);
+}
+
+/* Eyebrow & Section headings */
+.vf-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 1.55px;
+  color: var(--vf-ochre);
+  text-transform: uppercase;
+}
+
+.vf-eyebrow-line {
+  width: 24px;
+  height: 1px;
+  background-color: var(--vf-gold);
+  flex-shrink: 0;
+}
+
+.vf-section-title {
+  font-family: var(--vf-font-display);
+  font-size: 41px;
+  font-weight: 400;
+  line-height: 55px;
+  letter-spacing: -0.6px;
+  color: var(--vf-forest);
+  margin-top: 7px;
+  font-variation-settings: "CTGR" 100, "wdth" 100;
+}
+
+.vf-section-desc {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 23px;
+  color: var(--vf-sage-ink);
+  margin-top: 5px;
+}
+
+/* 02 · Giới thiệu VănFlow */
+.vf-hero {
+  background-color: var(--vf-bg-warm);
+  padding-top: 50px;
+  padding-bottom: 39px;
+}
+
+.vf-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 556px;
+  gap: 48px;
+  align-items: start;
+}
+
+.vf-hero-intro {
+  padding-top: 15px;
+}
+
+.vf-hero-title {
+  margin-top: 24px;
+  font-family: var(--vf-font-display);
+  font-size: 62px;
+  font-weight: 400;
+  line-height: 74px;
+  letter-spacing: -1.5px;
+  color: var(--vf-forest);
+  font-variation-settings: "CTGR" 100, "wdth" 100;
+}
+
+.vf-hero-title-accent {
+  display: block;
+  color: var(--vf-forest-mid);
+  letter-spacing: -1.6px;
+}
+
+.vf-hero-subtitle {
+  margin-top: 25px;
+  max-width: 517px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 29px;
+  color: var(--vf-sage-ink);
+}
+
+.vf-hero-cta {
+  margin-top: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.vf-hero-visual {
+  width: 556px;
+  max-width: 100%;
+}
+
+.vf-illustration-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 556 / 396;
+  background-color: var(--vf-forest);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.vf-illus-layer {
+  position: absolute;
+}
+
+.vf-illus-layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.vf-illus-bg {
+  inset: 0;
+}
+
+.vf-illus-arches {
+  inset: 13.99% 16.01% 14.61% 16.81%;
+}
+
+.vf-illus-arches-inner {
+  position: absolute;
+  inset: -0.15% -0.11% -0.11% -0.11%;
+}
+
+.vf-illus-stars {
+  inset: 11.74% 12.32% 14.14% 12.95%;
+}
+
+.vf-illus-right-botanical {
+  inset: 23.23% 8.81% 21.21% 76.98%;
+}
+
+.vf-illus-right-botanical-inner {
+  position: absolute;
+  inset: -0.25% -0.53% -0.27% -0.76%;
+}
+
+.vf-illus-left-botanical {
+  inset: 45.96% 75.72% 19.7% 8.06%;
+}
+
+.vf-illus-left-botanical-inner {
+  position: absolute;
+  inset: 0 -0.67% -0.44% 0;
+}
+
+.vf-illus-book-cover {
+  inset: 28.79% 18.35% 19.44% 19.42%;
+}
+
+.vf-illus-book-cover-inner {
+  position: absolute;
+  inset: -0.49% -0.29%;
+}
+
+.vf-illus-page-block {
+  inset: 27.02% 19.6% 21.48% 20.5%;
+}
+
+.vf-illus-page-block-inner {
+  position: absolute;
+  inset: -0.27% -0.18% -0.29% -0.18%;
+}
+
+.vf-illus-bookmark {
+  inset: 68.18% 39.75% 11.62% 53.96%;
+}
+
+.vf-illus-bookmark-inner {
+  position: absolute;
+  inset: -0.63% -1.43%;
+}
+
+.vf-illus-open-pages {
+  top: 25%;
+  right: 21.22%;
+  bottom: 25.25%;
+  left: 21.4%;
+}
+
+.vf-illus-open-pages-inner {
+  position: absolute;
+  inset: -0.36% -0.22%;
+}
+
+.vf-illus-engraved {
+  inset: 29.04% 23.2% 26.52% 21.94%;
+}
+
+.vf-illus-engraved-inner {
+  position: absolute;
+  inset: -0.18% -0.11%;
+}
+
+.vf-hero-caption {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vf-hero-caption-left {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 1.55px;
+  color: var(--vf-ochre);
+}
+
+.vf-hero-caption-right {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 1.1px;
+  color: var(--vf-sage-muted);
+  padding-right: 14px;
+}
+
+/* 03 · Lối vào theo vai trò */
+.vf-roles-section {
+  background-color: var(--vf-bg-ivory);
+  border-top: 1px solid var(--vf-border);
+  padding-top: 42px;
+  padding-bottom: 42px;
+}
+
+.vf-roles-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.vf-role-card {
+  border: 1px solid var(--vf-border);
+  border-radius: 13px;
+  padding: 20px 24px 20px;
+  min-height: 199px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.vf-role-card:hover {
+  border-color: var(--vf-border-btn);
+  transform: translateY(-2px);
+}
+
+.vf-role-card--teacher {
+  background-color: var(--vf-role-teacher);
+}
+
+.vf-role-card--student {
+  background-color: var(--vf-role-student);
+}
+
+.vf-role-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 1.55px;
+  color: var(--vf-ochre);
+}
+
+.vf-role-title {
+  margin-top: 6px;
+  font-family: var(--vf-font-display);
+  font-size: 29px;
+  font-weight: 400;
+  line-height: 39px;
+  color: var(--vf-forest);
+  font-variation-settings: "CTGR" 100, "wdth" 100;
+}
+
+.vf-role-desc {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--vf-sage-ink);
+}
+
+.vf-chip-row {
+  margin-top: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.vf-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background-color: var(--vf-bg-card);
+  color: var(--vf-forest);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
+}
+
+.vf-role-link {
+  margin-top: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--vf-font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--vf-forest);
+  cursor: pointer;
+  text-decoration: none;
+  align-self: flex-start;
+}
+
+.vf-role-link:hover {
+  text-decoration: underline;
+}
+
+/* 04 · Xem trước học liệu */
+.vf-preview-section {
+  background-color: var(--vf-bg-warm);
+  border-top: 1px solid var(--vf-border);
+  padding-top: 42px;
+  padding-bottom: 49px;
+}
+
+.vf-preview-grid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 812fr) minmax(0, 416fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.vf-work-map-card {
+  background-color: var(--vf-bg-card);
+  border: 1px solid var(--vf-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.vf-work-map-head {
+  padding: 18px 22px 15px;
+  border-bottom: 1px solid var(--vf-border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vf-work-map-title {
+  margin-top: 7px;
+  font-family: var(--vf-font-display);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 37px;
+  color: var(--vf-forest);
+  font-variation-settings: "CTGR" 100, "wdth" 100;
+}
+
+.vf-work-map-author {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--vf-sage-muted);
+}
+
+.vf-genre-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 27px;
+  padding: 0 10px;
+  margin-top: 5px;
+  margin-right: 17px;
+  border-radius: 6px;
+  background-color: var(--vf-role-teacher);
+  color: var(--vf-ochre);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.vf-mindmap-wrap {
+  padding: 13px 14px;
+  flex: 1;
+}
+
+.vf-mindmap-canvas {
+  position: relative;
+  height: 210px;
+  border-radius: 10px;
+  background-color: var(--vf-mindmap-bg);
+  background-image: radial-gradient(var(--vf-mindmap-dot) 1.25px, transparent 1.25px);
+  background-size: 30px 30px;
+  background-position: 15px 15px;
+}
+
+.vf-mindmap-line {
+  position: absolute;
+  background-color: var(--vf-mindmap-line);
+}
+
+.vf-line-1 { left: 28.83%; top: 104px; width: 9.31%; height: 2px; }
+.vf-line-2 { left: 33.16%; top: 51px; width: 2px; height: 109px; }
+.vf-line-3 { left: 28.83%; top: 51px; width: 4.46%; height: 2px; }
+.vf-line-4 { left: 28.83%; top: 158px; width: 4.46%; height: 2px; }
+.vf-line-5 { left: 62.24%; top: 104px; width: 8.8%; height: 2px; }
+.vf-line-6 { left: 66.58%; top: 51px; width: 2px; height: 109px; }
+.vf-line-7 { left: 66.71%; top: 51px; width: 4.34%; height: 2px; }
+.vf-line-8 { left: 66.71%; top: 158px; width: 4.34%; height: 2px; }
+
+.vf-mindmap-node {
+  position: absolute;
+  width: 25.77%;
+  height: 58px;
+  border: 1px solid var(--vf-mindmap-border);
+  border-radius: 8px;
+  padding: 8px 11px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--vf-font-sans);
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vf-mindmap-node:hover {
+  border-color: var(--vf-forest);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(23, 59, 50, 0.08);
+}
+
+.vf-mindmap-node.is-selected {
+  border-color: var(--vf-forest);
+  box-shadow: 0 0 0 2px rgba(23, 59, 50, 0.15);
+}
+
+.vf-node-tl { left: 3.06%; top: 23px; background-color: var(--vf-bg-card); }
+.vf-node-bl { left: 3.06%; top: 130px; background-color: var(--vf-role-student); }
+.vf-node-tr { left: 71.05%; top: 23px; background-color: var(--vf-role-teacher); }
+.vf-node-br { left: 71.05%; top: 130px; background-color: var(--vf-bg-card); }
+
+.vf-node-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--vf-forest);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vf-node-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--vf-sage-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vf-mindmap-center {
+  position: absolute;
+  left: 38.01%;
+  top: 77px;
+  width: 24.36%;
+  height: 56px;
+  border-radius: 11px;
+  background-color: var(--vf-forest);
+  border: none;
+  color: var(--vf-bg-card);
+  font-family: var(--vf-font-display);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 29px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-variation-settings: "CTGR" 100, "wdth" 100;
+  transition: background-color 0.15s ease;
+}
+
+.vf-mindmap-center:hover {
+  background-color: #112d26;
+}
+
+.vf-practice-panel {
+  background-color: var(--vf-forest);
+  border-radius: 14px;
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.vf-practice-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 1.55px;
+  color: var(--vf-gold-soft);
+}
+
+.vf-practice-list {
+  margin-top: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.vf-practice-item {
+  width: 100%;
+  background-color: var(--vf-forest-panel);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 13px 14px 13px 13px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--vf-font-sans);
+  min-height: 120px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.vf-practice-item:hover {
+  border-color: rgba(227, 188, 132, 0.45);
+  background-color: #245044;
+}
+
+.vf-practice-num {
+  width: 30px;
+  height: 26px;
+  border-radius: 5px;
+  background-color: var(--vf-forest-badge);
+  color: var(--vf-gold-pale);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.vf-practice-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 23px;
+  color: var(--vf-bg-card);
+}
+
+.vf-practice-desc {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #e0ece2;
+}
+
+.vf-practice-meta {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--vf-gold-soft);
+}
+
+/* 05 · Thư viện học liệu */
+.vf-library-section {
+  background-color: var(--vf-bg-ivory);
+  border-top: 1px solid var(--vf-border);
+  padding-top: 40px;
+  padding-bottom: 46px;
+}
+
+.vf-library-grid {
+  margin-top: 19px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.vf-material-card {
+  background-color: var(--vf-bg-card);
+  border: 1px solid var(--vf-border);
+  border-radius: 12px;
+  padding: 15px 17px 19px;
+  min-height: 195px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vf-material-card:hover {
+  border-color: var(--vf-border-btn);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(23, 59, 50, 0.06);
+}
+
+.vf-material-tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
+  color: var(--vf-forest);
+}
+
+.vf-tag--read { background-color: var(--vf-role-student); }
+.vf-tag--poem { background-color: var(--vf-role-teacher); }
+.vf-tag--write { background-color: var(--vf-tag-writing); }
+
+.vf-material-title {
+  margin-top: 9px;
+  font-family: var(--vf-font-display);
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 35px;
+  color: var(--vf-forest);
+  font-variation-settings: "CTGR" 100, "wdth" 100;
+}
+
+.vf-material-sub {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--vf-sage-muted);
+}
+
+.vf-material-divider {
+  margin-top: 9px;
+  margin-bottom: 12px;
+  height: 1px;
+  background-color: var(--vf-border);
+}
+
+.vf-material-prompt {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: var(--vf-sage-ink);
+}
+
+/* 06 · Chân trang */
+.vf-footer {
+  background-color: var(--vf-bg-warm);
+  border-top: 1px solid var(--vf-border);
+  margin-top: auto;
+}
+
+.vf-footer-inner {
+  min-height: 81px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.vf-footer-left {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.vf-footer-brand {
+  font-family: var(--vf-font-display);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 32px;
+  color: var(--vf-forest);
+  text-decoration: none;
+  font-variation-settings: "CTGR" 100, "wdth" 100;
+}
+
+.vf-footer-tagline {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--vf-sage-ink);
+}
+
+.vf-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--vf-sage-ink);
+}
+
+.vf-footer-links a {
+  color: var(--vf-sage-ink);
+  text-decoration: none;
+}
+
+.vf-footer-links a:hover {
+  color: var(--vf-forest);
+  text-decoration: underline;
+}
+
+.vf-footer-sep {
+  color: var(--vf-sage-muted);
+}
+
+/* Interactive Modal */
+.vf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 59, 50, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 120;
+}
+
+.vf-modal-backdrop.is-open {
+  display: flex;
+}
+
+.vf-modal {
+  width: 100%;
+  max-width: 560px;
+  background: var(--vf-bg-card);
+  border: 1px solid var(--vf-border);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 20px 44px rgba(23, 59, 50, 0.22);
+}
+
+.vf-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--vf-border);
+}
+
+.vf-modal-title {
+  font-family: var(--vf-font-display);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 32px;
+  color: var(--vf-forest);
+  margin-top: 4px;
+}
+
+.vf-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--vf-border);
+  background: var(--vf-bg-ivory);
+  color: var(--vf-forest);
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.vf-modal-body {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--vf-sage-ink);
+}
+
+.vf-modal-list {
+  margin-top: 12px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vf-quiz-options {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vf-quiz-option {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--vf-border);
+  background: var(--vf-bg-ivory);
+  color: var(--vf-forest);
+  font-family: var(--vf-font-sans);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.vf-quiz-option:hover {
+  border-color: var(--vf-forest);
+}
+
+.vf-quiz-option.is-correct {
+  background: var(--vf-role-student);
+  border-color: #1f7a4c;
+  color: #173b32;
+  font-weight: 600;
+}
+
+.vf-quiz-option.is-wrong {
+  background: #fee4e2;
+  border-color: #b42318;
+  color: #7a271a;
+}
+
+.vf-quiz-feedback {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--vf-role-teacher);
+  color: var(--vf-forest);
+  font-size: 13px;
+  display: none;
+}
+
+.vf-quiz-feedback.is-visible {
+  display: block;
+}
+
+.vf-modal-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
