@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xem trước tác phẩm — Vợ Nhặt · VănFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314432f'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23f3efe4'%3E❖%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <main class="page">
+    <div class="container wide">
+      <div class="page-head">
+        <div class="crumb mb-2"><a href="index.html">Trang chủ</a><span class="sep">/</span><span>Xem trước tác phẩm</span><span class="sep">/</span><b>Vợ Nhặt</b></div>
+        <div class="row between wrap">
+          <div>
+            <div class="row wrap mb-1"><span class="badge peach">Truyện ngắn</span><span class="badge gray">Ngữ văn 12</span><span class="badge">Bản xem trước</span></div>
+            <h1 class="display">Vợ Nhặt <span class="muted" style="font-size:20px;font-weight:400">· Kim Lân</span></h1>
+            <p class="lede mt-1">Đọc văn bản có chú giải, theo dõi quan hệ nhân vật và dòng sự kiện. Đăng ký để tạo tài khoản học sinh hoặc giáo viên.</p>
+          </div>
+          <div class="row wrap">
+            <a class="btn btn-outline" href="#vp-char-map">Bản đồ nhân vật ↓</a>
+            <a class="btn btn-primary" href="register.html">Đăng ký học miễn phí →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid main-aside">
+        <div class="card card-pad lg" id="vp-reading"></div>
+
+        <div class="col" style="gap:20px">
+          <div class="card card-pad">
+            <div class="row between wrap mb-2">
+              <div><p class="eyebrow mb-0">Bản đồ nhân vật</p><h3 class="display" style="font-size:20px">Quan hệ trong tác phẩm</h3></div>
+              <span class="badge">Tương tác</span>
+            </div>
+            <div id="vp-char-map"></div>
+            <p class="small muted mt-2 mb-0">Bấm vào nhân vật để xem hồ sơ; rê chuột để xem chú giải nhanh.</p>
+          </div>
+
+          <div class="card card-pad">
+            <p class="eyebrow mb-1">Dòng sự kiện</p>
+            <h3 class="display mb-2" style="font-size:20px">Bốn chặng của câu chuyện</h3>
+            <div id="vp-timeline"></div>
+            <div id="vp-event-detail" class="mt-2"></div>
+          </div>
+
+          <div class="card dark card-pad">
+            <p class="eyebrow">Mở khóa toàn bộ học liệu</p>
+            <h3 class="serif" style="font-size:20px;color:#fff">Học sâu hơn với tài khoản học sinh</h3>
+            <ul class="list-clean mt-2" style="color:#dfe8dd">
+              <li style="border-color:rgba(255,255,255,.14)">🌿 Trình lập dàn ý 3 bước kéo thả</li>
+              <li style="border-color:rgba(255,255,255,.14)">✍️ Bàn viết bài & phản hồi theo rubric</li>
+              <li style="border-color:rgba(255,255,255,.14)">✓ Quiz giải thích từng đáp án</li>
+            </ul>
+            <a class="btn btn-primary btn-block mt-2" href="register.html">Tạo tài khoản →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/modules/mindmap.js"></script>
+  <script src="js/modules/workview.js"></script>
+  <script>
+    VF.initPage();
+    const work = API._db().works.find(w => w.id === "w-vo-nhat");
+
+    const reading = WorkView.renderReading(VF.qs("#vp-reading"), work, {});
+
+    // Bản đồ nhân vật
+    const charNodes = API.nodesByWork(work.id, "character");
+    const charEdges = API.edgesByWork(work.id).filter(e => charNodes.some(n => n.id === e.from));
+    MindMap.render(VF.qs("#vp-char-map"), {
+      nodes: charNodes, edges: charEdges,
+      onSelect(n) {
+        const ch = API._db().characters.find(c => c.id === n.charId);
+        if (!ch) return;
+        VF.openDrawer({
+          eyebrow: "Hồ sơ nhân vật", title: ch.name,
+          body: '<p class="muted small">' + VF.esc(ch.role) + "</p>" +
+            '<div class="row wrap mb-2">' + ch.traits.map(t => '<span class="chip">' + VF.esc(t) + "</span>").join("") + "</div>" +
+            '<p style="font-size:15px;line-height:1.8">' + VF.esc(ch.detail) + "</p>" +
+            '<div class="panel-note green mt-2"><span class="label">Quan hệ</span>' + ch.relations.map(r => {
+              const target = API._db().characters.find(c => c.id === r.to);
+              return VF.esc(r.label) + " → " + VF.esc(target ? target.name : "");
+            }).join("<br>") + "</div>"
+        });
+      }
+    });
+
+    // Dòng sự kiện
+    const events = API.nodesByWork(work.id, "event").sort((a, b) => a.seq - b.seq);
+    function showEvent(e, shouldScroll) {
+      MindMap.renderTimeline(VF.qs("#vp-timeline"), events, { activeId: e.id, onSelect: ev => showEvent(ev, true) });
+      VF.qs("#vp-event-detail").innerHTML = '<div class="panel-note peach"><span class="label">Sự kiện ' + String(e.seq).padStart(2, "0") + " · " + VF.esc(e.label) + "</span>" + VF.esc(e.detail) + "</div>";
+      if (shouldScroll) reading.scrollTo(e.sectionId);
+    }
+    showEvent(events[0], false);
+  </script>
+</body>
+</html>
