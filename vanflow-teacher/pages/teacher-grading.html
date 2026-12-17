@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VănFlow · Giáo viên — Chấm bài viết</title>
+  <meta name="description" content="Chấm bài viết của học sinh theo rubric 3 tiêu chí trên thang 10, viết nhận xét và khóa điểm khi đề hết hạn.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Display:opsz,wdth,wght@6..72,100,400;6..72,100,600&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/teacher.css">
+</head>
+<body class="vf-teacher-body">
+
+  <header class="vf-teacher-nav">
+    <div class="vf-container vf-teacher-nav-inner"></div>
+  </header>
+
+  <main class="vf-t-main">
+    <div class="vf-container">
+
+      <div class="vf-t-page-head">
+        <div>
+          <p class="vf-t-kicker">Rubric 3 tiêu chí · thang 10</p>
+          <h1 class="vf-t-title">Chấm bài viết</h1>
+          <p class="vf-t-subtitle">Điểm mỗi tiêu chí cộng lại đúng bằng tổng điểm học sinh nhìn thấy ở trang Viết bài. Nhận xét là bắt buộc trước khi khóa điểm.</p>
+        </div>
+        <div class="vf-t-tools">
+          <select class="vf-t-select" id="taskFilter" style="width:260px"></select>
+          <div class="vf-t-filters" id="statusFilters" role="group" aria-label="Lọc theo trạng thái chấm"></div>
+        </div>
+      </div>
+
+      <div id="alertArea"></div>
+
+      <div class="vf-t-grade-layout">
+
+        <div class="vf-t-stack">
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Hàng đợi chấm bài</h2>
+                <p class="vf-t-panel-sub" id="queueSub">Đang tải…</p>
+              </div>
+              <span class="vf-t-tag vf-t-tag--gold" id="queueCount">—</span>
+            </div>
+            <div class="vf-t-panel-body" id="queueArea"></div>
+          </section>
+
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title" id="essayTitle">Bài viết</h2>
+                <p class="vf-t-panel-sub" id="essaySub">Chọn một bài trong hàng đợi.</p>
+              </div>
+              <div class="vf-t-tools" id="essayTags"></div>
+            </div>
+            <div class="vf-t-panel-body">
+              <div id="essayArea"></div>
+              <details id="outlineRef" style="margin-top:0.9rem">
+                <summary style="font-size:0.84rem;font-weight:600;color:var(--vf-forest);cursor:pointer">Xem dàn ý gốc để đối chiếu</summary>
+                <div class="vf-t-rubric-mini" id="outlineRefBody" style="margin-top:0.6rem"></div>
+              </details>
+            </div>
+          </section>
+        </div>
+
+        <aside class="vf-t-stack vf-t-grade-side">
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Cho điểm</h2>
+                <p class="vf-t-panel-sub" id="gradeModeNote">Chưa chọn bài.</p>
+              </div>
+            </div>
+            <div class="vf-t-panel-body">
+              <div class="vf-t-rubric" id="rubricArea"></div>
+
+              <div class="vf-t-total" style="margin-top:1rem">
+                <div>
+                  <p class="vf-t-total-label">Tổng điểm</p>
+                  <p class="vf-t-band" id="bandNote">—</p>
+                </div>
+                <p class="vf-t-total-value" id="totalValue">0.0<small>/10</small></p>
+              </div>
+
+              <div class="vf-t-field" style="margin-top:1.1rem">
+                <label class="vf-t-field-label" for="feedbackInput">Nhận xét <span class="is-required">*</span></label>
+                <textarea class="vf-t-textarea" id="feedbackInput" placeholder="Nêu 1 điểm tốt, 1 điểm cần sửa và 1 hành động cụ thể."></textarea>
+                <p class="vf-t-field-hint"><span id="feedbackCount">0</span>/15 ký tự tối thiểu</p>
+                <p class="vf-t-error" id="feedbackError"></p>
+                <div class="vf-t-filters" id="commentChips" style="margin-top:0.5rem"></div>
+              </div>
+
+              <div class="vf-t-ol-actions">
+                <button type="button" class="vf-t-btn" id="resetScoresBtn">Về mức đã lưu</button>
+                <button type="button" class="vf-t-btn vf-t-btn--primary" id="saveGradeBtn" disabled>Lưu điểm &amp; phản hồi</button>
+              </div>
+              <p class="vf-t-panel-sub" id="saveNote" style="margin-top:0.6rem"></p>
+            </div>
+          </section>
+
+          <section class="vf-t-panel vf-t-panel--dark">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Thang rubric</h2>
+                <p class="vf-t-panel-sub">Áp dụng thống nhất cho mọi lớp.</p>
+              </div>
+            </div>
+            <div class="vf-t-panel-body" id="scaleArea"></div>
+          </section>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="vf-t-foot">
+    <div class="vf-container vf-t-foot-inner"></div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/teacher-shell.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var teacher = VT.getTeacher();
+    VT.renderFooter('<a href="teacher-dashboard.html">Về Dashboard</a> ·');
+
+    var RUBRIC = [
+      { key: "content", name: "Nội dung & lập luận", max: 4, desc: "Luận điểm đúng trọng tâm, có hệ thống ý, không lạc đề." },
+      { key: "structure", name: "Kết cấu & diễn đạt", max: 3, desc: "Ba phần mạch lạc, đoạn văn có câu chủ đề, diễn đạt trong sáng." },
+      { key: "evidence", name: "Dẫn chứng & chi tiết", max: 3, desc: "Trích dẫn chính xác, phân tích chi tiết chứ không kể lại." }
+    ];
+    var MIN_FEEDBACK = 15;
+
+    var COMMENTS = [
+      "Ý tốt nhưng còn liệt kê, thiếu bước giải thích.",
+      "Nên tách riêng chi tiết đắt thành một đoạn văn.",
+      "Dẫn chứng chưa sát luận điểm đang nêu.",
+      "Cách mở bài trực tiếp, hiệu quả.",
+      "Liên hệ kết bài thuyết phục."
+    ];
+
+    var state = { status: "all", taskId: "all", currentId: null, scores: null, feedback: "", dirty: false, saving: false };
+
+    var els = {
+      alert: document.getElementById("alertArea"),
+      queue: document.getElementById("queueArea"),
+      essay: document.getElementById("essayArea"),
+      rubric: document.getElementById("rubricArea"),
+      feedback: document.getElementById("feedbackInput"),
+      feedbackError: document.getElementById("feedbackError"),
+      save: document.getElementById("saveGradeBtn"),
+      reset: document.getElementById("resetScoresBtn"),
+      total: document.getElementById("totalValue"),
+      band: document.getElementById("bandNote"),
+      note: document.getElementById("saveNote"),
+      mode: document.getElementById("gradeModeNote")
+    };
+
+    function students() { return VT.studentsOf(teacher); }
+    function studentIds() { return students().map(function (s) { return Number(s.id); }); }
+
+    function allSubs() {
+      var ids = studentIds();
+      return VanFlowAPI.getAll("essaySubmissions").filter(function (s) {
+        return ids.indexOf(Number(s.studentId)) !== -1;
+      });
+    }
+
+    function taskOf(id) { return VanFlowAPI.findById("writingTasks", id); }
+
+    function queue() {
+      return allSubs().filter(function (s) {
+        if (state.status !== "all" && s.status !== state.status) return false;
+        if (state.taskId !== "all" && Number(s.taskId) !== Number(state.taskId)) return false;
+        return true;
+      }).sort(function (a, b) {
+        if (a.status !== b.status) return a.status === "pending" ? -1 : 1;
+        return String(b.submittedAt).localeCompare(String(a.submittedAt));
+      });
+    }
+
+    /* ---------- FILTER ---------- */
+
+    function paintFilters() {
+      var tasks = VanFlowAPI.getAll("writingTasks");
+      document.getElementById("taskFilter").innerHTML = '<option value="all">Mọi đề bài</option>' +
+        tasks.map(function (t) {
+          return '<option value="' + t.id + '"' + (String(t.id) === String(state.taskId) ? " selected" : "") + ">" +
+            VT.escapeHTML(t.title.length > 40 ? t.title.slice(0, 39) + "…" : t.title) + "</option>";
+        }).join("");
+
+      var subs = allSubs();
+      var defs = [
+        ["all", "Tất cả", subs.length],
+        ["pending", "Chờ chấm", subs.filter(function (s) { return s.status === "pending"; }).length],
+        ["graded", "Đã chấm", subs.filter(function (s) { return s.status === "graded"; }).length]
+      ];
+      document.getElementById("statusFilters").innerHTML = defs.map(function (d) {
+        return '<button type="button" class="vf-t-pill' + (state.status === d[0] ? " is-active" : "") +
+          '" data-status="' + d[0] + '">' + d[1] + " (" + d[2] + ")</button>";
+      }).join("");
+    }
+
+    /* ---------- HÀNG ĐỢI ---------- */
+
+    function paintQueue() {
+      var list = queue();
+      document.getElementById("queueCount").textContent = list.length + " bài";
+      document.getElementById("queueSub").textContent = "Lớp " + teacher.className + " · " + students().length + " học sinh";
+
+      if (!list.length) {
+        VT.renderEmpty(els.queue, "Không có bài trong bộ lọc",
+          allSubs().length
+            ? "Đổi bộ lọc đề bài hoặc trạng thái để xem các bài khác."
+            : "Lớp bạn chưa nhận bài nộp nào. Học sinh nộp ở trang Viết bài.",
+          '<a href="teacher-assignment.html" class="vf-t-btn vf-t-btn--sm">Giao đề mới</a>');
+        return;
+      }
+
+      els.queue.innerHTML = '<div class="vf-t-queue">' + list.map(function (s) {
+        var t = taskOf(s.taskId);
+        var locked = t && t.status === "closed" && s.status === "graded";
+        return '<button type="button" class="vf-t-queue-item' + (Number(s.id) === Number(state.currentId) ? " is-active" : "") +
+          '" data-sub="' + s.id + '">' +
+          '<span class="vf-t-queue-name">' + VT.escapeHTML(s.studentName) + "</span>" +
+          VT.statusTag(s.status) +
+          '<span class="vf-t-queue-meta">' + VT.escapeHTML(t ? t.title : "Đề đã xóa") + " · nộp " + VT.fmtDate(s.submittedAt) +
+          " · " + VT.countWords(s.content) + " từ" + (s.score !== null && s.score !== undefined ? " · " + Number(s.score).toFixed(1) + "/10" : "") +
+          "</span></button>";
+      }).join("") + "</div>";
+    }
+
+    /* ---------- BÀI VIẾT ---------- */
+
+    function loadSubmission(id) {
+      var sub = VanFlowAPI.findById("essaySubmissions", id);
+      if (!sub || studentIds().indexOf(Number(sub.studentId)) === -1) {
+        VT.renderError(els.essay, "Không tìm thấy bài nộp #" + id + " thuộc lớp " + teacher.className + ".", function () {
+          history.replaceState(null, "", location.pathname);
+          selectFirst();
+        }, "Chọn bài khác");
+        state.currentId = null;
+        paintRubric();
+        return;
+      }
+
+      state.currentId = sub.id;
+      var task = taskOf(sub.taskId);
+      var work = task ? VanFlowAPI.findById("works", task.workId) : null;
+      var words = VT.countWords(sub.content);
+
+      document.getElementById("essayTitle").textContent = sub.studentName;
+      document.getElementById("essaySub").textContent = (task ? task.title : "Đề đã xóa") +
+        (work ? " · " + work.title + " — " + work.author : "") + " · nộp " + VT.fmtDate(sub.submittedAt);
+
+      var tags = [VT.statusTag(sub.status)];
+      if (task && task.minWords && words < task.minWords) {
+        tags.push('<span class="vf-t-tag vf-t-tag--danger">Dưới ' + task.minWords + " từ</span>");
+      }
+      if (task && task.status === "closed") tags.push('<span class="vf-t-tag vf-t-tag--muted">Đề đã khóa</span>');
+      var late = task && VT.daysLeft(task.dueDate) !== null && String(sub.submittedAt) > String(task.dueDate);
+      if (late) tags.push('<span class="vf-t-tag vf-t-tag--gold">Nộp muộn</span>');
+      document.getElementById("essayTags").innerHTML = tags.join("");
+
+      var paras = String(sub.content || "").split(/\n+/).filter(function (p) { return p.trim(); });
+      if (!paras.length) {
+        VT.renderEmpty(els.essay, "Bài nộp rỗng", "Học sinh lưu đề nhưng chưa viết nội dung nào.");
+      } else {
+        els.essay.innerHTML = '<div class="vf-t-essay">' + paras.map(function (p) {
+          return "<p>" + VT.escapeHTML(p.trim()) + "</p>";
+        }).join("") + "</div>" +
+          '<p class="vf-t-essay-note">' + words + " từ · " + paras.length + " đoạn. Bài hiển thị nguyên văn như học sinh nộp.</p>";
+      }
+
+      var master = VanFlowAPI.getAll("outlines").filter(function (o) {
+        return work && Number(o.workId) === Number(work.id) && !o.studentId;
+      })[0];
+      document.getElementById("outlineRef").hidden = !master;
+      if (master) {
+        document.getElementById("outlineRefBody").innerHTML = (master.sections || []).map(function (s, i) {
+          return '<div class="vf-t-rubric-mini-row"><span style="min-width:70px;color:var(--vf-forest);font-weight:600">' +
+            (i + 1) + ". " + VT.escapeHTML(s.label) + "</span><span>" + VT.escapeHTML(s.point) + "</span></div>";
+        }).join("");
+      }
+
+      state.scores = {
+        content: Number(sub.rubric && sub.rubric.content) || 0,
+        structure: Number(sub.rubric && sub.rubric.structure) || 0,
+        evidence: Number(sub.rubric && sub.rubric.evidence) || 0
+      };
+      state.savedScores = Object.assign({}, state.scores);
+      state.feedback = sub.feedback || "";
+      els.feedback.value = state.feedback;
+      state.dirty = false;
+      state.savedFeedback = state.feedback;
+
+      paintRubric();
+      paintQueue();
+    }
+
+    /* ---------- RUBRIC ---------- */
+
+    function isLocked() {
+      var sub = VanFlowAPI.findById("essaySubmissions", state.currentId);
+      var task = sub ? taskOf(sub.taskId) : null;
+      return !!sub && sub.status === "graded" && !!task && task.status === "closed";
+    }
+
+    function total() {
+      if (!state.scores) return 0;
+      return RUBRIC.reduce(function (a, r) { return a + Number(state.scores[r.key] || 0); }, 0);
+    }
+
+    function bandOf(score) {
+      if (score >= 9) return "Giỏi — sát dàn ý gốc, diễn đạt có hình ảnh";
+      if (score >= 7) return "Khá — lập luận rõ, cần sâu hơn ở phần giải thích";
+      if (score >= 5) return "Trung bình khá — đúng hướng nhưng còn liệt kê";
+      if (score > 0) return "Chưa đạt — lạc ý hoặc thiếu dẫn chứng";
+      return "Chưa cho điểm";
+    }
+
+    function paintRubric() {
+      var locked = isLocked();
+      var hasCurrent = !!state.currentId;
+      var disabled = !hasCurrent || locked;
+
+      els.mode.textContent = !hasCurrent ? "Chưa chọn bài."
+        : locked ? "Đề đã khóa — chỉ xem lại điểm, không sửa được."
+        : hasCurrent ? "Đang chấm trực tiếp." : "";
+
+      if (!hasCurrent) {
+        els.rubric.innerHTML = '<p class="vf-t-panel-sub">Chọn một bài trong hàng đợi bên trái để mở bảng điểm.</p>';
+        els.total.innerHTML = '0.0<small>/10</small>';
+        els.band.textContent = "—";
+        els.save.disabled = true;
+        els.reset.disabled = true;
+        els.feedback.disabled = true;
+        return;
+      }
+
+      els.rubric.innerHTML = RUBRIC.map(function (r) {
+        var val = state.scores[r.key];
+        return '<div class="vf-t-crit' + (disabled ? " is-locked" : "") + '">' +
+          '<div class="vf-t-crit-head"><span class="vf-t-crit-name">' + r.name + "</span>" +
+          '<span class="vf-t-crit-val">' + val.toFixed(1) + "<small>/" + r.max + "</small></span></div>" +
+          '<p class="vf-t-crit-desc">' + r.desc + "</p>" +
+          '<input class="vf-t-range" type="range" min="0" max="' + r.max + '" step="0.1" value="' + val +
+          '" data-crit="' + r.key + '"' + (disabled ? " disabled" : "") + ' aria-label="' + r.name + '">' +
+          '<div class="vf-t-scale"><span>0</span><span>' + (r.max / 2).toFixed(1) + "</span><span>" + r.max + "</span></div>" +
+          "</div>";
+      }).join("");
+
+      document.getElementById("scaleArea").innerHTML = RUBRIC.map(function (r) {
+        return '<div class="vf-t-stat-row"><span class="vf-t-stat-name">' + r.name + "</span>" +
+          '<span class="vf-t-stat-track"><span class="vf-t-stat-fill" style="width:' + (r.max * 10) + '%"></span></span>' +
+          '<span class="vf-t-stat-num">' + r.max + " điểm</span></div>";
+      }).join("") + '<p class="vf-t-panel-sub" style="margin-top:0.7rem">Tổng tối đa 4 + 3 + 3 = 10. Học sinh thấy đúng ba con số này ở trang Viết bài.</p>';
+
+      els.feedback.disabled = disabled;
+      els.reset.disabled = disabled;
+      updateTotal();
+      updateSaveState();
+    }
+
+    function updateTotal() {
+      var t = total();
+      els.total.innerHTML = t.toFixed(1) + "<small>/10</small>";
+      els.band.textContent = bandOf(t);
+    }
+
+    function updateSaveState() {
+      var locked = isLocked();
+      var changed = state.dirty && !locked;
+      els.save.disabled = !changed || state.saving;
+      document.getElementById("feedbackCount").textContent = els.feedback.value.trim().length;
+
+      if (state.saving) els.note.textContent = "Đang ghi điểm vào kho dữ liệu…";
+      else if (locked) els.note.textContent = "Vô hiệu hóa: đề đã đóng nên điểm được khóa sổ.";
+      else if (!state.dirty) els.note.textContent = state.currentId ? "Điểm đang khớp với bản đã lưu." : "";
+      else els.note.textContent = "Có thay đổi chưa lưu.";
+    }
+
+    /* ---------- LƯU ---------- */
+
+    function saveGrade() {
+      var sub = VanFlowAPI.findById("essaySubmissions", state.currentId);
+      if (!sub) return;
+
+      els.feedbackError.textContent = "";
+      els.feedback.classList.remove("is-invalid");
+
+      if (els.feedback.value.trim().length < MIN_FEEDBACK) {
+        els.feedback.classList.add("is-invalid");
+        els.feedbackError.textContent = "Nhận xét cần tối thiểu " + MIN_FEEDBACK + " ký tự — học sinh dùng nó để sửa bài.";
+        els.feedback.focus();
+        VT.toast("Chưa lưu: thiếu nhận xét.", "error");
+        return;
+      }
+      if (total() <= 0) {
+        els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--danger"><span>⛔</span><span><b>Từ chối khóa điểm.</b> ' +
+          "Tổng điểm đang bằng 0. Nếu bài lạc đề hoàn toàn, hãy cho điểm thấp ở từng tiêu chí thay vì để trống, kèm lý do trong nhận xét.</span></div>";
+        VT.toast("Tổng điểm bằng 0 — không thể lưu.", "reject");
+        return;
+      }
+
+      state.saving = true;
+      updateSaveState();
+      els.save.textContent = "Đang lưu…";
+
+      setTimeout(function () {
+        VanFlowAPI.update("essaySubmissions", sub.id, {
+          score: Number(total().toFixed(1)),
+          rubric: {
+            content: Number(state.scores.content.toFixed(1)),
+            structure: Number(state.scores.structure.toFixed(1)),
+            evidence: Number(state.scores.evidence.toFixed(1))
+          },
+          feedback: els.feedback.value.trim(),
+          status: "graded",
+          gradedAt: new Date().toISOString().slice(0, 10),
+          gradedBy: teacher.name
+        });
+
+        syncStudentAverage(sub.studentId);
+
+        state.saving = false;
+        state.dirty = false;
+        state.savedScores = Object.assign({}, state.scores);
+        state.savedFeedback = els.feedback.value;
+        els.save.textContent = "Lưu điểm & phản hồi";
+        paintFilters();
+        paintQueue();
+        paintRubric();
+        els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--ok"><span>✓</span><span>Đã lưu ' +
+          total().toFixed(1) + "/10 cho " + VT.escapeHTML(sub.studentName) + ". " +
+          'Học sinh thấy điểm và nhận xét ở <a href="student-writing.html#task=' + sub.taskId + '">trang Viết bài</a>.</span></div>';
+        VT.toast("Đã khóa điểm cho bài #" + sub.id + ".");
+      }, 500);
+    }
+
+    /** Điểm trung bình của học sinh = trung bình các bài đã chấm, làm tròn 1 chữ số. */
+    function syncStudentAverage(studentId) {
+      var graded = VanFlowAPI.getAll("essaySubmissions").filter(function (s) {
+        return Number(s.studentId) === Number(studentId) && s.status === "graded" && s.score !== null;
+      });
+      if (!graded.length) return;
+      var avg = graded.reduce(function (a, s) { return a + Number(s.score); }, 0) / graded.length;
+      VanFlowAPI.update("users", studentId, { essayAvg: Number(avg.toFixed(1)) });
+    }
+
+    function resetScores() {
+      state.scores = Object.assign({}, state.savedScores);
+      els.feedback.value = state.savedFeedback || "";
+      state.dirty = false;
+      paintRubric();
+      VT.toast("Đã đưa bảng điểm về mức đã lưu.");
+    }
+
+    /* ---------- CHỌN BÀI ---------- */
+
+    function selectFirst() {
+      var list = queue();
+      if (!list.length) {
+        state.currentId = null;
+        paintQueue();
+        paintRubric();
+        els.essay.innerHTML = "";
+        document.getElementById("essayTitle").textContent = "Bài viết";
+        document.getElementById("essaySub").textContent = "Chưa có bài nào khớp bộ lọc.";
+        document.getElementById("outlineRef").hidden = true;
+        return;
+      }
+      loadSubmission(list[0].id);
+    }
+
+    /* ---------- KIỆN ---------- */
+
+    els.queue.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-sub]");
+      if (!btn) return;
+      history.replaceState(null, "", "#submission=" + btn.getAttribute("data-sub"));
+      loadSubmission(Number(btn.getAttribute("data-sub")));
+    });
+
+    els.rubric.addEventListener("input", function (e) {
+      var key = e.target.getAttribute("data-crit");
+      if (!key) return;
+      state.scores[key] = Number(e.target.value);
+      state.dirty = true;
+      var card = e.target.closest(".vf-t-crit");
+      card.querySelector(".vf-t-crit-val").innerHTML = Number(e.target.value).toFixed(1) +
+        "<small>/" + (key === "content" ? 4 : 3) + "</small>";
+      updateTotal();
+      updateSaveState();
+    });
+
+    els.feedback.addEventListener("input", function () {
+      state.feedback = els.feedback.value;
+      state.dirty = true;
+      els.feedbackError.textContent = "";
+      els.feedback.classList.remove("is-invalid");
+      updateSaveState();
+    });
+
+    document.getElementById("commentChips").innerHTML = COMMENTS.map(function (c, i) {
+      return '<button type="button" class="vf-t-pill" data-comment="' + i + '">' + VT.escapeHTML(c.length > 26 ? c.slice(0, 25) + "…" : c) + "</button>";
+    }).join("");
+
+    document.getElementById("commentChips").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-comment]");
+      if (!btn || els.feedback.disabled) return;
+      var text = COMMENTS[Number(btn.getAttribute("data-comment"))];
+      var current = els.feedback.value.trim().replace(/[.;\s]+$/, "");
+      els.feedback.value = (current ? current + ". " : "") + text;
+      state.dirty = true;
+      updateSaveState();
+      els.feedback.focus();
+    });
+
+    document.getElementById("taskFilter").addEventListener("change", function (e) {
+      state.taskId = e.target.value;
+      paintFilters();
+      selectFirst();
+    });
+
+    document.getElementById("statusFilters").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-status]");
+      if (!btn) return;
+      state.status = btn.getAttribute("data-status");
+      paintFilters();
+      selectFirst();
+    });
+
+    els.save.addEventListener("click", saveGrade);
+    els.reset.addEventListener("click", resetScores);
+
+    window.addEventListener("hashchange", function () {
+      var p = VT.hashParams();
+      if (p.get("submission")) loadSubmission(Number(p.get("submission")));
+    });
+
+    /* ---------- KHỞI ĐỘNG ---------- */
+
+    var params = VT.hashParams();
+    if (params.get("task")) state.taskId = params.get("task");
+
+    paintFilters();
+
+    VT.withLoading(els.queue, 3, function () {
+      if (!students().length) {
+        VT.renderEmpty(els.queue, "Lớp chưa có học sinh", "Khu Quản trị chưa gán học sinh vào lớp " + teacher.className + ".");
+        paintRubric();
+        return;
+      }
+      if (params.get("submission")) loadSubmission(Number(params.get("submission")));
+      else if (params.get("student")) {
+        var mine = allSubs().filter(function (s) { return Number(s.studentId) === Number(params.get("student")); });
+        if (mine.length) loadSubmission(mine[0].id);
+        else selectFirst();
+      } else selectFirst();
+    });
+  })();
+  </script>
+</body>
+</html>
