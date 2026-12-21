@@ -126,8 +126,9 @@
   (function () {
     "use strict";
 
-    var teacher = VT.getTeacher();
     VT.renderFooter('<a href="teacher-dashboard.html">Về Dashboard</a> ·');
+    if (!VT.guardTeacherRole()) return;
+    var teacher = VT.getTeacher();
 
     var state = {
       search: "",
@@ -238,13 +239,15 @@
           '<p class="vf-t-work-meta">' + VT.escapeHTML(w.theme) + "</p>" +
           '<div class="vf-t-work-stats">' +
           "<span><b>" + d.nodes + "</b> nút bản đồ</span>" +
+          "<span><b>" + d.characters + "</b> nhân vật</span>" +
           "<span><b>" + d.outlines + "</b> dàn ý</span>" +
           "<span><b>" + d.tasks + "</b> đề bài</span>" +
           "<span><b>" + d.progress + "</b> lượt đọc</span>" +
           "</div>" +
           '<div class="vf-t-work-actions">' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--primary" data-act="detail">Chi tiết &amp; Bản đồ</button>' +
           '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="edit">Sửa</button>' +
-          '<a class="vf-t-btn vf-t-btn--sm" href="student-work-view.html#work=' + w.id + '">Xem trang HS</a>' +
+          '<a class="vf-t-btn vf-t-btn--sm" href="student-work-view.html#work=' + w.id + '" title="Hoạt động khi đặt cùng khu học sinh SV1">Xem trang HS</a>' +
           (w.status === "published"
             ? '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="unpublish">Ngưng xuất bản</button>'
             : '<button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--gold" data-act="publish">Xuất bản</button>') +
@@ -441,6 +444,358 @@
       paintList();
     }
 
+    /* ---------- CHI TIẾT TÁC PHẨM, BẢN ĐỒ KIẾN THỨC & NHÂN VẬT ---------- */
+
+    var NODE_TYPES = [
+      { key: "character", label: "Nhân vật", color: "#173b32", bg: "#e8efe5" },
+      { key: "event", label: "Sự kiện", color: "#86552c", bg: "#f3ebdd" },
+      { key: "image", label: "Hình ảnh / Chi tiết", color: "#3f6b8a", bg: "#e7eef4" },
+      { key: "theme", label: "Chủ đề", color: "#6b3f34", bg: "#f8e9e4" },
+      { key: "quote", label: "Trích dẫn", color: "#4d5d53", bg: "#eef0ec" }
+    ];
+
+    function nodeMeta(type) {
+      return NODE_TYPES.filter(function (t) { return t.key === type; })[0] || NODE_TYPES[0];
+    }
+
+    function nodesOf(workId) {
+      return VanFlowAPI.getAll("workNodes").filter(function (n) { return Number(n.workId) === Number(workId); });
+    }
+
+    function charsOf(workId) {
+      return VanFlowAPI.getAll("characters").filter(function (c) { return Number(c.workId) === Number(workId); });
+    }
+
+    function buildMindMapSVG(work, nodes) {
+      var list = nodes.filter(function (n) { return n.type !== "center"; });
+      if (!list.length) return "";
+      var W = 760, rowH = 38;
+      var leftItems = list.filter(function (_, i) { return i % 2 === 0; });
+      var rightItems = list.filter(function (_, i) { return i % 2 === 1; });
+      var maxSide = Math.max(leftItems.length, rightItems.length, 1);
+      var H = Math.max(200, maxSide * rowH + 64);
+      var cx = W / 2, cy = H / 2;
+
+      function truncate(s, n) {
+        s = String(s || "");
+        return s.length > n ? s.slice(0, n - 1) + "…" : s;
+      }
+
+      var lines = "";
+      var rects = "";
+
+      function drawSide(items, side) {
+        var step = H / (items.length + 1);
+        items.forEach(function (n, idx) {
+          var meta = nodeMeta(n.type);
+          var nx = side === "left" ? 115 : W - 115;
+          var ny = step * (idx + 1);
+          var ctrlX = side === "left" ? cx - 95 : cx + 95;
+          var endX = side === "left" ? nx + 98 : nx - 98;
+          lines += '<path d="M ' + (side === "left" ? cx - 86 : cx + 86) + " " + cy +
+            " C " + ctrlX + " " + cy + ", " + ctrlX + " " + ny + ", " + endX + " " + ny +
+            '" fill="none" stroke="' + meta.color + '" stroke-opacity="0.45" stroke-width="1.8" />';
+          rects += '<g><rect x="' + (nx - 98) + '" y="' + (ny - 15) + '" width="196" height="30" rx="15" fill="' +
+            meta.bg + '" stroke="' + meta.color + '" stroke-width="1.2" />' +
+            '<text x="' + nx + '" y="' + (ny + 4) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="' +
+            meta.color + '">' + VT.escapeHTML(truncate(n.label, 24)) + "</text></g>";
+        });
+      }
+
+      drawSide(leftItems, "left");
+      drawSide(rightItems, "right");
+
+      var centerBox = '<g><rect x="' + (cx - 86) + '" y="' + (cy - 28) + '" width="172" height="56" rx="12" fill="#173b32" />' +
+        '<text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">' +
+        VT.escapeHTML(truncate(work.title, 20)) + "</text>" +
+        '<text x="' + cx + '" y="' + (cy + 14) + '" text-anchor="middle" font-size="10" fill="#c49a59">' +
+        VT.escapeHTML(truncate(work.author, 22)) + "</text></g>";
+
+      return '<div class="vf-t-mindmap-wrap" aria-label="Sơ đồ tư duy xem trước">' +
+        '<svg class="vf-t-mindmap-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Bản đồ kiến thức ' + VT.escapeHTML(work.title) + '">' +
+        lines + rects + centerBox + "</svg></div>";
+    }
+
+    function openDetailModal(workId, initialTab) {
+      var w = VanFlowAPI.findById("works", workId);
+      if (!w) return;
+      var modalState = {
+        tab: initialTab || "overview",
+        nodeFilter: "all",
+        editingNodeId: null,
+        editingCharId: null
+      };
+
+      var backdrop = VT.openModal({
+        size: "lg",
+        title: w.title,
+        subtitle: w.author + " · " + w.grade + " · " + genreName(w.genreId),
+        tabsHTML:
+          '<button type="button" class="vf-t-tab" role="tab" data-tab="overview">Tổng quan</button>' +
+          '<button type="button" class="vf-t-tab" role="tab" data-tab="nodes">Bản đồ kiến thức</button>' +
+          '<button type="button" class="vf-t-tab" role="tab" data-tab="characters">Nhân vật</button>',
+        bodyHTML: "",
+        footHTML:
+          '<a class="vf-t-btn vf-t-btn--sm" href="teacher-outline-build.html#work=' + w.id + '">Mở dàn ý gốc</a>' +
+          '<a class="vf-t-btn vf-t-btn--sm vf-t-btn--gold" href="teacher-assignment.html#new=1&work=' + w.id + '">Giao đề tác phẩm này</a>' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" id="detailCloseBtn">Đóng</button>'
+      });
+
+      var body = backdrop.querySelector("#vtModalBody");
+      backdrop.querySelector("#detailCloseBtn").addEventListener("click", VT.closeModal);
+
+      function syncTabs() {
+        var nodesCount = nodesOf(w.id).length;
+        var charsCount = charsOf(w.id).length;
+        backdrop.querySelectorAll("[data-tab]").forEach(function (btn) {
+          var t = btn.getAttribute("data-tab");
+          var active = t === modalState.tab;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", String(active));
+          if (t === "nodes") btn.textContent = "Bản đồ kiến thức (" + nodesCount + ")";
+          if (t === "characters") btn.textContent = "Nhân vật (" + charsCount + ")";
+        });
+      }
+
+      function renderOverview() {
+        var d = dependants(w.id);
+        body.innerHTML =
+          '<div class="vf-t-meta-grid">' +
+          '<div class="vf-t-meta-box"><p class="vf-t-meta-label">Trạng thái</p><p class="vf-t-meta-val">' + VT.statusTag(w.status) + "</p></div>" +
+          '<div class="vf-t-meta-box"><p class="vf-t-meta-label">Thể loại &amp; khối</p><p class="vf-t-meta-val">' + VT.escapeHTML(genreName(w.genreId)) + " · " + VT.escapeHTML(w.grade) + "</p></div>" +
+          '<div class="vf-t-meta-box"><p class="vf-t-meta-label">Dữ liệu học tập</p><p class="vf-t-meta-val">' + d.nodes + " nút bản đồ · " + d.characters + " nhân vật · " + d.outlines + " dàn ý</p></div>" +
+          '<div class="vf-t-meta-box"><p class="vf-t-meta-label">Tương tác</p><p class="vf-t-meta-val">' + d.tasks + " đề bài · " + d.progress + " lượt đọc</p></div>" +
+          "</div>" +
+          '<div class="vf-t-field"><p class="vf-t-field-label">Chủ đề chính</p><p style="font-size:0.9rem;color:var(--vf-forest-ink);line-height:1.6">' + VT.escapeHTML(w.theme || "Chưa cập nhật") + "</p></div>" +
+          '<div class="vf-t-field"><p class="vf-t-field-label">Tóm tắt định hướng</p><p style="font-size:0.9rem;color:var(--vf-forest-ink);line-height:1.6">' + VT.escapeHTML(w.summary || "Chưa có tóm tắt.") + "</p></div>" +
+          buildMindMapSVG(w, nodesOf(w.id));
+      }
+
+      function renderNodes() {
+        var all = nodesOf(w.id);
+        var filtered = all.filter(function (n) {
+          return modalState.nodeFilter === "all" || n.type === modalState.nodeFilter;
+        });
+        var editing = modalState.editingNodeId ? all.filter(function (n) { return Number(n.id) === Number(modalState.editingNodeId); })[0] : null;
+
+        var typePills = '<button type="button" class="vf-t-pill' + (modalState.nodeFilter === "all" ? " is-active" : "") + '" data-nf="all">Tất cả (' + all.length + ")</button>" +
+          NODE_TYPES.map(function (t) {
+            var cnt = all.filter(function (n) { return n.type === t.key; }).length;
+            return '<button type="button" class="vf-t-pill' + (modalState.nodeFilter === t.key ? " is-active" : "") + '" data-nf="' + t.key + '">' + t.label + " (" + cnt + ")</button>";
+          }).join("");
+
+        var formHTML =
+          '<form id="nodeForm" class="vf-t-panel" style="padding:0.95rem 1rem;margin-bottom:1rem;background:var(--vf-bg-ivory)" novalidate>' +
+          '<p class="vf-t-field-label" style="margin-bottom:0.65rem">' + (editing ? "Sửa nút bản đồ: " + VT.escapeHTML(editing.label) : "+ Thêm nút bản đồ kiến thức") + "</p>" +
+          '<div class="vf-t-form-grid">' +
+          '<div class="vf-t-field"><label class="vf-t-field-label" for="nType">Loại nút <span class="is-required">*</span></label>' +
+          '<select class="vf-t-select" id="nType">' + NODE_TYPES.map(function (t) {
+            return '<option value="' + t.key + '"' + (editing && editing.type === t.key ? " selected" : "") + ">" + t.label + "</option>";
+          }).join("") + "</select></div>" +
+          '<div class="vf-t-field"><label class="vf-t-field-label" for="nLabel">Nhãn nút <span class="is-required">*</span></label>' +
+          '<input class="vf-t-input" id="nLabel" placeholder="Ví dụ: Tiếng sáo gọi bạn" value="' + VT.escapeHTML(editing ? editing.label : "") + '">' +
+          '<p class="vf-t-error" id="eNodeLabel"></p></div>' +
+          '<div class="vf-t-field is-span2"><label class="vf-t-field-label" for="nDetail">Nội dung / dẫn chứng chi tiết <span class="is-required">*</span></label>' +
+          '<textarea class="vf-t-textarea" id="nDetail" rows="2" placeholder="Mô tả ý nghĩa, trích dẫn hoặc phân tích ngắn để học sinh dùng lập dàn ý.">' + VT.escapeHTML(editing ? editing.detail : "") + "</textarea>" +
+          '<p class="vf-t-error" id="eNodeDetail"></p></div>' +
+          "</div>" +
+          '<div style="display:flex;gap:0.45rem;flex-wrap:wrap">' +
+          '<button type="submit" class="vf-t-btn vf-t-btn--sm vf-t-btn--primary">' + (editing ? "Cập nhật nút" : "Thêm nút") + "</button>" +
+          (editing ? '<button type="button" class="vf-t-btn vf-t-btn--sm" id="nodeCancelEdit">Hủy sửa</button>' : "") +
+          "</div></form>";
+
+        var cardsHTML = filtered.length
+          ? '<div class="vf-t-node-grid">' + filtered.map(function (n) {
+              var meta = nodeMeta(n.type);
+              return '<div class="vf-t-node-card">' +
+                '<div class="vf-t-node-card-head"><span class="vf-t-node-card-title">' + VT.escapeHTML(n.label) + "</span>" +
+                '<span class="vf-t-tag" style="background:' + meta.bg + ";color:" + meta.color + '">' + meta.label + "</span></div>" +
+                '<p class="vf-t-node-card-detail">' + VT.escapeHTML(n.detail || "Chưa có chi tiết.") + "</p>" +
+                '<div class="vf-t-node-card-actions">' +
+                '<button type="button" class="vf-t-btn vf-t-btn--sm" data-nedit="' + n.id + '">Sửa</button>' +
+                '<button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--danger" data-ndel="' + n.id + '">Xóa</button>' +
+                "</div></div>";
+            }).join("") + "</div>"
+          : '<p class="vf-t-panel-sub" style="padding:1rem 0">Chưa có nút nào trong mục này.</p>';
+
+        body.innerHTML = buildMindMapSVG(w, all) + formHTML +
+          '<div class="vf-t-filters" style="margin-bottom:0.8rem">' + typePills + "</div>" + cardsHTML;
+
+        var cancelBtn = body.querySelector("#nodeCancelEdit");
+        if (cancelBtn) cancelBtn.addEventListener("click", function () { modalState.editingNodeId = null; renderNodes(); });
+
+        body.querySelector("#nodeForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var type = body.querySelector("#nType").value;
+          var label = body.querySelector("#nLabel").value.trim();
+          var detail = body.querySelector("#nDetail").value.trim();
+          body.querySelector("#eNodeLabel").textContent = "";
+          body.querySelector("#eNodeDetail").textContent = "";
+          if (label.length < 2) {
+            body.querySelector("#eNodeLabel").textContent = "Nhãn nút cần tối thiểu 2 ký tự.";
+            body.querySelector("#nLabel").focus();
+            return;
+          }
+          if (detail.length < 8) {
+            body.querySelector("#eNodeDetail").textContent = "Chi tiết cần tối thiểu 8 ký tự.";
+            body.querySelector("#nDetail").focus();
+            return;
+          }
+          if (modalState.editingNodeId) {
+            VanFlowAPI.update("workNodes", modalState.editingNodeId, { type: type, label: label, detail: detail });
+            VT.toast("Đã cập nhật nút bản đồ “" + label + "”.");
+            modalState.editingNodeId = null;
+          } else {
+            VanFlowAPI.create("workNodes", { workId: w.id, type: type, label: label, detail: detail });
+            VT.toast("Đã thêm nút “" + label + "” vào bản đồ kiến thức.");
+          }
+          syncTabs();
+          renderNodes();
+          paintList();
+        });
+
+        body.querySelectorAll("[data-nf]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            modalState.nodeFilter = btn.getAttribute("data-nf");
+            renderNodes();
+          });
+        });
+        body.querySelectorAll("[data-nedit]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            modalState.editingNodeId = Number(btn.getAttribute("data-nedit"));
+            renderNodes();
+            var inp = body.querySelector("#nLabel");
+            if (inp) inp.focus();
+          });
+        });
+        body.querySelectorAll("[data-ndel]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = Number(btn.getAttribute("data-ndel"));
+            VanFlowAPI.remove("workNodes", id);
+            VT.toast("Đã xóa nút khỏi bản đồ kiến thức.");
+            if (modalState.editingNodeId === id) modalState.editingNodeId = null;
+            syncTabs();
+            renderNodes();
+            paintList();
+          });
+        });
+      }
+
+      function renderCharacters() {
+        var all = charsOf(w.id);
+        var editing = modalState.editingCharId ? all.filter(function (c) { return Number(c.id) === Number(modalState.editingCharId); })[0] : null;
+
+        var formHTML =
+          '<form id="charForm" class="vf-t-panel" style="padding:0.95rem 1rem;margin-bottom:1rem;background:var(--vf-bg-ivory)" novalidate>' +
+          '<p class="vf-t-field-label" style="margin-bottom:0.65rem">' + (editing ? "Sửa nhân vật: " + VT.escapeHTML(editing.name) : "+ Thêm nhân vật") + "</p>" +
+          '<div class="vf-t-form-grid">' +
+          '<div class="vf-t-field"><label class="vf-t-field-label" for="cName">Tên nhân vật <span class="is-required">*</span></label>' +
+          '<input class="vf-t-input" id="cName" placeholder="Ví dụ: Mị" value="' + VT.escapeHTML(editing ? editing.name : "") + '">' +
+          '<p class="vf-t-error" id="eCharName"></p></div>' +
+          '<div class="vf-t-field"><label class="vf-t-field-label" for="cRole">Vai trò <span class="is-required">*</span></label>' +
+          '<input class="vf-t-input" id="cRole" placeholder="Ví dụ: Nhân vật trung tâm" value="' + VT.escapeHTML(editing ? editing.role : "") + '">' +
+          '<p class="vf-t-error" id="eCharRole"></p></div>' +
+          '<div class="vf-t-field is-span2"><label class="vf-t-field-label" for="cTraits">Đặc điểm &amp; tính cách <span class="is-required">*</span></label>' +
+          '<textarea class="vf-t-textarea" id="cTraits" rows="2" placeholder="Khái quát tính cách, số phận và ý nghĩa của nhân vật.">' + VT.escapeHTML(editing ? editing.traits : "") + "</textarea>" +
+          '<p class="vf-t-error" id="eCharTraits"></p></div>' +
+          "</div>" +
+          '<div style="display:flex;gap:0.45rem;flex-wrap:wrap">' +
+          '<button type="submit" class="vf-t-btn vf-t-btn--sm vf-t-btn--primary">' + (editing ? "Cập nhật nhân vật" : "Thêm nhân vật") + "</button>" +
+          (editing ? '<button type="button" class="vf-t-btn vf-t-btn--sm" id="charCancelEdit">Hủy sửa</button>' : "") +
+          "</div></form>";
+
+        var cardsHTML = all.length
+          ? '<div class="vf-t-node-grid">' + all.map(function (c) {
+              return '<div class="vf-t-node-card">' +
+                '<div class="vf-t-node-card-head"><span class="vf-t-node-card-title">' + VT.escapeHTML(c.name) + "</span>" +
+                '<span class="vf-t-tag vf-t-tag--green">' + VT.escapeHTML(c.role) + "</span></div>" +
+                '<p class="vf-t-node-card-detail">' + VT.escapeHTML(c.traits) + "</p>" +
+                '<div class="vf-t-node-card-actions">' +
+                '<button type="button" class="vf-t-btn vf-t-btn--sm" data-cedit="' + c.id + '">Sửa</button>' +
+                '<button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--danger" data-cdel="' + c.id + '">Xóa</button>' +
+                "</div></div>";
+            }).join("") + "</div>"
+          : '<p class="vf-t-panel-sub" style="padding:1rem 0">Tác phẩm này chưa có hồ sơ nhân vật nào.</p>';
+
+        body.innerHTML = formHTML + cardsHTML;
+
+        var cancelBtn = body.querySelector("#charCancelEdit");
+        if (cancelBtn) cancelBtn.addEventListener("click", function () { modalState.editingCharId = null; renderCharacters(); });
+
+        body.querySelector("#charForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = body.querySelector("#cName").value.trim();
+          var role = body.querySelector("#cRole").value.trim();
+          var traits = body.querySelector("#cTraits").value.trim();
+          body.querySelector("#eCharName").textContent = "";
+          body.querySelector("#eCharRole").textContent = "";
+          body.querySelector("#eCharTraits").textContent = "";
+          if (name.length < 2) {
+            body.querySelector("#eCharName").textContent = "Nhập tên nhân vật.";
+            body.querySelector("#cName").focus();
+            return;
+          }
+          if (role.length < 2) {
+            body.querySelector("#eCharRole").textContent = "Nhập vai trò của nhân vật.";
+            body.querySelector("#cRole").focus();
+            return;
+          }
+          if (traits.length < 8) {
+            body.querySelector("#eCharTraits").textContent = "Đặc điểm cần tối thiểu 8 ký tự.";
+            body.querySelector("#cTraits").focus();
+            return;
+          }
+          if (modalState.editingCharId) {
+            VanFlowAPI.update("characters", modalState.editingCharId, { name: name, role: role, traits: traits });
+            VT.toast("Đã cập nhật nhân vật “" + name + "”.");
+            modalState.editingCharId = null;
+          } else {
+            VanFlowAPI.create("characters", { workId: w.id, name: name, role: role, traits: traits });
+            VT.toast("Đã thêm nhân vật “" + name + "”.");
+          }
+          syncTabs();
+          renderCharacters();
+          paintList();
+        });
+
+        body.querySelectorAll("[data-cedit]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            modalState.editingCharId = Number(btn.getAttribute("data-cedit"));
+            renderCharacters();
+            var inp = body.querySelector("#cName");
+            if (inp) inp.focus();
+          });
+        });
+        body.querySelectorAll("[data-cdel]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = Number(btn.getAttribute("data-cdel"));
+            VanFlowAPI.remove("characters", id);
+            VT.toast("Đã xóa nhân vật.");
+            if (modalState.editingCharId === id) modalState.editingCharId = null;
+            syncTabs();
+            renderCharacters();
+            paintList();
+          });
+        });
+      }
+
+      function renderActiveTab() {
+        syncTabs();
+        if (modalState.tab === "overview") renderOverview();
+        else if (modalState.tab === "nodes") renderNodes();
+        else renderCharacters();
+      }
+
+      backdrop.querySelectorAll("[data-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          modalState.tab = btn.getAttribute("data-tab");
+          renderActiveTab();
+        });
+      });
+
+      renderActiveTab();
+    }
+
     /* ---------- KIỆN ---------- */
 
     els.form.addEventListener("submit", submitForm);
@@ -475,13 +830,14 @@
       var card = btn.closest("[data-work]");
       var id = Number(card.getAttribute("data-work"));
       var act = btn.getAttribute("data-act");
-      if (act === "edit") openForm(id);
+      if (act === "detail") openDetailModal(id, "overview");
+      else if (act === "edit") openForm(id);
       else if (act === "delete") tryDelete(id);
       else if (act === "publish") togglePublish(id, true);
       else if (act === "unpublish") togglePublish(id, false);
     });
 
-    /* ---------- KHỞI ĐỘNG (+ deep link #work=N / #new=1) ---------- */
+    /* ---------- KHỞI ĐỘNG (+ deep link #work=N / #detail=N / #new=1) ---------- */
 
     var params = VT.hashParams();
     renderFilters();
@@ -489,6 +845,8 @@
 
     if (params.get("new")) {
       openForm(null);
+    } else if (params.get("detail")) {
+      openDetailModal(Number(params.get("detail")), params.get("tab") || "nodes");
     } else if (params.get("work")) {
       openForm(Number(params.get("work")));
     }

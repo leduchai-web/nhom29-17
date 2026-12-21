@@ -94,7 +94,8 @@
 
               <div class="vf-t-ol-actions">
                 <button type="button" class="vf-t-btn" id="resetScoresBtn">Về mức đã lưu</button>
-                <button type="button" class="vf-t-btn vf-t-btn--primary" id="saveGradeBtn" disabled>Lưu điểm &amp; phản hồi</button>
+                <button type="button" class="vf-t-btn" id="saveDraftBtn" disabled>Lưu nháp</button>
+                <button type="button" class="vf-t-btn vf-t-btn--primary" id="saveGradeBtn" disabled>Trả bài &amp; công bố điểm</button>
               </div>
               <p class="vf-t-panel-sub" id="saveNote" style="margin-top:0.6rem"></p>
             </div>
@@ -125,13 +126,38 @@
   (function () {
     "use strict";
 
-    var teacher = VT.getTeacher();
     VT.renderFooter('<a href="teacher-dashboard.html">Về Dashboard</a> ·');
+    if (!VT.guardTeacherRole()) return;
+    var teacher = VT.getTeacher();
 
     var RUBRIC = [
-      { key: "content", name: "Nội dung & lập luận", max: 4, desc: "Luận điểm đúng trọng tâm, có hệ thống ý, không lạc đề." },
-      { key: "structure", name: "Kết cấu & diễn đạt", max: 3, desc: "Ba phần mạch lạc, đoạn văn có câu chủ đề, diễn đạt trong sáng." },
-      { key: "evidence", name: "Dẫn chứng & chi tiết", max: 3, desc: "Trích dẫn chính xác, phân tích chi tiết chứ không kể lại." }
+      {
+        key: "content", name: "Nội dung & lập luận", max: 4,
+        desc: "Luận điểm đúng trọng tâm, có hệ thống ý, không lạc đề.",
+        checks: [
+          "Xác định đúng vấn đề nghị luận trọng tâm",
+          "Lập luận chặt chẽ, có giải thích và bình luận",
+          "Không sa vào kể lại cốt truyện"
+        ]
+      },
+      {
+        key: "structure", name: "Kết cấu & diễn đạt", max: 3,
+        desc: "Ba phần mạch lạc, đoạn văn có câu chủ đề, diễn đạt trong sáng.",
+        checks: [
+          "Đủ bố cục Mở – Thân – Kết rõ ràng",
+          "Mỗi đoạn thân bài có câu chủ đề mạch lạc",
+          "Diễn đạt trong sáng, ít lỗi chính tả/dùng từ"
+        ]
+      },
+      {
+        key: "evidence", name: "Dẫn chứng & chi tiết", max: 3,
+        desc: "Trích dẫn chính xác, phân tích chi tiết chứ không kể lại.",
+        checks: [
+          "Trích dẫn chính xác lời thơ / chi tiết văn bản",
+          "Phân tích được giá trị nghệ thuật của chi tiết",
+          "Liên hệ, đánh giá khái quát thuyết phục"
+        ]
+      }
     ];
     var MIN_FEEDBACK = 15;
 
@@ -143,7 +169,7 @@
       "Liên hệ kết bài thuyết phục."
     ];
 
-    var state = { status: "all", taskId: "all", currentId: null, scores: null, feedback: "", dirty: false, saving: false };
+    var state = { status: "all", taskId: "all", currentId: null, scores: null, checked: {}, feedback: "", dirty: false, saving: false };
 
     var els = {
       alert: document.getElementById("alertArea"),
@@ -152,6 +178,7 @@
       rubric: document.getElementById("rubricArea"),
       feedback: document.getElementById("feedbackInput"),
       feedbackError: document.getElementById("feedbackError"),
+      draft: document.getElementById("saveDraftBtn"),
       save: document.getElementById("saveGradeBtn"),
       reset: document.getElementById("resetScoresBtn"),
       total: document.getElementById("totalValue"),
@@ -223,10 +250,11 @@
 
       els.queue.innerHTML = '<div class="vf-t-queue">' + list.map(function (s) {
         var t = taskOf(s.taskId);
-        var locked = t && t.status === "closed" && s.status === "graded";
+        var hasDraft = s.status !== "graded" && !!s.draftGrading;
         return '<button type="button" class="vf-t-queue-item' + (Number(s.id) === Number(state.currentId) ? " is-active" : "") +
           '" data-sub="' + s.id + '">' +
-          '<span class="vf-t-queue-name">' + VT.escapeHTML(s.studentName) + "</span>" +
+          '<span class="vf-t-queue-name">' + VT.escapeHTML(s.studentName) +
+          (hasDraft ? ' <span class="vf-t-tag vf-t-tag--info" style="margin-left:0.25rem">Bản nháp</span>' : "") + "</span>" +
           VT.statusTag(s.status) +
           '<span class="vf-t-queue-meta">' + VT.escapeHTML(t ? t.title : "Đề đã xóa") + " · nộp " + VT.fmtDate(s.submittedAt) +
           " · " + VT.countWords(s.content) + " từ" + (s.score !== null && s.score !== undefined ? " · " + Number(s.score).toFixed(1) + "/10" : "") +
@@ -282,21 +310,47 @@
       document.getElementById("outlineRef").hidden = !master;
       if (master) {
         document.getElementById("outlineRefBody").innerHTML = (master.sections || []).map(function (s, i) {
-          return '<div class="vf-t-rubric-mini-row"><span style="min-width:70px;color:var(--vf-forest);font-weight:600">' +
-            (i + 1) + ". " + VT.escapeHTML(s.label) + "</span><span>" + VT.escapeHTML(s.point) + "</span></div>";
+          var subList = Array.isArray(s.subPoints) && s.subPoints.length
+            ? '<ul style="margin:0.25rem 0 0 1.1rem;font-size:0.75rem;color:var(--vf-sage)">' +
+              s.subPoints.filter(function (x) { return String(x || "").trim(); }).map(function (sp) { return "<li>" + VT.escapeHTML(sp) + "</li>"; }).join("") +
+              "</ul>"
+            : "";
+          return '<div style="padding:0.55rem 0.65rem;border:1px solid var(--vf-border);border-radius:8px;background:var(--vf-bg-ivory);margin-bottom:0.45rem">' +
+            '<p style="font-size:0.8rem;font-weight:700;color:var(--vf-forest)">' + (i + 1) + ". " + VT.escapeHTML(s.label) + "</p>" +
+            '<p style="font-size:0.78rem;color:var(--vf-forest-ink);margin-top:0.2rem"><b>Luận điểm:</b> ' + VT.escapeHTML(s.point || "—") + "</p>" +
+            (s.evidence ? '<p style="font-size:0.76rem;color:var(--vf-sage);margin-top:0.15rem"><b>Dẫn chứng:</b> ' + VT.escapeHTML(s.evidence) + "</p>" : "") +
+            (s.explain ? '<p style="font-size:0.76rem;color:var(--vf-sage);margin-top:0.15rem"><b>Giải thích:</b> ' + VT.escapeHTML(s.explain) + "</p>" : "") +
+            subList + "</div>";
         }).join("");
       }
 
+      var draft = sub.status !== "graded" ? sub.draftGrading : null;
+      var srcRubric = draft ? draft.rubric : sub.rubric;
+      var srcChecked = (draft ? draft.checkedCriteria : sub.checkedCriteria) || {};
+
       state.scores = {
-        content: Number(sub.rubric && sub.rubric.content) || 0,
-        structure: Number(sub.rubric && sub.rubric.structure) || 0,
-        evidence: Number(sub.rubric && sub.rubric.evidence) || 0
+        content: Number(srcRubric && srcRubric.content) || 0,
+        structure: Number(srcRubric && srcRubric.structure) || 0,
+        evidence: Number(srcRubric && srcRubric.evidence) || 0
+      };
+      state.checked = {
+        content: Array.isArray(srcChecked.content) ? srcChecked.content.slice() : [],
+        structure: Array.isArray(srcChecked.structure) ? srcChecked.structure.slice() : [],
+        evidence: Array.isArray(srcChecked.evidence) ? srcChecked.evidence.slice() : []
       };
       state.savedScores = Object.assign({}, state.scores);
-      state.feedback = sub.feedback || "";
+      state.savedChecked = JSON.parse(JSON.stringify(state.checked));
+      state.feedback = draft ? (draft.feedback || "") : (sub.feedback || "");
       els.feedback.value = state.feedback;
       state.dirty = false;
       state.savedFeedback = state.feedback;
+
+      if (draft) {
+        els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--ok"><span>✎</span><span>Đang mở <b>bản nháp chấm bài</b> lưu ngày ' +
+          VT.fmtDate(draft.savedAt) + " (" + Number(draft.score || 0).toFixed(1) + "/10). Điểm chưa công bố cho học sinh cho tới khi bạn bấm <b>Trả bài &amp; công bố điểm</b>.</span></div>";
+      } else {
+        els.alert.innerHTML = "";
+      }
 
       paintRubric();
       paintQueue();
@@ -337,6 +391,7 @@
         els.total.innerHTML = '0.0<small>/10</small>';
         els.band.textContent = "—";
         els.save.disabled = true;
+        els.draft.disabled = true;
         els.reset.disabled = true;
         els.feedback.disabled = true;
         return;
@@ -344,13 +399,22 @@
 
       els.rubric.innerHTML = RUBRIC.map(function (r) {
         var val = state.scores[r.key];
+        var checkedArr = state.checked[r.key] || [];
+        var checksHTML = '<div class="vf-t-checklist">' + r.checks.map(function (label, idx) {
+          var isOn = checkedArr.indexOf(idx) !== -1;
+          return '<label class="vf-t-check-item">' +
+            '<input type="checkbox" data-check-crit="' + r.key + '" data-check-idx="' + idx + '"' +
+            (isOn ? " checked" : "") + (disabled ? " disabled" : "") + ">" +
+            "<span>" + VT.escapeHTML(label) + "</span></label>";
+        }).join("") + "</div>";
         return '<div class="vf-t-crit' + (disabled ? " is-locked" : "") + '">' +
           '<div class="vf-t-crit-head"><span class="vf-t-crit-name">' + r.name + "</span>" +
           '<span class="vf-t-crit-val">' + val.toFixed(1) + "<small>/" + r.max + "</small></span></div>" +
           '<p class="vf-t-crit-desc">' + r.desc + "</p>" +
           '<input class="vf-t-range" type="range" min="0" max="' + r.max + '" step="0.1" value="' + val +
-          '" data-crit="' + r.key + '"' + (disabled ? " disabled" : "") + ' aria-label="' + r.name + '">' +
+          '" data-crit="' + r.key + '"' + (disabled ? " disabled" : "") + ' aria-label="' + r.name + '" aria-valuenow="' + val.toFixed(1) + '">' +
           '<div class="vf-t-scale"><span>0</span><span>' + (r.max / 2).toFixed(1) + "</span><span>" + r.max + "</span></div>" +
+          checksHTML +
           "</div>";
       }).join("");
 
@@ -374,17 +438,51 @@
 
     function updateSaveState() {
       var locked = isLocked();
+      var sub = VanFlowAPI.findById("essaySubmissions", state.currentId);
       var changed = state.dirty && !locked;
-      els.save.disabled = !changed || state.saving;
+      var hasDraft = !!sub && sub.status !== "graded" && !!sub.draftGrading;
+      els.save.disabled = (!changed && !hasDraft) || locked || state.saving;
+      els.draft.disabled = !sub || locked || sub.status === "graded" || !changed || state.saving;
       document.getElementById("feedbackCount").textContent = els.feedback.value.trim().length;
 
       if (state.saving) els.note.textContent = "Đang ghi điểm vào kho dữ liệu…";
       else if (locked) els.note.textContent = "Vô hiệu hóa: đề đã đóng nên điểm được khóa sổ.";
-      else if (!state.dirty) els.note.textContent = state.currentId ? "Điểm đang khớp với bản đã lưu." : "";
+      else if (!state.dirty) els.note.textContent = hasDraft ? "Đang mở bản nháp chưa công bố. Bấm “Trả bài & công bố điểm” khi sẵn sàng." : (state.currentId ? "Điểm đang khớp với bản đã lưu." : "");
       else els.note.textContent = "Có thay đổi chưa lưu.";
     }
 
-    /* ---------- LƯU ---------- */
+    /* ---------- LƯU NHÁP & TRẢ BÀI ---------- */
+
+    function saveDraftGrade() {
+      var sub = VanFlowAPI.findById("essaySubmissions", state.currentId);
+      if (!sub || sub.status === "graded" || isLocked()) return;
+
+      var now = new Date().toISOString().slice(0, 10);
+      VanFlowAPI.update("essaySubmissions", sub.id, {
+        draftGrading: {
+          score: Number(total().toFixed(1)),
+          rubric: {
+            content: Number(state.scores.content.toFixed(1)),
+            structure: Number(state.scores.structure.toFixed(1)),
+            evidence: Number(state.scores.evidence.toFixed(1))
+          },
+          checkedCriteria: JSON.parse(JSON.stringify(state.checked)),
+          feedback: els.feedback.value.trim(),
+          savedAt: now,
+          savedBy: teacher.name
+        }
+      });
+
+      state.dirty = false;
+      state.savedScores = Object.assign({}, state.scores);
+      state.savedChecked = JSON.parse(JSON.stringify(state.checked));
+      state.savedFeedback = els.feedback.value;
+      paintQueue();
+      updateSaveState();
+      els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--ok"><span>✎</span><span>Đã lưu <b>bản nháp chấm bài</b> (' +
+        total().toFixed(1) + "/10) cho " + VT.escapeHTML(sub.studentName) + ". Học sinh chưa nhìn thấy điểm cho tới khi bạn trả bài.</span></div>";
+      VT.toast("Đã lưu nháp chấm bài #" + sub.id + ".");
+    }
 
     function saveGrade() {
       var sub = VanFlowAPI.findById("essaySubmissions", state.currentId);
@@ -397,7 +495,7 @@
         els.feedback.classList.add("is-invalid");
         els.feedbackError.textContent = "Nhận xét cần tối thiểu " + MIN_FEEDBACK + " ký tự — học sinh dùng nó để sửa bài.";
         els.feedback.focus();
-        VT.toast("Chưa lưu: thiếu nhận xét.", "error");
+        VT.toast("Chưa trả bài: thiếu nhận xét.", "error");
         return;
       }
       if (total() <= 0) {
@@ -409,7 +507,7 @@
 
       state.saving = true;
       updateSaveState();
-      els.save.textContent = "Đang lưu…";
+      els.save.textContent = "Đang công bố…";
 
       setTimeout(function () {
         VanFlowAPI.update("essaySubmissions", sub.id, {
@@ -419,6 +517,8 @@
             structure: Number(state.scores.structure.toFixed(1)),
             evidence: Number(state.scores.evidence.toFixed(1))
           },
+          checkedCriteria: JSON.parse(JSON.stringify(state.checked)),
+          draftGrading: null,
           feedback: els.feedback.value.trim(),
           status: "graded",
           gradedAt: new Date().toISOString().slice(0, 10),
@@ -430,16 +530,27 @@
         state.saving = false;
         state.dirty = false;
         state.savedScores = Object.assign({}, state.scores);
+        state.savedChecked = JSON.parse(JSON.stringify(state.checked));
         state.savedFeedback = els.feedback.value;
-        els.save.textContent = "Lưu điểm & phản hồi";
+        els.save.textContent = "Trả bài & công bố điểm";
         paintFilters();
         paintQueue();
         paintRubric();
-        els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--ok"><span>✓</span><span>Đã lưu ' +
-          total().toFixed(1) + "/10 cho " + VT.escapeHTML(sub.studentName) + ". " +
-          'Học sinh thấy điểm và nhận xét ở <a href="student-writing.html#task=' + sub.taskId + '">trang Viết bài</a>.</span></div>';
-        VT.toast("Đã khóa điểm cho bài #" + sub.id + ".");
-      }, 500);
+        var nextPending = allSubs().filter(function (x) { return x.status === "pending" && Number(x.id) !== Number(sub.id); })[0];
+        els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--ok"><span>✓</span><span>Đã trả bài và công bố <b>' +
+          total().toFixed(1) + "/10</b> cho " + VT.escapeHTML(sub.studentName) + ". " +
+          'Học sinh thấy điểm ở <a href="student-writing.html#task=' + sub.taskId + '" title="Hoạt động khi đặt cùng khu học sinh SV1">trang Viết bài</a>.' +
+          (nextPending ? ' <button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--primary" id="nextPendingBtn" style="margin-left:0.5rem">Chấm bài tiếp theo →</button>' : "") +
+          "</span></div>";
+        var npBtn = document.getElementById("nextPendingBtn");
+        if (npBtn) {
+          npBtn.addEventListener("click", function () {
+            history.replaceState(null, "", "#submission=" + nextPending.id);
+            loadSubmission(nextPending.id);
+          });
+        }
+        VT.toast("Đã công bố điểm cho bài #" + sub.id + ".");
+      }, 450);
     }
 
     /** Điểm trung bình của học sinh = trung bình các bài đã chấm, làm tròn 1 chữ số. */
@@ -454,6 +565,7 @@
 
     function resetScores() {
       state.scores = Object.assign({}, state.savedScores);
+      state.checked = JSON.parse(JSON.stringify(state.savedChecked || {}));
       els.feedback.value = state.savedFeedback || "";
       state.dirty = false;
       paintRubric();
@@ -490,11 +602,24 @@
       var key = e.target.getAttribute("data-crit");
       if (!key) return;
       state.scores[key] = Number(e.target.value);
+      e.target.setAttribute("aria-valuenow", Number(e.target.value).toFixed(1));
       state.dirty = true;
       var card = e.target.closest(".vf-t-crit");
       card.querySelector(".vf-t-crit-val").innerHTML = Number(e.target.value).toFixed(1) +
         "<small>/" + (key === "content" ? 4 : 3) + "</small>";
       updateTotal();
+      updateSaveState();
+    });
+
+    els.rubric.addEventListener("change", function (e) {
+      var crit = e.target.getAttribute("data-check-crit");
+      if (!crit) return;
+      var idx = Number(e.target.getAttribute("data-check-idx"));
+      if (!Array.isArray(state.checked[crit])) state.checked[crit] = [];
+      var pos = state.checked[crit].indexOf(idx);
+      if (e.target.checked && pos === -1) state.checked[crit].push(idx);
+      else if (!e.target.checked && pos !== -1) state.checked[crit].splice(pos, 1);
+      state.dirty = true;
       updateSaveState();
     });
 
@@ -535,6 +660,7 @@
       selectFirst();
     });
 
+    els.draft.addEventListener("click", saveDraftGrade);
     els.save.addEventListener("click", saveGrade);
     els.reset.addEventListener("click", resetScores);
 

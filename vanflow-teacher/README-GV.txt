@@ -1,5 +1,5 @@
 VĂNFlow · KHU VỰC GIÁO VIÊN (SV2) — BẢN CHẠY ĐỘC LẬP
-Nhóm 29 + 17 · CSE122 – Phát triển ứng dụng web cơ bản 
+Nhóm 29 + 17 · CSE122 – Phát triển ứng dụng web cơ bản
 Ngày xuất: 17/12/2026
 
 ====================================================
@@ -16,13 +16,13 @@ Ngày xuất: 17/12/2026
 2. CẤU TRÚC
 ====================================================
 index.html                         trang chuyển tiếp vào dashboard GV
-pages/teacher-dashboard.html       [R]  Dashboard giáo viên
-pages/teacher-work-manage.html     [C/R/U/D] Quản lý tác phẩm
-pages/teacher-outline-build.html   [C/R/U/D] Quản lý dàn ý gốc
-pages/teacher-assignment.html      [C/R/U]   Giao bài viết
-pages/teacher-grading.html         [R/U] Chấm bài viết
-css/teacher.css                    tự khai báo design token, không import file khác
-js/teacher-shell.js                navigation + toast + 4 trạng thái UI + danh tính GV
+pages/teacher-dashboard.html       [R]  Dashboard giáo viên (có KPI + bài chờ chấm + kết quả quiz)
+pages/teacher-work-manage.html     [C/R/U/D] Quản lý tác phẩm, bản đồ kiến thức & nhân vật
+pages/teacher-outline-build.html   [C/R/U/D] Quản lý dàn ý gốc (ý nhỏ, tách/gộp, xem trước)
+pages/teacher-assignment.html      [C/R/U/D] Giao bài viết (dàn ý đính kèm, gia hạn, theo dõi nộp)
+pages/teacher-grading.html         [R/U] Chấm bài viết (rubric 4+3+3, checklist, lưu nháp, trả bài)
+css/teacher.css                    tự khai báo design token, modal/tab/mindmap, không import file khác
+js/teacher-shell.js                navigation + toast + 4 trạng thái UI + modal + guard phân quyền GV
 js/api.js                          mock API trên LocalStorage (hợp đồng dữ liệu chung)
 db.json                            bản sao dữ liệu mẫu, đồng bộ với DEFAULT_DB
 
@@ -60,7 +60,11 @@ Khi lưu điểm, điểm trung bình của học sinh (users.essayAvg) tự tí
 6. GHI CHÚ
 ====================================================
 - Điều hướng sâu dùng hash (không dùng ?query) vì chạy trên file:// sẽ bị
-  trình duyệt cắt query string:  #work=5, #task=3, #submission=2, #new=1.
+  trình duyệt cắt query string:  #work=5, #detail=1&tab=nodes, #task=3,
+  #submission=2, #new=1.
+- Nếu phiên đăng nhập (sessionStorage) thuộc vai trò học sinh/admin,
+  khu giáo viên hiển thị màn hình 403 chặn truy cập; mở trực tiếp không
+  có phiên sẽ tự nạp tài khoản giáo viên demo đầu tiên.
 - Một số link trong trang trỏ sang "student-*.html" để đối chiếu trải nghiệm
   học sinh; những link đó chỉ hoạt động khi đặt thư mục này cạnh khu SV1.
 - Toàn bộ dữ liệu nằm trong LocalStorage của trình duyệt, không gửi đi đâu.
