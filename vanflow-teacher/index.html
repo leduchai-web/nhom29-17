@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VănFlow · Khu vực Giáo viên</title>
+  <meta http-equiv="refresh" content="0; url=pages/teacher-dashboard.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Serif+Display:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/teacher.css">
+</head>
+<body class="vf-teacher-body">
+  <header class="vf-teacher-nav">
+    <div class="vf-container vf-teacher-nav-inner"></div>
+  </header>
+
+  <main class="vf-t-main">
+    <div class="vf-container">
+      <div class="vf-t-page-head">
+        <div>
+          <p class="vf-t-kicker">Nhóm 29 + 17 · CSE122</p>
+          <h1 class="vf-t-title">Khu vực Giáo viên</h1>
+          <p class="vf-t-subtitle">Bản chạy độc lập gồm 5 màn hình, dữ liệu mẫu nạp từ LocalStorage — không cần server, không cần các khu còn lại.</p>
+        </div>
+        <div class="vf-t-tools">
+          <a href="pages/teacher-dashboard.html" class="vf-t-btn vf-t-btn--primary">Vào Dashboard</a>
+        </div>
+      </div>
+
+      <section class="vf-t-panel">
+        <div class="vf-t-panel-head">
+          <div>
+            <h2 class="vf-t-panel-title">Năm màn hình</h2>
+            <p class="vf-t-panel-sub">Đang chuyển hướng tới Dashboard…</p>
+          </div>
+        </div>
+        <div class="vf-t-panel-body">
+          <a class="vf-t-row" href="pages/teacher-dashboard.html">
+            <div><p class="vf-t-row-title">Dashboard giáo viên</p>
+            <p class="vf-t-row-meta">KPI lớp, hàng đợi chờ chấm, tiến độ nộp bài, nhật ký hoạt động · CRUD: R</p></div>
+            <span class="vf-t-tag vf-t-tag--green">R</span>
+          </a>
+          <a class="vf-t-row" href="pages/teacher-work-manage.html">
+            <div><p class="vf-t-row-title">Quản lý tác phẩm</p>
+            <p class="vf-t-row-meta">Thêm / sửa / xuất bản / xóa, tìm kiếm, lọc, chặn xóa khi còn đề bài · CRUD: C/R/U/D</p></div>
+            <span class="vf-t-tag vf-t-tag--green">C/R/U/D</span>
+          </a>
+          <a class="vf-t-row" href="pages/teacher-outline-build.html">
+            <div><p class="vf-t-row-title">Quản lý dàn ý</p>
+            <p class="vf-t-row-meta">Soạn dàn ý gốc 3 lớp, tạo khung từ bản đồ kiến thức, gỡ bản sao học sinh · CRUD: C/R/U/D</p></div>
+            <span class="vf-t-tag vf-t-tag--green">C/R/U/D</span>
+          </a>
+          <a class="vf-t-row" href="pages/teacher-assignment.html">
+            <div><p class="vf-t-row-title">Giao bài viết</p>
+            <p class="vf-t-row-meta">Tạo đề, chọn tác phẩm – lớp – hạn nộp, đóng/mở đề, chặn giao cho tác phẩm nháp · CRUD: C/R/U</p></div>
+            <span class="vf-t-tag vf-t-tag--green">C/R/U</span>
+          </a>
+          <a class="vf-t-row" href="pages/teacher-grading.html">
+            <div><p class="vf-t-row-title">Chấm bài viết</p>
+            <p class="vf-t-row-meta">Rubric 4 + 3 + 3 = thang 10, nhận xét bắt buộc, khóa điểm khi đề đóng · CRUD: R/U</p></div>
+            <span class="vf-t-tag vf-t-tag--green">R/U</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="vf-t-foot">
+    <div class="vf-container vf-t-foot-inner"></div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/teacher-shell.js"></script>
+  <script>VT.renderFooter("");</script>
+</body>
+</html>

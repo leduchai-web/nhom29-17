@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VănFlow · Học sinh — Khám phá tác phẩm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body class="vf-admin-body">
+  <div class="vf-admin-layout">
+    <div class="vf-sidebar-backdrop" id="vfSidebarBackdrop"></div>
+    <aside class="vf-sidebar" id="vfSidebar" aria-label="Điều hướng Học sinh">
+      <a href="../index.html" class="vf-sidebar-brand"><span class="vf-sidebar-mark"><img src="../assets/svg/admin/icon-book.svg" alt="" width="17" height="17"></span><span class="vf-sidebar-title">VănFlow</span></a>
+      <nav class="vf-sidebar-nav">
+        <p class="vf-sidebar-section-label">GÓC HỌC TẬP</p>
+        <a href="student-dashboard.html" class="vf-sidebar-link"><img src="../assets/svg/admin/icon-grid.svg" alt="" width="17" height="17"><span>Tổng quan</span></a>
+        <a href="student-work-view.html" class="vf-sidebar-link is-active"><img src="../assets/svg/admin/icon-bookstack.svg" alt="" width="17" height="17"><span>Khám phá tác phẩm</span></a>
+        <a href="student-outline.html" class="vf-sidebar-link"><img src="../assets/svg/admin/icon-activity.svg" alt="" width="17" height="17"><span>Lập dàn ý</span></a>
+        <a href="student-writing.html" class="vf-sidebar-link"><img src="../assets/svg/admin/icon-paper.svg" alt="" width="17" height="17"><span>Làm bài viết</span></a>
+        <a href="student-quiz.html" class="vf-sidebar-link"><img src="../assets/svg/admin/icon-clock.svg" alt="" width="17" height="17"><span>Quiz ôn tập</span></a>
+      </nav>
+      <div class="vf-sidebar-footer">
+        <div class="vf-sidebar-profile"><div class="vf-profile-avatar"><img src="../assets/svg/admin/icon-users-active.svg" alt="" width="17" height="17"></div><div class="vf-profile-meta"><p class="vf-profile-name">Nguyễn Minh Anh</p><p class="vf-profile-role">Học sinh · Lớp 11A1</p></div></div>
+        <a href="../index.html" class="vf-sidebar-home-link"><span>Trang chủ VănFlow</span><span aria-hidden="true">→</span></a>
+      </div>
+    </aside>
+
+    <main class="vf-admin-main">
+      <div class="vf-admin-topbar">
+        <div class="vf-topbar-left">
+          <button type="button" class="vf-sidebar-toggle" id="vfSidebarToggle" aria-label="Mở menu học sinh" aria-expanded="false" aria-controls="vfSidebar">☰</button>
+          <div class="vf-breadcrumb"><a href="../index.html" class="vf-breadcrumb-brand">VănFlow</a><span class="vf-breadcrumb-sep">/</span><span class="vf-breadcrumb-current">Khám phá tác phẩm</span></div>
+        </div>
+        <div class="vf-topbar-right"><a href="student-outline.html" class="vf-pill-btn">Chuyển sang lập dàn ý →</a></div>
+      </div>
+
+      <header class="vf-admin-header">
+        <div>
+          <p class="vf-admin-kicker">HỌC SINH &nbsp;/&nbsp; THƯ VIỆN TÁC PHẨM</p>
+          <h1 class="vf-admin-title">Khám phá tác phẩm Ngữ văn</h1>
+          <p class="vf-admin-subtitle">Tra cứu tóm tắt nội dung, giá trị nghệ thuật và hệ thống nhân vật của từng tác phẩm.</p>
+        </div>
+        <div class="vf-admin-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input type="search" id="workSearchInput" placeholder="Tìm tên tác phẩm, tác giả..." style="padding:9px 14px;border:1px solid #d7cfc2;border-radius:10px;background:#fff;min-width:220px;">
+          <select id="gradeFilterSelect" style="padding:9px 14px;border:1px solid #d7cfc2;border-radius:10px;background:#fff;">
+            <option value="all">Tất cả khối lớp</option>
+            <option value="Lớp 10">Lớp 10</option>
+            <option value="Lớp 11">Lớp 11</option>
+            <option value="Lớp 12">Lớp 12</option>
+          </select>
+        </div>
+      </header>
+
+      <section class="vf-admin-grid-2">
+        <div class="vf-panel">
+          <div class="vf-panel-head"><div><h2 class="vf-panel-title">Danh sách tác phẩm</h2><p class="vf-panel-sub">Chọn một tác phẩm để xem phân tích chi tiết</p></div></div>
+          <div class="vf-ranked-list" id="worksCatalogList"></div>
+        </div>
+        <div class="vf-panel" id="workDetailPanel">
+          <div class="vf-panel-head"><div><h2 class="vf-panel-title" id="detailTitle">Chi tiết tác phẩm</h2><p class="vf-panel-sub" id="detailMeta">Chọn tác phẩm bên trái để đọc</p></div><span class="vf-tag vf-tag--green" id="detailGrade">NGỮ VĂN</span></div>
+          <div id="detailBody" style="line-height:1.7;color:#2c2925;"></div>
+        </div>
+      </section>
+
+      <footer class="vf-admin-footer"><span>VănFlow · Phân hệ Học sinh (Trần Đức Bảo - 2551271125) · BTL-08 CSE122</span><a href="student-dashboard.html">← Về Tổng quan học tập</a></footer>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    const allWorks = VanFlowAPI.getAll("works");
+    const allGenres = VanFlowAPI.getAll("genres");
+    let selectedWorkId = Number(new URLSearchParams(window.location.search).get("workId")) || (allWorks[0] && allWorks[0].id);
+
+    function renderWorkDetail(work) {
+      if (!work) return;
+      selectedWorkId = work.id;
+      const g = allGenres.find(item => Number(item.id) === Number(work.genreId));
+      document.getElementById("detailTitle").textContent = work.title;
+      document.getElementById("detailMeta").textContent = `${work.author} · Thể loại: ${g ? g.name : "Văn học"}`;
+      document.getElementById("detailGrade").textContent = work.grade || "THPT";
+      const chars = Array.isArray(work.characters) && work.characters.length ? work.characters : ["Nhân vật trung tâm", "Tuyến nhân vật phụ trợ"];
+      document.getElementById("detailBody").innerHTML = `
+        <p style="margin-bottom:14px;"><strong>Tóm tắt &amp; Giá trị cốt lõi:</strong><br>${escapeHTML(work.summary || "Tác phẩm tiêu biểu phản ánh sâu sắc hiện thực đời sống và vẻ đẹp tâm hồn con người Việt Nam.")}</p>
+        <p style="margin-bottom:8px;"><strong>Hệ thống nhân vật / Hình tượng chính:</strong></p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">${chars.map(c => `<span class="vf-tag vf-tag--beige">${escapeHTML(typeof c === "string" ? c : c.name)}</span>`).join("")}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #ece5d8;">
+          <a href="student-outline.html?workId=${work.id}" class="vf-btn-admin vf-btn-admin--primary">Lập dàn ý tác phẩm này</a>
+          <a href="student-writing.html?workId=${work.id}" class="vf-btn-admin">Viết bài phân tích</a>
+          <a href="student-quiz.html?workId=${work.id}" class="vf-btn-admin">Làm Quiz ôn tập</a>
+        </div>
+      `;
+    }
+
+    function renderWorksList() {
+      const keyword = document.getElementById("workSearchInput").value.trim().toLowerCase();
+      const grade = document.getElementById("gradeFilterSelect").value;
+      const filtered = allWorks.filter(w => (w.title.toLowerCase().includes(keyword) || w.author.toLowerCase().includes(keyword)) && (grade === "all" || w.grade === grade));
+      const listEl = document.getElementById("worksCatalogList");
+      if (!filtered.length) { listEl.innerHTML = `<div class="vf-state-box">Không tìm thấy tác phẩm phù hợp.</div>`; return; }
+      listEl.innerHTML = filtered.map((w, i) => `
+        <div class="vf-ranked-row" style="cursor:pointer;${Number(w.id) === Number(selectedWorkId) ? "background:#f6f1e7;border-radius:10px;" : ""}" onclick="selectWork(${w.id})">
+          <span class="vf-ranked-index">0${i + 1}</span>
+          <div class="vf-ranked-info"><p class="vf-ranked-title">${escapeHTML(w.title)}</p><p class="vf-ranked-sub">${escapeHTML(w.author)} · ${escapeHTML(w.grade || "")}</p></div>
+          <span class="vf-tag vf-tag--ivory">Xem</span>
+        </div>
+      `).join("");
+    }
+
+    function selectWork(id) { renderWorkDetail(allWorks.find(w => Number(w.id) === Number(id))); renderWorksList(); }
+    document.getElementById("workSearchInput").addEventListener("input", renderWorksList);
+    document.getElementById("gradeFilterSelect").addEventListener("change", renderWorksList);
+    selectWork(selectedWorkId);
+  </script>
+</body>
+</html>
