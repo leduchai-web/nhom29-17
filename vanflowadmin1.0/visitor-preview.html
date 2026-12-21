@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xem trước tác phẩm mẫu — VănFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314432f'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23f3efe4'%3E❖%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <main class="page" style="padding-bottom:36px">
+    <div class="container wide">
+      <div class="page-head">
+        <div class="crumb mb-2"><a href="index.html">Trang chủ</a><span class="sep">/</span><span>Tác phẩm mẫu</span><span class="sep">/</span><b id="vp-crumb">Vợ Nhặt</b></div>
+
+        <!-- Bộ lọc thể loại & chọn tác phẩm mẫu -->
+        <div class="work-filter-bar">
+          <div class="row wrap" style="gap:8px" id="vp-genre-filters"></div>
+          <div class="work-switcher" id="vp-work-switcher"></div>
+        </div>
+
+        <!-- Thẻ giới thiệu tác phẩm đang xem -->
+        <div class="card card-pad">
+          <div class="row between wrap" style="gap:16px">
+            <div style="flex:1;min-width:260px">
+              <div class="row wrap mb-1" id="vp-badges"></div>
+              <h1 class="display" style="font-size:clamp(26px,3.2vw,36px)" id="vp-title">Vợ Nhặt</h1>
+              <p class="lede mt-1 mb-0" id="vp-summary"></p>
+            </div>
+            <div class="row wrap" style="gap:8px">
+              <button class="btn btn-outline btn-sm" id="vp-speak" type="button">🔊 Nghe đọc</button>
+              <a class="btn btn-outline btn-sm" href="#vp-map-card">Bản đồ mẫu ↓</a>
+              <button class="btn btn-primary btn-sm" type="button" data-gate="Lưu dàn ý cá nhân">Lưu dàn ý</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid main-aside">
+        <!-- Cột đọc thử -->
+        <div class="card card-pad lg">
+          <div id="vp-reading"></div>
+          <div class="divider"></div>
+          <p class="eyebrow muted mb-1">Thao tác học tập (yêu cầu tài khoản)</p>
+          <div class="gated-actions">
+            <button class="btn btn-outline btn-sm" type="button" data-gate="Lưu dàn ý tác phẩm">🌿 Lưu dàn ý</button>
+            <button class="btn btn-outline btn-sm" type="button" data-gate="Viết và nộp bài nghị luận">✍️ Nộp bài viết</button>
+            <button class="btn btn-outline btn-sm" type="button" data-gate="Làm Quiz & lưu kết quả">✓ Làm Quiz ôn tập</button>
+          </div>
+        </div>
+
+        <!-- Cột bản đồ & dòng sự kiện -->
+        <div class="col" style="gap:20px">
+          <div class="card card-pad" id="vp-map-card">
+            <div class="row between wrap mb-2" style="gap:8px">
+              <div>
+                <p class="eyebrow mb-0" id="vp-map-eyebrow">Bản đồ nhân vật mẫu</p>
+                <h3 class="display" style="font-size:20px" id="vp-map-title">Quan hệ trong tác phẩm</h3>
+              </div>
+              <div class="map-zoom-controls" aria-label="Phóng to thu nhỏ bản đồ">
+                <button type="button" id="vp-zoom-out" title="Thu nhỏ">−</button>
+                <span id="vp-zoom-label">100%</span>
+                <button type="button" id="vp-zoom-in" title="Phóng to">+</button>
+              </div>
+            </div>
+            <div style="overflow:auto;border-radius:12px">
+              <div id="vp-char-map" style="transform-origin:top left;transition:transform .2s ease"></div>
+            </div>
+            <div class="panel-note green mt-2" id="vp-quick-analysis">
+              <span class="label">Phân tích nhanh</span>
+              Bấm vào một nút trên bản đồ để xem phân tích chi tiết nhân vật hoặc ý chính.
+            </div>
+          </div>
+
+          <div class="card card-pad" id="vp-timeline-card">
+            <p class="eyebrow mb-1">Dòng sự kiện</p>
+            <h3 class="display mb-2" style="font-size:20px">Mạch diễn biến tác phẩm</h3>
+            <div id="vp-timeline"></div>
+            <div id="vp-event-detail" class="mt-2"></div>
+          </div>
+
+          <div class="card dark card-pad">
+            <p class="eyebrow">Mở khóa toàn bộ học liệu</p>
+            <h3 class="serif" style="font-size:20px;color:#fff">Học sâu hơn với tài khoản VănFlow</h3>
+            <ul class="list-clean mt-2" style="color:#dfe8dd">
+              <li style="border-color:rgba(255,255,255,.14)">🌿 Trình lập dàn ý 3 bước kéo thả</li>
+              <li style="border-color:rgba(255,255,255,.14)">✍️ Bàn viết bài & phản hồi theo rubric</li>
+              <li style="border-color:rgba(255,255,255,.14)">✓ Quiz giải thích chi tiết từng đáp án</li>
+            </ul>
+            <div class="row wrap mt-2" style="gap:8px">
+              <a class="btn btn-primary btn-sm" href="register.html" style="flex:1">Đăng ký miễn phí →</a>
+              <a class="btn btn-outline btn-sm" href="login.html" style="background:transparent;border-color:var(--green-300);color:#f7f4eb">Đăng nhập</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Thanh mời học tiếp cố định dưới cùng (theo Figma 72:2) -->
+  <div class="preview-sticky-bar">
+    <div class="inner">
+      <div class="row" style="gap:10px">
+        <span class="dot-ico" style="background:var(--green-100)">🔒</span>
+        <span class="small" style="font-weight:500">Bạn muốn mở khóa toàn bộ dàn ý tương tác và quiz ôn tập cho tác phẩm này?</span>
+      </div>
+      <div class="row wrap" style="gap:8px">
+        <a class="btn btn-outline btn-sm" href="login.html">Đăng nhập</a>
+        <a class="btn btn-primary btn-sm" href="register.html">Bắt đầu học ngay →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/modules/mindmap.js"></script>
+  <script src="js/modules/workview.js"></script>
+  <script>
+    VF.initPage();
+
+    const db = API._db();
+    const publicWorks = db.works.filter(w => w.status === "published");
+    const genres = db.genres.filter(g => g.status !== "archived");
+
+    const params = new URLSearchParams(location.search);
+    const reqWorkId = params.get("work");
+    if (reqWorkId && !publicWorks.some(w => w.id === reqWorkId)) {
+      location.href = "404.html?item=" + encodeURIComponent("Tác phẩm \"" + reqWorkId + "\"");
+    }
+
+    let selectedGenre = "all";
+    let currentWork = publicWorks.find(w => w.id === (reqWorkId || "w-vo-nhat")) || publicWorks[0];
+    let zoom = 1;
+    let speaking = false;
+
+    function promptAccount(actionName) {
+      const user = API.currentUser();
+      if (user) {
+        VF.toast("Tài khoản " + VF.ROLE_VI[user.role] + " đã sẵn sàng — tính năng \"" + actionName + "\" thuộc phân hệ Học sinh/Giáo viên trong bản tích hợp nhóm.", "info", { duration: 4000 });
+        return;
+      }
+      VF.openModal({
+        title: "Cần tài khoản để " + actionName.toLowerCase(),
+        body:
+          '<p style="margin-bottom:14px">Bạn đang ở chế độ <b>Khách (chỉ xem trước)</b>. Để <b>' + VF.esc(actionName) + '</b> và lưu tiến độ học tập, vui lòng đăng nhập hoặc tạo tài khoản mới.</p>' +
+          '<div class="panel-note green"><span class="label">Quyền lợi khi đăng ký</span>Lưu dàn ý cá nhân, nộp bài viết theo rubric và xem lại lịch sử Quiz.</div>',
+        footer:
+          '<a class="btn btn-outline" href="login.html">Đăng nhập</a>' +
+          '<a class="btn btn-primary" href="register.html">Đăng ký tài khoản →</a>'
+      });
+    }
+
+    VF.qsa("[data-gate]").forEach(btn => btn.addEventListener("click", () => promptAccount(btn.getAttribute("data-gate"))));
+
+    function renderFilters() {
+      const gWrap = VF.qs("#vp-genre-filters");
+      const genreButtons = [{ id: "all", name: "Tất cả thể loại" }].concat(genres);
+      gWrap.innerHTML = genreButtons.map(g =>
+        '<button type="button" class="tab' + (selectedGenre === g.id ? " active" : "") + '" data-genre="' + g.id + '">' + VF.esc(g.name) + '</button>'
+      ).join("");
+      VF.qsa("[data-genre]", gWrap).forEach(b => b.addEventListener("click", () => {
+        selectedGenre = b.getAttribute("data-genre");
+        const filtered = filteredWorks();
+        if (filtered.length && !filtered.some(w => w.id === currentWork.id)) {
+          currentWork = filtered[0];
+          renderWork();
+        }
+        renderFilters();
+      }));
+
+      const wWrap = VF.qs("#vp-work-switcher");
+      const list = filteredWorks();
+      if (!list.length) {
+        wWrap.innerHTML = '<span class="small muted">Chưa có tác phẩm mẫu thuộc thể loại này.</span>';
+      } else {
+        wWrap.innerHTML = list.map(w =>
+          '<button type="button" class="work-pill' + (w.id === currentWork.id ? " active" : "") + '" data-work="' + w.id + '">' +
+          '<span>' + VF.esc((w.cover && w.cover.glyph) || "📘") + '</span>' +
+          '<span>' + VF.esc(w.title) + '</span></button>'
+        ).join("");
+        VF.qsa("[data-work]", wWrap).forEach(b => b.addEventListener("click", () => {
+          const w = publicWorks.find(x => x.id === b.getAttribute("data-work"));
+          if (!w) return;
+          stopSpeech();
+          currentWork = w;
+          zoom = 1; applyZoom();
+          renderFilters();
+          renderWork();
+        }));
+      }
+    }
+
+    function filteredWorks() {
+      if (selectedGenre === "all") return publicWorks;
+      return publicWorks.filter(w => w.genreId === selectedGenre);
+    }
+
+    function applyZoom() {
+      VF.qs("#vp-char-map").style.transform = "scale(" + zoom + ")";
+      VF.qs("#vp-zoom-label").textContent = Math.round(zoom * 100) + "%";
+    }
+    VF.qs("#vp-zoom-in").addEventListener("click", () => { zoom = Math.min(1.5, +(zoom + 0.1).toFixed(1)); applyZoom(); });
+    VF.qs("#vp-zoom-out").addEventListener("click", () => { zoom = Math.max(0.7, +(zoom - 0.1).toFixed(1)); applyZoom(); });
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      speaking = false;
+      VF.qs("#vp-speak").textContent = "🔊 Nghe đọc";
+    }
+
+    VF.qs("#vp-speak").addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) {
+        VF.toast("Trình duyệt không hỗ trợ đọc văn bản tự động.", "warning");
+        return;
+      }
+      if (speaking) { stopSpeech(); return; }
+      const text = currentWork.title + " của " + currentWork.author + ". " + currentWork.sections.map(s => s.heading + ". " + s.text).join(" ");
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang = "vi-VN";
+      utt.rate = 0.95;
+      utt.onend = () => stopSpeech();
+      utt.onerror = () => stopSpeech();
+      speaking = true;
+      VF.qs("#vp-speak").textContent = "⏹ Dừng đọc";
+      window.speechSynthesis.speak(utt);
+    });
+
+    function renderWork() {
+      if (!currentWork) return;
+      const g = genres.find(x => x.id === currentWork.genreId);
+      document.title = "Xem trước tác phẩm — " + currentWork.title + " · VănFlow";
+      VF.qs("#vp-crumb").textContent = currentWork.title + " · " + currentWork.author;
+      VF.qs("#vp-badges").innerHTML =
+        '<span class="badge ' + (g ? g.color : "peach") + '">' + VF.esc(g ? g.name : currentWork.badge) + '</span>' +
+        '<span class="badge gray">Ngữ văn ' + VF.esc(currentWork.grade) + '</span>' +
+        '<span class="badge">Bản xem trước công khai</span>';
+      VF.qs("#vp-title").innerHTML = VF.esc(currentWork.title) + ' <span class="muted" style="font-size:20px;font-weight:400">· ' + VF.esc(currentWork.author) + '</span>';
+      VF.qs("#vp-summary").textContent = currentWork.summary;
+
+      const reading = WorkView.renderReading(VF.qs("#vp-reading"), currentWork, {});
+
+      // Bản đồ: ưu tiên character, nếu chưa có thì dùng concept, nếu chưa có thì hiển thị empty state
+      let mapNodes = API.nodesByWork(currentWork.id, "character");
+      let isCharMap = mapNodes.length > 0;
+      if (!isCharMap) {
+        mapNodes = API.nodesByWork(currentWork.id, "concept");
+      }
+      const mapEl = VF.qs("#vp-char-map");
+      const quickEl = VF.qs("#vp-quick-analysis");
+
+      if (mapNodes.length) {
+        VF.qs("#vp-map-eyebrow").textContent = isCharMap ? "Bản đồ nhân vật mẫu" : "Sơ đồ tư duy mẫu";
+        VF.qs("#vp-map-title").textContent = isCharMap ? "Quan hệ nhân vật (" + mapNodes.length + ")" : "Ý chính tác phẩm";
+        const edges = API.edgesByWork(currentWork.id).filter(e => mapNodes.some(n => n.id === e.from));
+        MindMap.render(mapEl, {
+          nodes: mapNodes, edges,
+          onSelect(n) {
+            const ch = n.charId ? API._db().characters.find(c => c.id === n.charId) : null;
+            if (ch) {
+              quickEl.innerHTML = '<span class="label">Phân tích nhanh · ' + VF.esc(ch.name) + '</span><b>' + VF.esc(ch.role) + '</b><div class="mt-1">' + VF.esc(ch.detail) + '</div>' +
+                '<div class="row wrap mt-1">' + ch.traits.map(t => '<span class="chip">' + VF.esc(t) + '</span>').join("") + '</div>';
+              VF.openDrawer({
+                eyebrow: "Hồ sơ nhân vật", title: ch.name,
+                body: '<p class="muted small">' + VF.esc(ch.role) + "</p>" +
+                  '<div class="row wrap mb-2">' + ch.traits.map(t => '<span class="chip">' + VF.esc(t) + "</span>").join("") + "</div>" +
+                  '<p style="font-size:15px;line-height:1.8">' + VF.esc(ch.detail) + "</p>" +
+                  '<div class="panel-note green mt-2"><span class="label">Quan hệ</span>' + ch.relations.map(r => {
+                    const target = API._db().characters.find(c => c.id === r.to);
+                    return VF.esc(r.label) + " → " + VF.esc(target ? target.name : "");
+                  }).join("<br>") + "</div>"
+              });
+            } else {
+              quickEl.innerHTML = '<span class="label">Phân tích nhanh · ' + VF.esc(n.label) + '</span>' + VF.esc(n.detail || n.sub);
+            }
+          }
+        });
+        const firstChar = mapNodes[0].charId ? API._db().characters.find(c => c.id === mapNodes[0].charId) : null;
+        quickEl.innerHTML = firstChar
+          ? '<span class="label">Phân tích nhanh · ' + VF.esc(firstChar.name) + '</span>' + VF.esc(firstChar.detail)
+          : '<span class="label">Phân tích nhanh</span>Bấm vào một nút trên bản đồ để xem chú giải chi tiết.';
+      } else {
+        VF.qs("#vp-map-eyebrow").textContent = "Sơ đồ tư duy mẫu";
+        VF.qs("#vp-map-title").textContent = "Đang cập nhật";
+        mapEl.innerHTML = VF.emptyState("🧭", "Chưa có sơ đồ mẫu cho tác phẩm này", "Giáo viên sẽ bổ sung bản đồ tư duy cho “" + currentWork.title + "” trong phân hệ quản lý.");
+        quickEl.innerHTML = '<span class="label">Gợi ý chủ đề</span>' + (currentWork.themes || []).map(t => VF.esc(t)).join(" · ");
+      }
+
+      // Dòng sự kiện
+      const events = API.nodesByWork(currentWork.id, "event").sort((a, b) => a.seq - b.seq);
+      const tlCard = VF.qs("#vp-timeline-card");
+      if (events.length) {
+        tlCard.hidden = false;
+        const showEvent = (e, shouldScroll) => {
+          MindMap.renderTimeline(VF.qs("#vp-timeline"), events, { activeId: e.id, onSelect: ev => showEvent(ev, true) });
+          VF.qs("#vp-event-detail").innerHTML = '<div class="panel-note peach"><span class="label">Sự kiện ' + String(e.seq).padStart(2, "0") + " · " + VF.esc(e.label) + "</span>" + VF.esc(e.detail) + "</div>";
+          if (shouldScroll) reading.scrollTo(e.sectionId);
+        };
+        showEvent(events[0], false);
+      } else {
+        tlCard.hidden = true;
+      }
+    }
+
+    renderFilters();
+    renderWork();
+  </script>
+</body>
+</html>

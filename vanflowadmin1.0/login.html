@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập — VănFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314432f'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23f3efe4'%3E❖%3C/text%3E%3C/svg%3E">
+</head>
+<body class="auth-body">
+  <div class="auth-split">
+    <!-- Cột thương hiệu trái (theo Figma 64:3) -->
+    <aside class="auth-brand-panel">
+      <a class="auth-brand-mark" href="index.html">
+        <span class="name">Văn / Flow</span>
+        <span class="sub">Nền tảng dạy và học Ngữ văn</span>
+      </a>
+      <div class="auth-hero-copy">
+        <p class="eyebrow-gold">Không gian học Văn mở</p>
+        <h2>Đọc sâu hơn.<br>Viết điều mình nghĩ.</h2>
+        <p>Đăng nhập để truy cập bảng điều khiển đúng vai trò, khám phá bản đồ tác phẩm và quản lý học liệu Ngữ văn.</p>
+      </div>
+      <div class="auth-brand-foot">
+        <div class="rule"></div>
+        <span>Đọc sâu &nbsp;·&nbsp; Viết hay &nbsp;·&nbsp; Học chủ động</span>
+      </div>
+    </aside>
+
+    <!-- Cột biểu mẫu phải -->
+    <main class="auth-form-panel">
+      <div class="auth-card-figma fade-in">
+        <a class="auth-back-link" href="index.html">← Quay lại trang chủ</a>
+        <h1 class="card-title">Đăng nhập VănFlow</h1>
+        <p class="card-sub">Sử dụng tài khoản của bạn hoặc chọn nhanh tài khoản demo bên dưới.</p>
+
+        <div id="login-notice" class="panel-note green mb-2 hidden"></div>
+        <div id="login-error" class="panel-note danger mb-2 hidden"></div>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="l-email">Email <span class="req">*</span></label>
+            <input class="input" id="l-email" name="email" type="email" required data-validate="email" placeholder="ban@vanflow.vn" autocomplete="username">
+            <div class="err-msg"></div>
+          </div>
+          <div class="field">
+            <label for="l-pass">Mật khẩu <span class="req">*</span></label>
+            <input class="input" id="l-pass" name="password" type="password" required placeholder="Nhập mật khẩu" autocomplete="current-password">
+            <div class="err-msg"></div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="l-submit">Đăng nhập</button>
+        </form>
+
+        <div class="divider"></div>
+        <p class="eyebrow muted center mb-1">Tài khoản demo · bấm để điền nhanh</p>
+        <div class="col demo-accounts" style="gap:8px" id="demo-list"></div>
+
+        <p class="center small muted mt-3 mb-0">Chưa có tài khoản? <a href="register.html"><strong>Tạo tài khoản mới</strong></a></p>
+      </div>
+      <p class="auth-security-note">Phân quyền tự động theo vai trò: Quản trị viên · Giáo viên · Học sinh.</p>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const noticeEl = VF.qs("#login-notice");
+    const errEl = VF.qs("#login-error");
+
+    if (params.get("registered") === "1") {
+      noticeEl.innerHTML = '<span class="label">Đăng ký thành công</span>Tài khoản đã được tạo. Hãy đăng nhập để bắt đầu sử dụng.';
+      noticeEl.classList.remove("hidden");
+      if (params.get("email")) VF.qs("#l-email").value = params.get("email");
+    } else if (params.get("next")) {
+      noticeEl.innerHTML = '<span class="label">Yêu cầu đăng nhập</span>Vui lòng đăng nhập để tiếp tục mở trang <b>' + VF.esc(params.get("next")) + '</b>.';
+      noticeEl.classList.remove("hidden");
+    }
+
+    const demos = [
+      { role: "admin", label: "Quản trị viên", email: "admin@vanflow.vn", pass: "admin123" },
+      { role: "teacher", label: "Giáo viên · Trần Thị B", email: "tranthib@vanflow.vn", pass: "giaovien123" },
+      { role: "student", label: "Học sinh · Minh Anh", email: "minhanh@vanflow.vn", pass: "hocsinh123" }
+    ];
+    VF.qs("#demo-list").innerHTML = demos.map((d, i) =>
+      '<button type="button" class="btn btn-outline btn-sm btn-block" data-demo="' + i + '" style="justify-content:space-between">' +
+      '<span>' + VF.esc(d.label) + '</span><code>' + VF.esc(d.email) + '</code></button>'
+    ).join("");
+
+    VF.qsa("[data-demo]").forEach(b => b.addEventListener("click", () => {
+      const d = demos[+b.getAttribute("data-demo")];
+      VF.qs("#l-email").value = d.email;
+      VF.qs("#l-pass").value = d.pass;
+      errEl.classList.add("hidden");
+      VF.qsa(".field").forEach(f => f.classList.remove("invalid"));
+    }));
+
+    function safeNext(val) {
+      if (!val) return null;
+      const clean = String(val).trim();
+      if (/^[a-z0-9_-]+\.html(\?[a-zA-Z0-9_=&%-]*)?$/.test(clean)) return clean;
+      return null;
+    }
+
+    const form = VF.qs("#login-form");
+    VF.bindValidation(form);
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      errEl.classList.add("hidden");
+      if (!VF.validateForm(form)) {
+        VF.toast("Vui lòng nhập email và mật khẩu hợp lệ.", "error");
+        return;
+      }
+      const btn = VF.qs("#l-submit");
+      btn.disabled = true; btn.textContent = "Đang đăng nhập…";
+      try {
+        const u = await API.login(VF.qs("#l-email").value, VF.qs("#l-pass").value);
+        VF.toast("Xin chào " + u.name + "!", "success");
+        const target = safeNext(params.get("next"));
+        let dest = VF.HOME[u.role] || "index.html";
+        if (target) {
+          if (target.startsWith("admin-") && u.role !== "admin") dest = "403.html?from=" + encodeURIComponent(target);
+          else dest = target;
+        }
+        setTimeout(() => { location.href = dest; }, 450);
+      } catch (err) {
+        errEl.innerHTML = '<span class="label">Không thể đăng nhập</span>' + VF.esc(err.message);
+        errEl.classList.remove("hidden");
+        VF.toast(err.message, "error");
+        btn.disabled = false; btn.textContent = "Đăng nhập";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tổng quan quản trị — VănFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314432f'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23f3efe4'%3E❖%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <main class="admin-body-target">
+    <div class="page-head row between wrap">
+      <div>
+        <p class="eyebrow amber mb-1">Quản trị / Tổng quan</p>
+        <h1 class="display">Tổng quan hệ thống</h1>
+        <p class="lede mt-1" id="ad-sub"></p>
+      </div>
+      <div class="row wrap" style="gap:10px">
+        <a class="btn btn-outline" href="admin-user-management.html">Tài khoản & lớp</a>
+        <a class="btn btn-primary" href="admin-config.html">Cấu hình →</a>
+      </div>
+    </div>
+
+    <div class="stat-grid mb-3" id="ad-stats"></div>
+
+    <!-- Cảnh báo cần xử lý -->
+    <div id="ad-alerts" class="mb-3"></div>
+
+    <div class="grid main-aside mb-3">
+      <div class="col" style="gap:20px">
+        <div class="card card-pad">
+          <div class="row between mb-2">
+            <div>
+              <h3 class="section-title" style="font-size:21px">Hoạt động hệ thống</h3>
+              <span class="small muted">Cập nhật theo dữ liệu LocalStorage</span>
+            </div>
+            <a class="link-arrow" href="#" id="ad-all-notifs">Xem tất cả →</a>
+          </div>
+          <div id="ad-activity" class="col" style="gap:4px"></div>
+        </div>
+
+        <div class="card card-pad">
+          <h3 class="section-title mb-2" style="font-size:21px">Phân bố người dùng theo vai trò</h3>
+          <div id="ad-roles" class="col" style="gap:14px"></div>
+        </div>
+      </div>
+
+      <div class="col" style="gap:20px">
+        <div class="card card-pad">
+          <h3 class="section-title mb-1" style="font-size:21px">Tác phẩm nổi bật</h3>
+          <p class="small muted mb-2">Xếp theo lượt tương tác bài viết & quiz</p>
+          <div id="ad-top-works"></div>
+        </div>
+
+        <div class="card card-pad">
+          <h3 class="section-title mb-2" style="font-size:21px">Cấu hình hiện tại</h3>
+          <div id="ad-config" class="col" style="gap:10px"></div>
+          <a class="btn btn-outline btn-sm btn-block mt-2" href="admin-config.html">Chỉnh cấu hình</a>
+        </div>
+
+        <div class="card dark card-pad">
+          <div class="eyebrow" style="color:var(--green-300)">Dữ liệu demo</div>
+          <p class="small" style="color:#cfe0d3;margin:0 0 12px">Toàn bộ dữ liệu lưu trong LocalStorage trình duyệt. Có thể khôi phục dữ liệu mẫu bất cứ lúc nào.</p>
+          <button class="btn btn-outline btn-sm" id="ad-reset" style="background:transparent;border-color:var(--green-300);color:#eef3ea">Khôi phục dữ liệu mẫu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Biểu đồ hoạt động tuần (theo Figma 96:115) -->
+    <div class="card card-pad">
+      <div class="row between wrap" style="gap:16px;align-items:flex-end">
+        <div>
+          <p class="eyebrow muted mb-0">Hoạt động tuần này</p>
+          <div class="row" style="gap:10px;align-items:baseline">
+            <span class="display" style="font-size:28px" id="ad-week-total">0 lượt</span>
+            <span class="small muted">Dựa trên bài nộp, quiz và thông báo</span>
+          </div>
+        </div>
+        <div class="bar-chart" id="ad-bar-chart" style="flex:1;min-width:260px;max-width:560px"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const u = VF.requireRole(["admin"]);
+    if (u) {
+      VF.initPage({ layout: "admin", pageTitle: "Tổng quan" });
+      init();
+    }
+
+    function init() {
+      const db = API._db();
+      const cfg = API.getConfig();
+      const users = db.users;
+      const activeUsers = users.filter(x => x.status === "active").length;
+      const disabledUsers = users.filter(x => x.status === "disabled").length;
+      const pendingEssays = db.essaySubmissions.filter(s => s.status === "submitted").length;
+      const activeGenres = db.genres.filter(g => g.status !== "archived").length;
+      const activePct = users.length ? Math.round((activeUsers / users.length) * 100) : 100;
+
+      VF.qs("#ad-sub").textContent = cfg.siteName + " · Theo dõi tài khoản, tác phẩm, thể loại, bài nộp, lượt quiz và trạng thái vận hành.";
+
+      VF.qs("#ad-stats").innerHTML = [
+        { ico: "👥", tone: "green", k: "Người dùng", v: users.length, d: activeUsers + " hoạt động · " + disabledUsers + " đã khóa" },
+        { ico: "📚", tone: "amber", k: "Tác phẩm / Thể loại", v: db.works.length + " / " + activeGenres, d: db.works.filter(w => w.status === "published").length + " tác phẩm xuất bản · " + db.classes.length + " lớp" },
+        { ico: "✍️", tone: "peach", k: "Bài nộp / Quiz", v: db.essaySubmissions.length + " / " + db.quizResults.length, d: pendingEssays + " bài chờ chấm · " + db.quizResults.length + " lượt quiz" },
+        { ico: "🛡", tone: "", highlight: true, k: "Tài khoản hoạt động", v: activePct + "%", d: cfg.allowRegistration === false ? "Đang tạm đóng đăng ký" : "Cho phép đăng ký mới" }
+      ].map(s => '<div class="stat' + (s.highlight ? " highlight" : "") + '"><div class="ico ' + s.tone + '">' + s.ico + '</div><div class="k">' + s.k + '</div><div class="v">' + s.v + '</div><div class="d">' + s.d + "</div></div>").join("");
+
+      // Cảnh báo cần xử lý
+      const alerts = [];
+      if (pendingEssays > 0) alerts.push({ tone: "amber", title: "Bài viết chờ chấm", body: "Hiện có " + pendingEssays + " bài nộp ở trạng thái chờ giáo viên chấm điểm." });
+      if (disabledUsers > 0) alerts.push({ tone: "blue", title: "Tài khoản bị khóa", body: "Có " + disabledUsers + " tài khoản đang bị vô hiệu hóa — kiểm tra tại mục Tài khoản & lớp." });
+      if (cfg.allowRegistration === false) alerts.push({ tone: "danger", title: "Đăng ký mới đang tắt", body: "Khách vãng lai hiện không thể tạo tài khoản tại register.html." });
+      VF.qs("#ad-alerts").innerHTML = alerts.length
+        ? '<div class="grid cols-' + Math.min(alerts.length, 3) + '">' + alerts.map(a => '<div class="panel-note ' + a.tone + '"><span class="label">Cần lưu ý · ' + VF.esc(a.title) + '</span>' + VF.esc(a.body) + '</div>').join("") + '</div>'
+        : '<div class="panel-note green"><span class="label">Hệ thống ổn định</span>Không có cảnh báo nào cần xử lý ngay.</div>';
+
+      // Phân bố vai trò
+      const roles = [
+        { key: "student", label: "Học sinh", color: "var(--green-600)" },
+        { key: "teacher", label: "Giáo viên", color: "var(--amber)" },
+        { key: "admin", label: "Quản trị viên", color: "var(--blue)" }
+      ];
+      const maxRole = Math.max(...roles.map(r => users.filter(x => x.role === r.key).length), 1);
+      VF.qs("#ad-roles").innerHTML = roles.map(r => {
+        const n = users.filter(x => x.role === r.key).length;
+        return '<div><div class="row between mb-1"><b style="font-size:14px">' + r.label + '</b><span class="small muted">' + n + " tài khoản</span></div>" +
+          '<div class="progress"><span style="width:' + (n / maxRole * 100) + '%;background:' + r.color + '"></span></div></div>';
+      }).join("");
+
+      // Hoạt động gần đây
+      const acts = db.notifications.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 6);
+      VF.qs("#ad-activity").innerHTML = '<ul class="list-clean">' + acts.map(n => {
+        const usr = users.find(x => x.id === n.userId);
+        return '<li><span class="dot-ico" style="background:var(--green-50)">' + (n.kind === "success" ? "✓" : n.kind === "warning" ? "!" : "i") + '</span><span style="flex:1"><b style="font-size:14px">' + VF.esc(n.title) + '</b><div class="tiny faint">' + VF.esc(usr ? usr.name : "Hệ thống") + " · " + VF.timeAgo(n.createdAt) + "</div></span>" +
+          '<span class="badge ' + (n.kind === "success" ? "" : n.kind === "warning" ? "peach" : "gray") + '">' + (n.read ? "Đã xem" : "Mới") + '</span></li>';
+      }).join("") + "</ul>";
+
+      VF.qs("#ad-all-notifs").addEventListener("click", e => {
+        e.preventDefault();
+        VF.openNotificationsDrawer();
+      });
+
+      // Tác phẩm nổi bật (tính từ tasks + quizzes + submissions)
+      const ranked = db.works.map(w => {
+        const g = db.genres.find(x => x.id === w.genreId);
+        const taskIds = db.writingTasks.filter(t => t.workId === w.id).map(t => t.id);
+        const subCount = db.essaySubmissions.filter(s => taskIds.includes(s.taskId)).length;
+        const quizIds = db.quizzes.filter(q => q.workId === w.id).map(q => q.id);
+        const quizCount = db.quizResults.filter(r => quizIds.includes(r.quizId)).length;
+        return { w, g, score: subCount + quizCount };
+      }).sort((a, b) => b.score - a.score);
+      VF.qs("#ad-top-works").innerHTML = ranked.map((item, i) =>
+        '<div class="rank-item">' +
+        '<span class="rank-num">' + String(i + 1).padStart(2, "0") + '</span>' +
+        '<div style="flex:1"><b style="font-size:14px">' + VF.esc(item.w.title) + '</b><div class="tiny muted">' + VF.esc(item.g ? item.g.name : item.w.badge) + ' · ' + VF.esc(item.w.author) + '</div></div>' +
+        '<a class="small" href="visitor-preview.html?work=' + encodeURIComponent(item.w.id) + '" style="font-weight:600">' + item.score + ' lượt →</a>' +
+        '</div>'
+      ).join("");
+
+      // Cấu hình hiện tại
+      const r = cfg.rubric;
+      VF.qs("#ad-config").innerHTML =
+        '<div class="row between"><span class="small muted">Trọng số Nội dung / Kết cấu / Diễn đạt</span><b>' + r.noiDung + '/' + r.ketCau + '/' + r.dienDat + '%</b></div>' +
+        '<div class="row between"><span class="small muted">Điểm đạt</span><b>' + cfg.passingScore + '/10</b></div>' +
+        '<div class="row between"><span class="small muted">Đăng ký tài khoản mới</span>' + (cfg.allowRegistration === false ? '<span class="status disabled">Tắt</span>' : '<span class="status active">Bật</span>') + '</div>' +
+        '<div class="row between"><span class="small muted">Chủ đề chương trình</span><b>' + (db.topics || []).length + ' chủ đề</b></div>';
+
+      // Biểu đồ hoạt động tuần (dựa trên dữ liệu thực + phân bố ngày minh họa)
+      const baseActivity = db.essaySubmissions.length + db.quizResults.length + db.notifications.length;
+      const days = [
+        { d: "T2", v: Math.max(2, Math.round(baseActivity * 0.4)) },
+        { d: "T3", v: Math.max(3, Math.round(baseActivity * 0.6)) },
+        { d: "T4", v: Math.max(2, Math.round(baseActivity * 0.5)) },
+        { d: "T5", v: Math.max(4, Math.round(baseActivity * 0.8)) },
+        { d: "T6", v: Math.max(3, Math.round(baseActivity * 0.55)) },
+        { d: "T7", v: Math.max(5, baseActivity) },
+        { d: "CN", v: Math.max(4, Math.round(baseActivity * 0.75)) }
+      ];
+      const maxV = Math.max(...days.map(x => x.v), 1);
+      const totalV = days.reduce((s, x) => s + x.v, 0);
+      VF.qs("#ad-week-total").textContent = totalV + " lượt";
+      VF.qs("#ad-bar-chart").innerHTML = days.map(x =>
+        '<div class="bar-col">' +
+        '<span class="bar-val">' + x.v + '</span>' +
+        '<div class="bar-fill' + (x.v === maxV ? " peak" : "") + '" style="height:' + Math.max(18, Math.round(x.v / maxV * 100)) + 'px"></div>' +
+        '<span class="bar-label">' + x.d + '</span>' +
+        '</div>'
+      ).join("");
+
+      VF.qs("#ad-reset").addEventListener("click", async () => {
+        const ok = await VF.confirm({ title: "Khôi phục dữ liệu mẫu", message: "Mọi thay đổi trong LocalStorage sẽ bị xóa và đưa về dữ liệu mặc định. Tiếp tục?", danger: true, okText: "Khôi phục" });
+        if (!ok) return;
+        API.reset();
+        VF.toast("Đã khôi phục dữ liệu mẫu.", "success");
+        setTimeout(() => location.reload(), 550);
+      });
+    }
+  </script>
+</body>
+</html>
