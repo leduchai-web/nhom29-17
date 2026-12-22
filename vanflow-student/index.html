@@ -1,11 +1,120 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=pages/student-dashboard.html">
-  <title>VănFlow — Phân hệ Học sinh</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VănFlow – Phân hệ Học sinh (BTL-08 Nhóm 29)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/main.css">
 </head>
 <body>
-  <p>Đang chuyển tới Góc học tập Học sinh... <a href="pages/student-dashboard.html">Bấm vào đây nếu trình duyệt không tự chuyển</a>.</p>
+  <a href="#main-content" class="skip-link">Bỏ qua đến nội dung chính</a>
+
+  <header class="landing-nav">
+    <div class="brand" style="padding:0;">
+      <img src="./assets/svg/logo.svg" alt="Logo VănFlow" class="brand-mark" width="40" height="40">
+      <div class="brand-text">
+        <strong>VănFlow</strong>
+        <span>Hệ thống hỗ trợ dạy &amp; học Ngữ văn</span>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn-icon" data-theme-toggle aria-label="Chuyển chế độ sáng tối"></button>
+      <a href="./pages/student-dashboard.html" class="btn btn-primary">Vào không gian học tập</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div>
+        <div class="hero-eyebrow">BTL-08 • Nhóm 29 • Phân hệ Học sinh</div>
+        <h1>Học Ngữ văn mạch lạc từ <em>đọc hiểu</em> đến <em>lập dàn ý &amp; viết bài</em></h1>
+        <p class="lead">
+          Phiên bản phân hệ Học sinh do <strong>Trần Đức Bảo</strong> (MSV 2551271125 – Lớp 67ANM2) phát triển trong dự án <strong>VănFlow</strong>. Tích hợp sơ đồ quan hệ nhân vật tương tác SVG, công cụ dàn ý kéo thả, trình viết bài đối chiếu Rubric và trắc nghiệm bấm giờ.
+        </p>
+        <div class="row">
+          <a href="./pages/student-dashboard.html" class="btn btn-primary">Mở Tổng quan học tập</a>
+          <a href="./pages/student-work-view.html" class="btn btn-secondary">Đọc hiểu tác phẩm</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="Thông tin nhanh phân hệ">
+        <div class="row-between" style="margin-bottom:var(--space-4);">
+          <strong class="font-serif" style="font-size:1.15rem; color:var(--text-primary);">Cấu trúc dữ liệu &amp; công nghệ</strong>
+          <span class="badge badge-gold">Demo chạy tĩnh</span>
+        </div>
+        <div class="stack-sm" style="font-size:var(--text-sm);">
+          <div class="row-between" style="padding:0.55rem 0; border-bottom:1px solid var(--border-color);">
+            <span style="color:var(--text-muted);">Kho mã nguồn</span>
+            <strong>nhom29-17 / vanflow-student</strong>
+          </div>
+          <div class="row-between" style="padding:0.55rem 0; border-bottom:1px solid var(--border-color);">
+            <span style="color:var(--text-muted);">Mock API &amp; CSDL</span>
+            <strong>db.json (9 thực thể) + VanFlowAPI</strong>
+          </div>
+          <div class="row-between" style="padding:0.55rem 0; border-bottom:1px solid var(--border-color);">
+            <span style="color:var(--text-muted);">Bảng màu &amp; Font</span>
+            <strong>Kem • Xanh rừng • Vàng đất</strong>
+          </div>
+          <div class="row-between" style="padding:0.55rem 0;">
+            <span style="color:var(--text-muted);">Chế độ chạy</span>
+            <span class="badge badge-success">GitHub Pages / Offline / json-server</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section style="max-width:1200px; margin:0 auto; padding:0 var(--space-6) var(--space-10);">
+      <div class="row-between" style="margin-bottom:var(--space-5);">
+        <h2 style="font-size:var(--text-xl); margin:0;">5 màn hình chức năng chính</h2>
+        <span style="font-size:var(--text-sm); color:var(--text-muted);">Bấm vào từng thẻ để trải nghiệm trực tiếp</span>
+      </div>
+
+      <div class="grid-3">
+        <a href="./pages/student-dashboard.html" class="card module-card">
+          <div class="stat-icon"><img src="./assets/svg/dashboard.svg" alt="" width="20" height="20"></div>
+          <h3 class="card-title">1. Tổng quan học tập</h3>
+          <p style="font-size:var(--text-sm); color:var(--text-muted); margin:0;">KPI tiến độ, hạn nộp bài viết, điểm trung bình Quiz và lối tắt tiếp tục đọc tác phẩm.</p>
+        </a>
+        <a href="./pages/student-work-view.html" class="card module-card">
+          <div class="stat-icon gold"><img src="./assets/svg/book.svg" alt="" width="20" height="20"></div>
+          <h3 class="card-title">2. Đọc hiểu &amp; Sơ đồ nhân vật</h3>
+          <p style="font-size:var(--text-sm); color:var(--text-muted); margin:0;">Đọc trích đoạn kèm chú giải biện pháp tu từ, bấm xem quan hệ nhân vật SVG và lưu ghi chú riêng.</p>
+        </a>
+        <a href="./pages/student-outline.html" class="card module-card">
+          <div class="stat-icon"><img src="./assets/svg/outline.svg" alt="" width="20" height="20"></div>
+          <h3 class="card-title">3. Lập dàn ý kéo thả</h3>
+          <p style="font-size:var(--text-sm); color:var(--text-muted); margin:0;">Sắp xếp luận điểm giữa Mở bài – Thân bài – Kết bài bằng kéo thả hoặc bàn phím, xuất Markdown.</p>
+        </a>
+        <a href="./pages/student-writing.html" class="card module-card">
+          <div class="stat-icon gold"><img src="./assets/svg/pen.svg" alt="" width="20" height="20"></div>
+          <h3 class="card-title">4. Viết &amp; nộp bài luận</h3>
+          <p style="font-size:var(--text-sm); color:var(--text-muted); margin:0;">Đối chiếu trực tiếp dàn ý khi soạn thảo, tự chấm điểm theo Rubric và xem nhận xét giáo viên.</p>
+        </a>
+        <a href="./pages/student-quiz.html" class="card module-card">
+          <div class="stat-icon"><img src="./assets/svg/quiz.svg" alt="" width="20" height="20"></div>
+          <h3 class="card-title">5. Ôn tập trắc nghiệm</h3>
+          <p style="font-size:var(--text-sm); color:var(--text-muted); margin:0;">Kiểm tra kiến thức bấm giờ, giải thích đáp án chi tiết, lưu lịch sử điểm và làm lại câu sai.</p>
+        </a>
+        <div class="card module-card" style="background:var(--bg-subtle);">
+          <div class="stat-icon gold"><img src="./assets/svg/trophy.svg" alt="" width="20" height="20"></div>
+          <h3 class="card-title">Sẵn sàng ghép nhóm 29</h3>
+          <p style="font-size:var(--text-sm); color:var(--text-muted); margin:0;">Đồng bộ thiết kế và dữ liệu mẫu với phân hệ Giáo viên (Hiếu) và Quản trị (Lê Đức Hải).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer" style="max-width:1200px; margin:0 auto;">
+    <span>VănFlow (BTL-08) – Trường Đại học Thủy lợi • Lớp 67ANM2</span>
+    <span><a href="./docs/SCREENS.md" style="text-decoration:underline;">Tài liệu màn hình</a> • <a href="./README.md" style="text-decoration:underline;">README</a></span>
+  </footer>
+
+  <script src="./js/seed-data.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/main.js"></script>
 </body>
 </html>

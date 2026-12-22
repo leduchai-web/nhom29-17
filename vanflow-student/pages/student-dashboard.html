@@ -1,215 +1,187 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VănFlow · Học sinh — Góc học tập</title>
+  <title>Tổng quan học tập – VănFlow Học sinh</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/admin.css">
-  <link rel="stylesheet" href="../css/responsive.css">
 </head>
-<body class="vf-admin-body">
-  <div class="vf-admin-layout">
-    <div class="vf-sidebar-backdrop" id="vfSidebarBackdrop"></div>
-    <aside class="vf-sidebar" id="vfSidebar" aria-label="Điều hướng Học sinh">
-      <a href="../index.html" class="vf-sidebar-brand">
-        <span class="vf-sidebar-mark"><img src="../assets/svg/admin/icon-book.svg" alt="" width="17" height="17"></span>
-        <span class="vf-sidebar-title">VănFlow</span>
+<body>
+  <a href="#main-content" class="skip-link">Bỏ qua đến nội dung chính</a>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng phân hệ Học sinh">
+      <a href="../index.html" class="brand" aria-label="Về trang giới thiệu VănFlow">
+        <img src="../assets/svg/logo.svg" alt="Logo VănFlow" class="brand-mark" width="38" height="38">
+        <div class="brand-text">
+          <strong>VănFlow</strong>
+          <span>Phân hệ Học sinh</span>
+        </div>
       </a>
-      <nav class="vf-sidebar-nav">
-        <p class="vf-sidebar-section-label">GÓC HỌC TẬP</p>
-        <a href="student-dashboard.html" class="vf-sidebar-link is-active">
-          <img src="../assets/svg/admin/icon-grid-active.svg" alt="" width="17" height="17"><span>Tổng quan</span>
-        </a>
-        <a href="student-work-view.html" class="vf-sidebar-link">
-          <img src="../assets/svg/admin/icon-bookstack.svg" alt="" width="17" height="17"><span>Khám phá tác phẩm</span>
-        </a>
-        <a href="student-outline.html" class="vf-sidebar-link">
-          <img src="../assets/svg/admin/icon-activity.svg" alt="" width="17" height="17"><span>Lập dàn ý</span>
-        </a>
-        <a href="student-writing.html" class="vf-sidebar-link">
-          <img src="../assets/svg/admin/icon-paper.svg" alt="" width="17" height="17"><span>Làm bài viết</span>
-        </a>
-        <a href="student-quiz.html" class="vf-sidebar-link">
-          <img src="../assets/svg/admin/icon-clock.svg" alt="" width="17" height="17"><span>Quiz ôn tập</span>
-        </a>
+
+      <nav aria-label="Chức năng học tập">
+        <div class="nav-group-label">Không gian học tập</div>
+        <ul class="nav-list">
+            <li>
+              <a class="nav-link" href="./student-dashboard.html" aria-current="page">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="6" rx="1.5"/><rect x="11.5" y="2.5" width="6" height="4" rx="1.5"/><rect x="11.5" y="9.5" width="6" height="8" rx="1.5"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.5"/></svg>
+                <span>Tổng quan học tập</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="./student-work-view.html" >
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5A1.5 1.5 0 0 1 4.5 3H8a2 2 0 0 1 2 2v12a1.8 1.8 0 0 0-1.8-1.5H4.5A1.5 1.5 0 0 1 3 14V4.5Z"/><path d="M17 4.5A1.5 1.5 0 0 0 15.5 3H12a2 2 0 0 0-2 2v12a1.8 1.8 0 0 1 1.8-1.5h3.7A1.5 1.5 0 0 0 17 14V4.5Z"/></svg>
+                <span>Đọc hiểu tác phẩm</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="./student-outline.html" >
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h9M8 10h9M8 15h9"/><circle cx="4" cy="5" r="1.2"/><circle cx="4" cy="10" r="1.2"/><circle cx="4" cy="15" r="1.2"/></svg>
+                <span>Lập dàn ý kéo thả</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="./student-writing.html" >
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 3.6a2 2 0 0 1 2.8 2.8L6.5 15.5l-3.5 1 1-3.5 8.8-9.4Z"/><path d="M11.5 5l3 3"/></svg>
+                <span>Viết &amp; nộp bài luận</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="./student-quiz.html" >
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M7.5 7.5a2.3 2.3 0 0 1 4.4.8c0 1.4-1.9 1.9-1.9 3.2"/><circle cx="10" cy="14.2" r="0.6" fill="currentColor"/></svg>
+                <span>Ôn tập trắc nghiệm</span>
+              </a>
+            </li>
+        </ul>
       </nav>
-      <div class="vf-sidebar-footer">
-        <div class="vf-sidebar-profile">
-          <div class="vf-profile-avatar"><img src="../assets/svg/admin/icon-users-active.svg" alt="" width="17" height="17"></div>
-          <div class="vf-profile-meta">
-            <p class="vf-profile-name" id="studentSidebarName">Nguyễn Minh Anh</p>
-            <p class="vf-profile-role" id="studentSidebarClass">Học sinh · Lớp 11A1</p>
+
+      <div class="sidebar-footer">
+        <a href="../index.html" class="nav-link" style="padding:0.5rem var(--space-3);">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg>
+          <span>Trang giới thiệu</span>
+        </a>
+        <div class="student-card">
+          <div class="avatar" data-student-initials>TB</div>
+          <div style="min-width:0;">
+            <div class="name" data-student-name>Trần Đức Bảo</div>
+            <div class="meta" data-student-meta>2551271125 • 67ANM2</div>
           </div>
         </div>
-        <a href="../index.html" class="vf-sidebar-home-link"><span>Trang chủ VănFlow</span><span aria-hidden="true">→</span></a>
       </div>
     </aside>
 
-    <main class="vf-admin-main">
-      <div class="vf-admin-topbar">
-        <div class="vf-topbar-left">
-          <button type="button" class="vf-sidebar-toggle" id="vfSidebarToggle" aria-label="Mở menu học sinh" aria-expanded="false" aria-controls="vfSidebar">☰</button>
-          <div class="vf-breadcrumb">
-            <a href="../index.html" class="vf-breadcrumb-brand">VănFlow</a>
-            <span class="vf-breadcrumb-sep">/</span>
-            <span class="vf-breadcrumb-current">Học sinh</span>
-          </div>
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="Mở menu điều hướng">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+          </button>
+          <div class="breadcrumb">VănFlow / Học sinh / <strong>Tổng quan</strong></div>
         </div>
-        <div class="vf-topbar-right">
-          <a href="student-writing.html" class="vf-pill-btn">Viết bài mới</a>
-          <div class="vf-topbar-user">
-            <img src="../assets/svg/admin/icon-users-sm.svg" alt="" width="15" height="15">
-            <span id="studentTopbarName">Nguyễn Minh Anh</span>
-          </div>
-        </div>
-      </div>
-
-      <header class="vf-admin-header">
-        <div>
-          <p class="vf-admin-kicker">HỌC SINH &nbsp;/&nbsp; TỔNG QUAN</p>
-          <h1 class="vf-admin-title">Chào mừng trở lại, <span id="studentWelcomeName">Minh Anh</span></h1>
-          <p class="vf-admin-subtitle">Theo dõi tiến độ đọc tác phẩm, lập dàn ý, bài viết nghị luận và điểm luyện tập Ngữ văn.</p>
-        </div>
-        <div class="vf-admin-actions">
-          <a href="student-outline.html" class="vf-btn-admin vf-btn-admin--primary">+ Lập dàn ý mới</a>
-          <a href="student-quiz.html" class="vf-btn-admin">Làm Quiz ôn tập</a>
+        <div class="topbar-actions">
+          <span class="api-pill" title="Nguồn dữ liệu đang hoạt động">
+            <span class="api-dot" aria-hidden="true"></span>
+            <span class="hide-xs" data-api-mode>LocalStorage</span>
+          </span>
+          <button type="button" class="btn-icon" data-theme-toggle aria-label="Chuyển giao diện sáng tối"></button>
         </div>
       </header>
 
-      <section class="vf-kpi-grid" id="studentKpiGrid"></section>
-
-      <section class="vf-admin-grid-2">
-        <div class="vf-panel">
-          <div class="vf-panel-head">
-            <div>
-              <h2 class="vf-panel-title">Tác phẩm trọng tâm</h2>
-              <p class="vf-panel-sub">Kho tác phẩm Ngữ văn đang học trong học kỳ</p>
-            </div>
-            <a href="student-work-view.html" class="vf-btn-admin vf-btn-admin--sm">Xem tất cả</a>
-          </div>
-          <div class="vf-ranked-list" id="studentWorksList"></div>
-        </div>
-
-        <div class="vf-panel">
-          <div class="vf-panel-head">
-            <div>
-              <h2 class="vf-panel-title">Lộ trình học tập nhanh</h2>
-              <p class="vf-panel-sub">Hoàn thành từng bước để nắm vững tác phẩm</p>
-            </div>
-            <span class="vf-tag vf-tag--green">ĐANG HỌC</span>
-          </div>
-          <div class="vf-activity-list">
-            <a href="student-work-view.html" class="vf-activity-row" style="text-decoration:none;color:inherit;">
-              <span class="vf-activity-icon"><img src="../assets/svg/admin/icon-bookstack-event.svg" alt="" width="15" height="15"></span>
-              <div class="vf-activity-info">
-                <p class="vf-activity-title">Bước 1: Đọc hiểu &amp; phân tích nhân vật</p>
-                <p class="vf-activity-meta">Khám phá hoàn cảnh sáng tác, cốt truyện và tuyến nhân vật</p>
-              </div>
-              <span class="vf-tag vf-tag--green">MỞ</span>
-            </a>
-            <a href="student-outline.html" class="vf-activity-row" style="text-decoration:none;color:inherit;">
-              <span class="vf-activity-icon"><img src="../assets/svg/admin/icon-activity-event.svg" alt="" width="15" height="15"></span>
-              <div class="vf-activity-info">
-                <p class="vf-activity-title">Bước 2: Xây dựng dàn ý luận điểm</p>
-                <p class="vf-activity-meta">Sắp xếp Mở bài, Thân bài, Kết bài và dẫn chứng tiêu biểu</p>
-              </div>
-              <span class="vf-tag vf-tag--beige">LẬP DÀN Ý</span>
-            </a>
-            <a href="student-writing.html" class="vf-activity-row" style="text-decoration:none;color:inherit;">
-              <span class="vf-activity-icon"><img src="../assets/svg/admin/icon-paper.svg" alt="" width="15" height="15"></span>
-              <div class="vf-activity-info">
-                <p class="vf-activity-title">Bước 3: Viết bài văn hoàn chỉnh</p>
-                <p class="vf-activity-meta">Soạn thảo, tự động đếm từ và nộp bài cho giáo viên chấm</p>
-              </div>
-              <span class="vf-tag vf-tag--beige">VIẾT BÀI</span>
-            </a>
-            <a href="student-quiz.html" class="vf-activity-row" style="text-decoration:none;color:inherit;">
-              <span class="vf-activity-icon"><img src="../assets/svg/admin/icon-clock.svg" alt="" width="15" height="15"></span>
-              <div class="vf-activity-info">
-                <p class="vf-activity-title">Bước 4: Củng cố qua Quiz trắc nghiệm</p>
-                <p class="vf-activity-meta">Kiểm tra kiến thức tác giả, nghệ thuật và nhận đáp án ngay</p>
-              </div>
-              <span class="vf-tag vf-tag--green">LUYỆN TẬP</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section class="vf-table-card">
-        <div class="vf-panel-head" style="padding: 8px 10px 10px;">
+      <main id="main-content" class="page-content">
+        <div class="page-header">
           <div>
-            <h2 class="vf-panel-title">Lịch sử bài viết &amp; kết quả của bạn</h2>
-            <p class="vf-panel-sub">Cập nhật tự động từ dữ liệu học tập</p>
+            <h1 class="page-title">Xin chào, <span id="greeting-name">Trần Đức Bảo</span></h1>
+            <p class="page-subtitle">Theo dõi tiến độ đọc hiểu, dàn ý, bài viết và lịch sử ôn tập Ngữ văn của bạn.</p>
           </div>
-          <a href="student-writing.html" class="vf-btn-admin vf-btn-admin--sm">+ Nộp bài mới</a>
+          <div class="row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-demo">Khôi phục dữ liệu mẫu</button>
+            <a href="./student-writing.html" class="btn btn-primary btn-sm">Viết bài mới</a>
+          </div>
         </div>
-        <div class="vf-table-wrap">
-          <table class="vf-table">
-            <thead>
-              <tr>
-                <th>Đề bài / Tác phẩm</th>
-                <th>Ngày nộp</th>
-                <th>Trạng thái</th>
-                <th>Điểm số</th>
-              </tr>
-            </thead>
-            <tbody id="studentSubmissionsBody"></tbody>
-          </table>
-        </div>
-      </section>
 
-      <footer class="vf-admin-footer">
-        <span>VănFlow · Phân hệ Học sinh (Trần Đức Bảo - 2551271125) · BTL-08 CSE122</span>
-        <a href="../index.html">← Quay lại Trang chủ</a>
+        <section class="grid-4" style="margin-bottom:var(--space-6);" aria-label="Chỉ số học tập tổng quan">
+          <div class="card stat-card">
+            <div class="stat-top"><span>Tiến độ đọc trung bình</span><span class="stat-icon"><img src="../assets/svg/book.svg" alt="" width="18" height="18"></span></div>
+            <div class="stat-value" id="kpi-progress">—</div>
+            <div class="stat-note">4 tác phẩm trọng tâm</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-top"><span>Dàn ý đã lập</span><span class="stat-icon gold"><img src="../assets/svg/outline.svg" alt="" width="18" height="18"></span></div>
+            <div class="stat-value" id="kpi-outlines">—</div>
+            <div class="stat-note">Sẵn sàng chuyển sang bài viết</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-top"><span>Bài luận đã nộp</span><span class="stat-icon"><img src="../assets/svg/pen.svg" alt="" width="18" height="18"></span></div>
+            <div class="stat-value" id="kpi-essays">—</div>
+            <div class="stat-note">Theo thang Rubric 10 điểm</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-top"><span>Điểm Quiz trung bình</span><span class="stat-icon gold"><img src="../assets/svg/trophy.svg" alt="" width="18" height="18"></span></div>
+            <div class="stat-value" id="kpi-quiz">—</div>
+            <div class="stat-note" id="kpi-streak">Chuỗi ngày học liên tiếp</div>
+          </div>
+        </section>
+
+        <div class="grid-asymmetric">
+          <div class="stack-md">
+            <section class="card">
+              <div class="card-header">
+                <h2 class="card-title">Tiến độ theo tác phẩm</h2>
+                <a href="./student-work-view.html" class="btn btn-ghost btn-sm">Xem tất cả →</a>
+              </div>
+              <div id="works-progress-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h2 class="card-title">Lịch sử làm Quiz gần đây</h2>
+                <a href="./student-quiz.html" class="btn btn-ghost btn-sm">Làm thêm →</a>
+              </div>
+              <div class="table-wrap">
+                <table class="vf-table">
+                  <thead>
+                    <tr><th>Bộ câu hỏi</th><th>Số câu đúng</th><th>Điểm</th><th>Ngày làm</th></tr>
+                  </thead>
+                  <tbody id="recent-quiz-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <div class="stack-md">
+            <section class="card">
+              <div class="card-header">
+                <h2 class="card-title">Hạn nộp sắp tới</h2>
+              </div>
+              <div class="stack-sm" id="deadline-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h2 class="card-title">Bài viết gần đây</h2>
+              </div>
+              <div class="stack-sm" id="recent-essays-list"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>VănFlow (BTL-08) – Nhóm 29 • Trần Đức Bảo (2551271125 • 67ANM2)</span>
+        <span>Dữ liệu mô phỏng qua db.json (9 thực thể)</span>
       </footer>
-    </main>
+    </div>
   </div>
 
+  <script src="../js/seed-data.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/main.js"></script>
-  <script>
-    function initStudentDashboard() {
-      const users = VanFlowAPI.getAll("users");
-      const student = users.find(u => u.role === "student") || { name: "Nguyễn Minh Anh", className: "11A1" };
-      document.getElementById("studentSidebarName").textContent = student.name;
-      document.getElementById("studentTopbarName").textContent = student.name;
-      document.getElementById("studentSidebarClass").textContent = `Học sinh · Lớp ${student.className || "11A1"}`;
-      document.getElementById("studentWelcomeName").textContent = student.name.split(" ").slice(-2).join(" ");
-
-      const works = VanFlowAPI.getAll("works").filter(w => w.status === "published");
-      const genres = VanFlowAPI.getAll("genres");
-      const outlines = VanFlowAPI.getAll("outlines");
-      const submissions = VanFlowAPI.getAll("essaySubmissions");
-      const quizResults = VanFlowAPI.getAll("quizResults");
-
-      const graded = submissions.filter(s => s.status === "graded" && s.score != null);
-      const avgScore = graded.length ? (graded.reduce((sum, s) => sum + Number(s.score), 0) / graded.length).toFixed(1) : "8.5";
-
-      document.getElementById("studentKpiGrid").innerHTML = `
-        <div class="vf-kpi-card"><p class="vf-kpi-label">TÁC PHẨM KHẢ DỤNG</p><p class="vf-kpi-value">${works.length}</p><p class="vf-kpi-note">Đã biên soạn đầy đủ nội dung &amp; nhân vật</p></div>
-        <div class="vf-kpi-card"><p class="vf-kpi-label">DÀN Ý ĐÃ LẬP</p><p class="vf-kpi-value">${outlines.length}</p><p class="vf-kpi-note">Lưu trữ sẵn sàng để triển khai bài viết</p></div>
-        <div class="vf-kpi-card"><p class="vf-kpi-label">BÀI VIẾT ĐÃ NỘP</p><p class="vf-kpi-value">${submissions.length}</p><p class="vf-kpi-note">${graded.length} bài đã có nhận xét giáo viên</p></div>
-        <div class="vf-kpi-card vf-kpi-card--dark"><p class="vf-kpi-label">ĐIỂM TRUNG BÌNH</p><p class="vf-kpi-value">${avgScore}</p><p class="vf-kpi-note">${quizResults.length} lượt hoàn thành Quiz ôn tập</p></div>
-      `;
-
-      document.getElementById("studentWorksList").innerHTML = works.slice(0, 4).map((w, idx) => {
-        const g = genres.find(item => Number(item.id) === Number(w.genreId));
-        return `<div class="vf-ranked-row"><span class="vf-ranked-index">0${idx + 1}</span><div class="vf-ranked-info"><p class="vf-ranked-title">${escapeHTML(w.title)}</p><p class="vf-ranked-sub">${escapeHTML(g ? g.name : "Ngữ văn")} · ${escapeHTML(w.author)}</p></div><a href="student-work-view.html?workId=${w.id}" class="vf-btn-admin vf-btn-admin--sm">Đọc bài</a></div>`;
-      }).join("") || `<div class="vf-state-box">Chưa có tác phẩm nào.</div>`;
-
-      document.getElementById("studentSubmissionsBody").innerHTML = submissions.slice().reverse().map(s => `
-        <tr>
-          <td><p class="vf-user-name">${escapeHTML(s.promptTitle || s.workTitle || "Bài nghị luận văn học")}</p><p class="vf-user-email">${escapeHTML(s.feedback || "Đang chờ giáo viên nhận xét")}</p></td>
-          <td>${escapeHTML(s.submittedAt || "Hôm nay")}</td>
-          <td><span class="vf-tag ${s.status === "graded" ? "vf-tag--green" : "vf-tag--beige"}">${s.status === "graded" ? "Đã chấm" : "Chờ chấm"}</span></td>
-          <td><strong>${s.score != null ? escapeHTML(String(s.score)) + " / 10" : "—"}</strong></td>
-        </tr>
-      `).join("") || `<tr><td colspan="4"><div class="vf-state-box">Bạn chưa nộp bài viết nào.</div></td></tr>`;
-    }
-    initStudentDashboard();
-  </script>
+  <script src="../js/dashboard.js"></script>
 </body>
 </html>

@@ -26,8 +26,10 @@
           <p class="vf-t-subtitle" id="classSub">Đang tải dữ liệu lớp…</p>
         </div>
         <div class="vf-t-tools">
+          <a href="teacher-work-manage.html" class="vf-t-btn">Tác phẩm &amp; bản đồ</a>
+          <a href="teacher-outline-build.html" class="vf-t-btn">Dàn ý mẫu</a>
           <a href="teacher-assignment.html" class="vf-t-btn vf-t-btn--primary">+ Giao bài viết mới</a>
-          <a href="teacher-grading.html" class="vf-t-btn">Đi tới trang chấm bài</a>
+          <a href="teacher-grading.html" class="vf-t-btn">Chấm bài</a>
         </div>
       </div>
 
@@ -86,6 +88,17 @@
           <section class="vf-t-panel">
             <div class="vf-t-panel-head">
               <div>
+                <h2 class="vf-t-panel-title">Kết quả quiz ôn tập</h2>
+                <p class="vf-t-panel-sub">Các lượt làm bài trắc nghiệm gần đây của học sinh trong lớp.</p>
+              </div>
+              <span class="vf-t-tag vf-t-tag--info" id="quizCountTag">—</span>
+            </div>
+            <div class="vf-t-panel-body" id="quizArea"></div>
+          </section>
+
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
                 <h2 class="vf-t-panel-title">Hoạt động gần đây</h2>
               </div>
             </div>
@@ -108,8 +121,10 @@
   (function () {
     "use strict";
 
+    VT.renderFooter('<a href="student-dashboard.html" title="Hoạt động khi đặt cùng khu học sinh SV1">Mở thử khu vực học sinh</a> ·');
+    if (!VT.guardTeacherRole()) return;
+
     var teacher = VT.getTeacher();
-    VT.renderFooter('<a href="student-dashboard.html">Mở thử khu vực học sinh</a> ·');
 
     if (!teacher) {
       VT.renderError(document.getElementById("kpiArea"), "Kho dữ liệu không còn tài khoản giáo viên nào. Hãy khôi phục dữ liệu mẫu.", function () {
@@ -124,10 +139,15 @@
     var students = VT.studentsOf(teacher);
     var studentIds = students.map(function (s) { return Number(s.id); });
     var works = VanFlowAPI.getAll("works");
-    var tasks = VanFlowAPI.getAll("writingTasks");
+    var tasks = VanFlowAPI.getAll("writingTasks").filter(function (t) {
+      return !t.classTarget || t.classTarget === teacher.className;
+    });
     var outlines = VanFlowAPI.getAll("outlines").filter(function (o) { return !o.studentId; });
     var subs = VanFlowAPI.getAll("essaySubmissions").filter(function (s) {
       return studentIds.indexOf(Number(s.studentId)) !== -1;
+    });
+    var quizResults = VanFlowAPI.getAll("quizResults").filter(function (q) {
+      return studentIds.indexOf(Number(q.studentId)) !== -1;
     });
 
     function workTitle(id) {
@@ -155,18 +175,27 @@
         openTasks.length + " đề bài đang mở · điểm trung bình bài viết " +
         (avg === null ? "chưa có dữ liệu" : avg.toFixed(1) + "/10");
 
+      var quizPctAvg = quizResults.length
+        ? Math.round(quizResults.reduce(function (a, q) {
+            return a + (q.total ? (Number(q.score) / Number(q.total)) * 100 : 0);
+          }, 0) / quizResults.length)
+        : null;
+
       var cards = [
         {
           label: "Chờ chấm", value: subs.filter(function (s) { return s.status === "pending"; }).length,
           note: "Bài nộp rồi nhưng chưa có nhận xét", dark: true
         },
         {
-          label: "Đã hoàn thành", value: graded.length,
-          note: "Đã chốt điểm trên thang 10"
+          label: "Bài viết đã giao", value: openTasks.length,
+          unit: "/" + tasks.length,
+          note: graded.length + " bài nộp đã chấm điểm trên thang 10"
         },
         {
           label: "Điểm trung bình", value: avg === null ? "—" : avg.toFixed(1), unit: "/10",
-          note: students.length ? "Cá nhân cao nhất: " + Math.max.apply(null, students.map(function (s) { return Number(s.essayAvg || 0); })).toFixed(1) : "Lớp chưa có học sinh"
+          note: quizPctAvg !== null
+            ? "Quiz ôn tập TB: " + quizPctAvg + "% (" + quizResults.length + " lượt)"
+            : (students.length ? "Chưa có lượt quiz ôn tập" : "Lớp chưa có học sinh")
         },
         {
           label: "Tác phẩm đã xuất bản", value: works.filter(function (w) { return w.status === "published"; }).length,
@@ -236,11 +265,17 @@
       var rows = students.map(function (st) {
         var mine = subs.filter(function (s) { return Number(s.studentId) === Number(st.id); });
         var done = mine.filter(function (s) { return s.status === "graded"; }).length;
+        var myQuiz = quizResults.filter(function (q) { return Number(q.studentId) === Number(st.id); });
+        var qAvg = myQuiz.length
+          ? Math.round(myQuiz.reduce(function (a, q) {
+              return a + (q.total ? (Number(q.score) / Number(q.total)) * 100 : 0);
+            }, 0) / myQuiz.length) + "%"
+          : "—";
         return "<tr><td class='is-name'>" + VT.escapeHTML(st.name) +
           '<span class="vf-t-cell-note">' + VT.escapeHTML(st.email) + "</span></td>" +
           "<td>" + VT.statusTag(st.status) + "</td>" +
-          "<td>" + mine.length + " bài</td>" +
-          "<td>" + done + " đã chấm</td>" +
+          "<td>" + mine.length + " bài<span class='vf-t-cell-note'>" + done + " đã chấm</span></td>" +
+          "<td>" + myQuiz.length + " lượt<span class='vf-t-cell-note'>TB " + qAvg + "</span></td>" +
           "<td><span class='" + (st.essayAvg ? "vf-t-score" : "vf-t-score--empty") + "'>" +
           (st.essayAvg ? Number(st.essayAvg).toFixed(1) : "chưa có") + "</span></td>" +
           "<td class='is-actions'><a class='vf-t-btn vf-t-btn--sm' href='teacher-grading.html#student=" + st.id +
@@ -248,7 +283,7 @@
       }).join("");
 
       box.innerHTML = '<table class="vf-t-table"><thead><tr>' +
-        "<th>Học sinh</th><th>Trạng thái</th><th>Đã nộp</th><th>Đã chấm</th><th>Điểm TB</th><th></th>" +
+        "<th>Học sinh</th><th>Trạng thái</th><th>Bài viết</th><th>Quiz</th><th>Điểm TB</th><th></th>" +
         "</tr></thead><tbody>" + rows + "</tbody></table>";
     }
 
@@ -299,6 +334,36 @@
       }).join("");
     }
 
+    /* ---------- Kết quả quiz ôn tập ---------- */
+
+    function renderQuizResults() {
+      var box = document.getElementById("quizArea");
+      document.getElementById("quizCountTag").textContent = quizResults.length + " lượt";
+
+      if (!quizResults.length) {
+        VT.renderEmpty(box, "Chưa có lượt làm quiz",
+          students.length
+            ? "Học sinh lớp " + teacher.className + " chưa hoàn thành bài quiz ôn tập nào."
+            : "Lớp chưa có học sinh nên chưa có kết quả quiz.");
+        return;
+      }
+
+      var sorted = quizResults.slice().sort(function (a, b) {
+        return String(b.completedAt || "").localeCompare(String(a.completedAt || ""));
+      });
+
+      box.innerHTML = sorted.slice(0, 5).map(function (q) {
+        var st = students.filter(function (s) { return Number(s.id) === Number(q.studentId); })[0];
+        var pct = q.total ? Math.round((Number(q.score) / Number(q.total)) * 100) : 0;
+        var tagCls = pct >= 80 ? "green" : (pct >= 50 ? "gold" : "danger");
+        return '<div class="vf-t-row">' +
+          '<div><p class="vf-t-row-title">' + VT.escapeHTML(st ? st.name : "Học sinh #" + q.studentId) + "</p>" +
+          '<p class="vf-t-row-meta">' + VT.escapeHTML(workTitle(q.workId)) + " · " + VT.fmtDate(q.completedAt) + "</p></div>" +
+          '<div class="vf-t-row-side"><span class="vf-t-tag vf-t-tag--' + tagCls + '">' + q.score + "/" + q.total + " (" + pct + "%)</span></div>" +
+          "</div>";
+      }).join("");
+    }
+
     /* ---------- Dòng thời gian ---------- */
 
     function renderActivity() {
@@ -310,6 +375,15 @@
           date: s.submittedAt,
           text: "<b>" + VT.escapeHTML(s.studentName) + "</b> nộp bài “" + VT.escapeHTML(short(taskTitle(s.taskId))) + "”" +
             (s.status === "graded" ? " — đã chấm " + Number(s.score).toFixed(1) + "/10" : " — đang chờ chấm")
+        });
+      });
+
+      quizResults.forEach(function (q) {
+        var st = students.filter(function (s) { return Number(s.id) === Number(q.studentId); })[0];
+        events.push({
+          date: q.completedAt,
+          text: "<b>" + VT.escapeHTML(st ? st.name : "Học sinh #" + q.studentId) + "</b> làm quiz “" +
+            VT.escapeHTML(short(workTitle(q.workId))) + "” — " + q.score + "/" + q.total + " câu đúng"
         });
       });
 
@@ -345,6 +419,7 @@
       VT.renderLoading(document.getElementById("studentsArea"), 3);
       VT.renderLoading(document.getElementById("progressArea"), 4, "card");
       VT.renderLoading(document.getElementById("outlineArea"), 4, "card");
+      VT.renderLoading(document.getElementById("quizArea"), 3);
       VT.renderLoading(document.getElementById("activityArea"), 3);
 
       setTimeout(function () {
@@ -352,6 +427,7 @@
         renderStudents();
         renderProgress();
         renderOutlines();
+        renderQuizResults();
         renderActivity();
       }, 260);
     }, "card");

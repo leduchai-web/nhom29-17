@@ -27,8 +27,9 @@
         </div>
         <div class="vf-t-tools">
           <label class="vf-t-field-label" for="workSelect" style="margin:0">Tác phẩm</label>
-          <select class="vf-t-select" id="workSelect" style="width:280px"></select>
-          <a class="vf-t-btn" id="previewLink" href="student-outline.html#work=1">Xem như học sinh</a>
+          <select class="vf-t-select" id="workSelect" style="width:260px"></select>
+          <button type="button" class="vf-t-btn" id="previewModalBtn">Xem trước dàn ý</button>
+          <a class="vf-t-btn" id="previewLink" href="student-outline.html#work=1" title="Hoạt động khi đặt cùng khu học sinh SV1">Xem như HS</a>
         </div>
       </div>
 
@@ -49,10 +50,21 @@
               </div>
             </div>
             <div class="vf-t-panel-body">
-              <div class="vf-t-field">
-                <label class="vf-t-field-label" for="outlineName">Tên đề tài dàn ý <span class="is-required">*</span></label>
-                <input class="vf-t-input" id="outlineName" placeholder="Ví dụ: Phân tích diễn biến tâm lý nhân vật Mị trong đêm tình mùa xuân">
-                <p class="vf-t-error" id="nameError"></p>
+              <div class="vf-t-form-grid">
+                <div class="vf-t-field">
+                  <label class="vf-t-field-label" for="outlineName">Tên đề tài dàn ý <span class="is-required">*</span></label>
+                  <input class="vf-t-input" id="outlineName" placeholder="Ví dụ: Phân tích diễn biến tâm lý nhân vật Mị trong đêm tình mùa xuân">
+                  <p class="vf-t-error" id="nameError"></p>
+                </div>
+                <div class="vf-t-field">
+                  <label class="vf-t-field-label" for="outlineType">Dạng đề / Loại bài</label>
+                  <select class="vf-t-select" id="outlineType">
+                    <option value="Phân tích tác phẩm">Phân tích tác phẩm / đoạn thơ</option>
+                    <option value="Phân tích nhân vật">Phân tích nhân vật</option>
+                    <option value="Nghị luận chủ đề">Nghị luận về chủ đề / tư tưởng</option>
+                    <option value="So sánh liên hệ">So sánh, liên hệ hai chi tiết / tác phẩm</option>
+                  </select>
+                </div>
               </div>
               <div id="stepsArea"></div>
               <div class="vf-t-ol-bar">
@@ -70,12 +82,15 @@
             <div class="vf-t-panel-head">
               <div>
                 <h2 class="vf-t-panel-title">Dữ liệu gốc</h2>
-                <p class="vf-t-panel-sub">Bấm để chèn vào ô “Dẫn chứng” của đang chọn.</p>
+                <p class="vf-t-panel-sub">Bấm để chèn vào ô “Dẫn chứng” của bước đang chọn.</p>
               </div>
               <span class="vf-t-tag vf-t-tag--muted" id="nodeCount">0</span>
             </div>
             <div class="vf-t-panel-body">
-              <div class="vf-t-learner-list" id="bankArea"></div>
+              <div class="vf-t-learner-list" id="bankArea" style="max-height:320px;overflow-y:auto"></div>
+              <div style="margin-top:0.7rem">
+                <a class="vf-t-link-inline" id="manageNodesLink" href="teacher-work-manage.html#detail=1&tab=nodes" style="font-size:0.78rem">Quản lý nút bản đồ của tác phẩm này →</a>
+              </div>
             </div>
           </section>
 
@@ -121,6 +136,7 @@
     "use strict";
 
     VT.renderFooter('<a href="teacher-dashboard.html">Về Dashboard</a> ·');
+    if (!VT.guardTeacherRole()) return;
 
     var LAYERS = [
       { key: "point", label: "Luận điểm" },
@@ -137,7 +153,9 @@
       bank: document.getElementById("bankArea"),
       copies: document.getElementById("copiesArea"),
       name: document.getElementById("outlineName"),
+      type: document.getElementById("outlineType"),
       nameError: document.getElementById("nameError"),
+      manageNodes: document.getElementById("manageNodesLink"),
       save: document.getElementById("saveBtn"),
       revert: document.getElementById("revertBtn"),
       note: document.getElementById("saveNote"),
@@ -150,7 +168,7 @@
     function draftKey() { return "vanflow_teacher_outline_draft_" + state.workId; }
 
     function newSection(label) {
-      return { id: Date.now() + Math.floor(Math.random() * 1000), label: label || "Thân bài", point: "", evidence: "", explain: "", done: false };
+      return { id: Date.now() + Math.floor(Math.random() * 1000), label: label || "Thân bài", point: "", evidence: "", explain: "", subPoints: [], done: false };
     }
 
     function normalise(sections) {
@@ -161,9 +179,15 @@
           point: s.point || "",
           evidence: s.evidence || "",
           explain: s.explain || "",
+          subPoints: Array.isArray(s.subPoints) ? s.subPoints.slice() : [],
           done: !!s.done
         };
       });
+    }
+
+    function clearUndoBtn() {
+      var u = document.getElementById("undoStepBtn");
+      if (u) u.remove();
     }
 
     /* ---------- ĐỌC ---------- */
@@ -188,11 +212,14 @@
       els.sub.textContent = work.author + " · " + work.grade + " · " +
         (state.master ? "Đã có dàn ý gốc (" + (state.master.sections || []).length + " bước)" : "Chưa có dàn ý gốc");
       els.preview.href = "student-outline.html#work=" + work.id;
+      if (els.manageNodes) els.manageNodes.href = "teacher-work-manage.html#detail=" + work.id + "&tab=nodes";
 
       var draft = readDraft();
       state.sections = draft ? normalise(draft.sections) : (state.master ? normalise(state.master.sections) : []);
       state.saved = state.master ? normalise(state.master.sections) : [];
       els.name.value = (draft && draft.title) || (state.master && state.master.title) || "";
+      els.type.value = (draft && draft.outlineType) || (state.master && state.master.outlineType) || "Phân tích tác phẩm";
+      clearUndoBtn();
 
       state.dirty = !!draft;
       paintAll();
@@ -210,7 +237,7 @@
 
     function saveDraft() {
       try {
-        localStorage.setItem(draftKey(), JSON.stringify({ title: els.name.value, sections: state.sections }));
+        localStorage.setItem(draftKey(), JSON.stringify({ title: els.name.value, outlineType: els.type.value, sections: state.sections }));
       } catch (e) { /* hết chỗ lưu thì bỏ qua, bản chính vẫn còn trong bộ nhớ */ }
     }
 
@@ -251,8 +278,10 @@
           '<div class="vf-t-ol-step-head">' +
           '<span class="vf-t-ol-step-num' + (filled < 3 ? " vf-t-ol-step-num--muted" : "") + '">' + (i + 1) + "</span>" +
           '<input class="vf-t-input vf-t-ol-step-label-input" data-field="label" value="' + VT.escapeHTML(s.label) + '" aria-label="Tên bước ' + (i + 1) + '">' +
-          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="up"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
-          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="down"' + (i === state.sections.length - 1 ? " disabled" : "") + ">↓</button>" +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="up"' + (i === 0 ? " disabled" : "") + ' aria-label="Đưa bước lên">↑</button>' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="down"' + (i === state.sections.length - 1 ? " disabled" : "") + ' aria-label="Đưa bước xuống">↓</button>' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="split" title="Tách thành bước mới ngay phía dưới">Tách</button>' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="merge"' + (i === state.sections.length - 1 ? " disabled" : "") + ' title="Gộp nội dung với bước kế tiếp">Gộp ↓</button>' +
           '<button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--danger" data-act="del">Xóa</button>' +
           "</div>" +
           LAYERS.map(function (l) {
@@ -260,6 +289,17 @@
               '<textarea class="vf-t-textarea" id="f-' + l.key + "-" + s.id + '" data-field="' + l.key +
               '" rows="2" placeholder="' + placeholderFor(l.key) + '">' + VT.escapeHTML(s[l.key]) + "</textarea></div>";
           }).join("") +
+          '<div class="vf-t-ol-row"><label>Ý nhỏ</label><div>' +
+          '<div class="vf-t-subpoints">' +
+          (s.subPoints || []).map(function (sp, idx) {
+            return '<div class="vf-t-subpoint-row">' +
+              '<input class="vf-t-input" data-sub-idx="' + idx + '" value="' + VT.escapeHTML(sp) + '" placeholder="Ý nhỏ hỗ trợ luận điểm…" aria-label="Ý nhỏ ' + (idx + 1) + '">' +
+              '<button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--danger" data-act="del-sub" data-sub-idx="' + idx + '" aria-label="Xóa ý nhỏ">×</button>' +
+              "</div>";
+          }).join("") +
+          "</div>" +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="add-sub" style="margin-top:0.35rem">+ Thêm ý nhỏ</button>' +
+          "</div></div>" +
           "</div>";
       }).join("");
     }
@@ -280,10 +320,10 @@
         VT.renderEmpty(els.bank, "Chưa có dữ liệu", "Tác phẩm này chưa có nút bản đồ kiến thức nên không có dẫn chứng gợi ý.");
         return;
       }
-      els.bank.innerHTML = nodes.slice(0, 12).map(function (n) {
+      els.bank.innerHTML = nodes.map(function (n) {
         return '<button type="button" class="vf-t-node-chip vf-t-learner-row" data-node="' + n.id + '" title="' +
           VT.escapeHTML(n.detail || "") + '"><span class="vf-t-learner-name">' + VT.escapeHTML(n.label) +
-          '</span><span class="vf-t-tag vf-t-tag--light" style="background:#eef0ec;color:#65756b">' + n.type + "</span></button>";
+          '</span><span class="vf-t-tag vf-t-tag--light" style="background:#eef0ec;color:#65756b">' + VT.escapeHTML(n.type) + "</span></button>";
       }).join("");
     }
 
@@ -355,6 +395,7 @@
       markDirty();
       paintSteps();
       paintStats();
+      clearUndoBtn();
       VT.toast("Đã xóa bước “" + removed.label + "”. Bấm Hoàn tác nếu xóa nhầm.");
       var note = document.createElement("button");
       note.className = "vf-t-btn vf-t-btn--sm";
@@ -369,6 +410,67 @@
         note.remove();
       });
       els.note.parentNode.insertBefore(note, els.note.nextSibling);
+    }
+
+    function splitSection(id) {
+      var i = state.sections.findIndex(function (s) { return s.id === id; });
+      if (i < 0) return;
+      var cur = state.sections[i];
+      var copy = Object.assign(newSection(cur.label + " (phần 2)"), { point: "", evidence: "", explain: "", subPoints: [] });
+      state.sections.splice(i + 1, 0, copy);
+      state.activeId = copy.id;
+      markDirty();
+      paintSteps();
+      paintStats();
+      VT.toast("Đã tách thêm bước mới ngay dưới “" + cur.label + "”.");
+    }
+
+    function mergeSectionDown(id) {
+      var i = state.sections.findIndex(function (s) { return s.id === id; });
+      if (i < 0 || i >= state.sections.length - 1) return;
+      var cur = state.sections[i];
+      var nxt = state.sections[i + 1];
+      ["point", "evidence", "explain"].forEach(function (k) {
+        var a = String(cur[k] || "").trim();
+        var b = String(nxt[k] || "").trim();
+        cur[k] = a && b ? a + "\n" + b : (a || b);
+      });
+      cur.subPoints = (cur.subPoints || []).concat(nxt.subPoints || []);
+      state.sections.splice(i + 1, 1);
+      state.activeId = cur.id;
+      markDirty();
+      paintSteps();
+      paintStats();
+      VT.toast("Đã gộp “" + nxt.label + "” vào “" + cur.label + "”.");
+    }
+
+    function openPreviewModal() {
+      var title = els.name.value.trim() || "(Chưa đặt tên đề tài dàn ý)";
+      var type = els.type.value;
+      var w = state.work;
+      var stepsHTML = state.sections.length
+        ? state.sections.map(function (s, i) {
+            var subs = (s.subPoints || []).filter(function (x) { return String(x || "").trim(); });
+            return '<div class="vf-t-preview-step">' +
+              '<h3 class="vf-t-preview-step-title">' + (i + 1) + ". " + VT.escapeHTML(s.label || "Bước " + (i + 1)) + "</h3>" +
+              '<p class="vf-t-preview-kv"><b>Luận điểm:</b> ' + VT.escapeHTML(s.point || "—") + "</p>" +
+              '<p class="vf-t-preview-kv"><b>Dẫn chứng:</b> ' + VT.escapeHTML(s.evidence || "—") + "</p>" +
+              '<p class="vf-t-preview-kv"><b>Giải thích:</b> ' + VT.escapeHTML(s.explain || "—") + "</p>" +
+              (subs.length ? '<ul class="vf-t-preview-list">' + subs.map(function (sp) { return "<li>" + VT.escapeHTML(sp) + "</li>"; }).join("") + "</ul>" : "") +
+              "</div>";
+          }).join("")
+        : '<p class="vf-t-panel-sub">Dàn ý hiện chưa có bước nào để xem trước.</p>';
+
+      VT.openModal({
+        title: "Xem trước dàn ý mẫu",
+        subtitle: (w ? w.title + " — " + w.author : "") + " · " + type,
+        bodyHTML: '<div class="vf-t-preview-sheet">' +
+          '<p class="vf-t-kicker" style="margin-bottom:0.25rem">' + VT.escapeHTML(type) + "</p>" +
+          '<h3 style="font-family:var(--vf-font-display);font-size:1.35rem;color:var(--vf-forest);margin-bottom:0.8rem">' + VT.escapeHTML(title) + "</h3>" +
+          stepsHTML + "</div>",
+        footHTML: '<button type="button" class="vf-t-btn vf-t-btn--primary vf-t-btn--sm" id="pvClose">Đóng xem trước</button>'
+      });
+      document.getElementById("pvClose").addEventListener("click", VT.closeModal);
     }
 
     function insertEvidence(text) {
@@ -471,6 +573,7 @@
         var payload = {
           workId: state.workId,
           title: els.name.value.trim(),
+          outlineType: els.type.value,
           studentId: null,
           sections: state.sections,
           updatedAt: new Date().toISOString().slice(0, 10)
@@ -484,6 +587,7 @@
         state.saved = normalise(state.master.sections);
         state.saving = false;
         state.dirty = false;
+        clearUndoBtn();
         clearDraft();
         paintAll();
         paintCopies();
@@ -540,10 +644,19 @@
 
     els.steps.addEventListener("input", function (e) {
       var step = e.target.closest("[data-step]");
-      var field = e.target.getAttribute("data-field");
-      if (!step || !field) return;
+      if (!step) return;
       var s = state.sections.filter(function (x) { return x.id === Number(step.getAttribute("data-step")); })[0];
       if (!s) return;
+      if (e.target.hasAttribute("data-sub-idx")) {
+        var idx = Number(e.target.getAttribute("data-sub-idx"));
+        if (!Array.isArray(s.subPoints)) s.subPoints = [];
+        s.subPoints[idx] = e.target.value;
+        markDirty();
+        paintStats();
+        return;
+      }
+      var field = e.target.getAttribute("data-field");
+      if (!field) return;
       s[field] = e.target.value;
       e.target.classList.remove("is-invalid");
       state.activeId = s.id;
@@ -569,10 +682,35 @@
       var act = btn.getAttribute("data-act");
       if (act === "up") move(id, -1);
       else if (act === "down") move(id, 1);
+      else if (act === "split") splitSection(id);
+      else if (act === "merge") mergeSectionDown(id);
       else if (act === "del") removeSection(id);
+      else if (act === "add-sub") {
+        var target = state.sections.filter(function (x) { return x.id === id; })[0];
+        if (target) {
+          if (!Array.isArray(target.subPoints)) target.subPoints = [];
+          target.subPoints.push("");
+          state.activeId = id;
+          markDirty();
+          paintSteps();
+          var inputs = els.steps.querySelectorAll('[data-step="' + id + '"] [data-sub-idx]');
+          if (inputs.length) inputs[inputs.length - 1].focus();
+        }
+      } else if (act === "del-sub") {
+        var t2 = state.sections.filter(function (x) { return x.id === id; })[0];
+        var sIdx = Number(btn.getAttribute("data-sub-idx"));
+        if (t2 && Array.isArray(t2.subPoints)) {
+          t2.subPoints.splice(sIdx, 1);
+          markDirty();
+          paintSteps();
+          paintStats();
+        }
+      }
     });
 
     els.name.addEventListener("input", function () { els.nameError.textContent = ""; markDirty(); });
+    els.type.addEventListener("change", markDirty);
+    document.getElementById("previewModalBtn").addEventListener("click", openPreviewModal);
 
     els.bank.addEventListener("click", function (e) {
       var btn = e.target.closest("[data-node]");
@@ -596,10 +734,26 @@
     document.getElementById("fromMapBtn").addEventListener("click", buildFromMap);
 
     document.getElementById("workSelect").addEventListener("change", function (e) {
-      history.replaceState(null, "", "#work=" + e.target.value);
-      clearDraft();
-      els.alert.innerHTML = "";
-      init(e.target.value);
+      var nextId = e.target.value;
+      var doSwitch = function () {
+        history.replaceState(null, "", "#work=" + nextId);
+        clearDraft();
+        clearUndoBtn();
+        els.alert.innerHTML = "";
+        init(nextId);
+      };
+      if (state.dirty) {
+        VT.confirmDialog({
+          title: "Có thay đổi chưa lưu",
+          message: "Bản dàn ý hiện tại có thay đổi chưa lưu vào kho. Chuyển sang tác phẩm khác sẽ xóa bản nháp tạm này.",
+          confirmLabel: "Vẫn chuyển",
+          danger: true,
+          onConfirm: doSwitch
+        });
+        e.target.value = state.workId;
+        return;
+      }
+      doSwitch();
     });
 
     /* ---------- KHỞI ĐỘNG ---------- */

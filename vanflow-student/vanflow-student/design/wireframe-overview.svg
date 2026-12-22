@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" fill="none">
+  <rect width="920" height="340" rx="16" fill="#FAF6EE" stroke="#DDD3C0"/>
+  <text x="28" y="38" fill="#1B3B2B" font-family="Georgia, serif" font-size="19" font-weight="700">Sơ đồ kiến trúc 5 màn hình – Phân hệ Học sinh (VănFlow)</text>
+  <text x="28" y="58" fill="#636D66" font-family="Inter, sans-serif" font-size="12">Tập trung dữ liệu qua db.json (9 thực thể) &amp; VanFlowAPI (auto fallback localStorage)</text>
+
+  <!-- Boxes -->
+  <g font-family="Inter, sans-serif">
+    <rect x="28" y="88" width="155" height="106" rx="10" fill="#1B3B2B"/>
+    <text x="42" y="114" fill="#D4A84B" font-size="11" font-weight="700">01. TỔNG QUAN</text>
+    <text x="42" y="135" fill="#FAF6EE" font-size="13" font-weight="600">dashboard.html</text>
+    <text x="42" y="156" fill="#DFD6C5" font-size="10.5">• KPI &amp; tiến độ học</text>
+    <text x="42" y="172" fill="#DFD6C5" font-size="10.5">• Lịch sử &amp; hạn nộp</text>
+
+    <rect x="205" y="88" width="155" height="106" rx="10" fill="#FFFDF9" stroke="#1B3B2B" stroke-width="1.5"/>
+    <text x="219" y="114" fill="#B8862D" font-size="11" font-weight="700">02. ĐỌC HIỂU</text>
+    <text x="219" y="135" fill="#1B3B2B" font-size="13" font-weight="600">work-view.html</text>
+    <text x="219" y="156" fill="#636D66" font-size="10.5">• Trích đoạn &amp; cỡ chữ</text>
+    <text x="219" y="172" fill="#636D66" font-size="10.5">• Sơ đồ nhân vật SVG</text>
+
+    <rect x="382" y="88" width="155" height="106" rx="10" fill="#FFFDF9" stroke="#1B3B2B" stroke-width="1.5"/>
+    <text x="396" y="114" fill="#B8862D" font-size="11" font-weight="700">03. LẬP DÀN Ý</text>
+    <text x="396" y="135" fill="#1B3B2B" font-size="13" font-weight="600">outline.html</text>
+    <text x="396" y="156" fill="#636D66" font-size="10.5">• Kéo thả luận điểm</text>
+    <text x="396" y="172" fill="#636D66" font-size="10.5">• Xuất Markdown</text>
+
+    <rect x="559" y="88" width="155" height="106" rx="10" fill="#FFFDF9" stroke="#1B3B2B" stroke-width="1.5"/>
+    <text x="573" y="114" fill="#B8862D" font-size="11" font-weight="700">04. VIẾT BÀI</text>
+    <text x="573" y="135" fill="#1B3B2B" font-size="13" font-weight="600">writing.html</text>
+    <text x="573" y="156" fill="#636D66" font-size="10.5">• Đồng bộ dàn ý</text>
+    <text x="573" y="172" fill="#636D66" font-size="10.5">• Tự chấm Rubric</text>
+
+    <rect x="736" y="88" width="155" height="106" rx="10" fill="#FFFDF9" stroke="#1B3B2B" stroke-width="1.5"/>
+    <text x="750" y="114" fill="#B8862D" font-size="11" font-weight="700">05. ÔN TẬP QUIZ</text>
+    <text x="750" y="135" fill="#1B3B2B" font-size="13" font-weight="600">quiz.html</text>
+    <text x="750" y="156" fill="#636D66" font-size="10.5">• Trắc nghiệm bấm giờ</text>
+    <text x="750" y="172" fill="#636D66" font-size="10.5">• Giải thích chi tiết</text>
+
+    <!-- Arrows -->
+    <path d="M183 141h20M360 141h20M537 141h20M714 141h20" stroke="#B8862D" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- Shared Layer -->
+    <rect x="28" y="232" width="863" height="76" rx="10" fill="#F2EBDD" stroke="#DDD3C0"/>
+    <text x="48" y="259" fill="#1B3B2B" font-size="13" font-weight="700">Tầng dùng chung (Shared Data &amp; Design Layer)</text>
+    <rect x="48" y="272" width="180" height="24" rx="6" fill="#E6EFEA"/><text x="60" y="288" fill="#1B3B2B" font-size="11" font-weight="600">css/tokens.css + admin.css</text>
+    <rect x="242" y="272" width="180" height="24" rx="6" fill="#E6EFEA"/><text x="256" y="288" fill="#1B3B2B" font-size="11" font-weight="600">js/api.js (VanFlowAPI)</text>
+    <rect x="436" y="272" width="210" height="24" rx="6" fill="#F7EDD8"/><text x="450" y="288" fill="#8F651B" font-size="11" font-weight="600">db.json (9 entities) + seed-data</text>
+    <rect x="660" y="272" width="210" height="24" rx="6" fill="#E6EFEA"/><text x="676" y="288" fill="#1B3B2B" font-size="11" font-weight="600">assets/svg/ (20 icons 20×20)</text>
+  </g>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#B8862D"/>
+    </marker>
+  </defs>
+</svg>

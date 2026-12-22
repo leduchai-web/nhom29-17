@@ -71,6 +71,15 @@
                 <input class="vf-t-input" id="fMin" type="number" min="50" max="1500" step="50" value="300">
                 <p class="vf-t-error" id="eMin"></p>
               </div>
+              <div class="vf-t-field">
+                <label class="vf-t-field-label" for="fOutline">Dàn ý mẫu đính kèm</label>
+                <select class="vf-t-select" id="fOutline"></select>
+                <p class="vf-t-field-hint">Tự chọn theo tác phẩm nếu đã có dàn ý gốc.</p>
+              </div>
+              <div class="vf-t-field">
+                <label class="vf-t-field-label" for="fAttachment">Tệp / tài liệu tham khảo đính kèm</label>
+                <input class="vf-t-input" id="fAttachment" placeholder="Ví dụ: Phieu-hoc-tap-Vo-chong-A-Phu.pdf hoặc link Drive">
+              </div>
               <div class="vf-t-field is-span2">
                 <label class="vf-t-field-label" for="fGuide">Gợi ý làm bài</label>
                 <textarea class="vf-t-textarea" id="fGuide" placeholder="Gợi ý 2–3 ý chính; hiển thị dưới đề bài ở trang học sinh."></textarea>
@@ -111,8 +120,9 @@
   (function () {
     "use strict";
 
-    var teacher = VT.getTeacher();
     VT.renderFooter('<a href="teacher-dashboard.html">Về Dashboard</a> ·');
+    if (!VT.guardTeacherRole()) return;
+    var teacher = VT.getTeacher();
 
     var state = { search: "", status: "all", editingId: null };
 
@@ -211,21 +221,24 @@
           "<span>Lớp: <b>" + VT.escapeHTML(t.classTarget || teacher.className) + "</b></span>" +
           "<span>Hạn: <b>" + VT.fmtDate(t.dueDate) + "</b></span>" +
           (t.minWords ? "<span>Tối thiểu: <b>" + t.minWords + " từ</b></span>" : "") +
-          "<span>Dàn ý gốc: <b>" + (hasOutline(t.workId) ? "có" : "chưa") + "</b></span>" +
+          "<span>Dàn ý gốc: <b>" + (outlineLabel(t) || "chưa") + "</b></span>" +
+          (t.attachmentName ? "<span>Đính kèm: <b>" + VT.escapeHTML(t.attachmentName) + "</b></span>" : "") +
           "</div>" +
           (t.guide ? '<p class="vf-t-task-meta" style="margin-top:0.4rem">' + VT.escapeHTML(t.guide) + "</p>" : "") +
           "</div>" +
           '<div class="vf-t-task-side">' +
           '<div class="vf-t-mini-bars">' +
-          '<span class="vf-t-mini-bar"><span style="width:' + pct(subs.length) + '%"></span></span>' +
+          '<span class="vf-t-mini-bar"><span style="width:' + pctFor(subs.length, t.classTarget) + '%"></span></span>' +
           '<span class="vf-t-mini-num">' + subs.length + " nộp</span>" +
-          '<span class="vf-t-mini-bar"><span style="width:' + pct(graded) + ';background:#c49a59"></span></span>' +
+          '<span class="vf-t-mini-bar"><span class="vf-t-mini-bar-fill--gold" style="width:' + pctFor(graded, t.classTarget) + '%"></span></span>' +
           '<span class="vf-t-mini-num">' + graded + " chấm</span>" +
           "</div>" +
           '<span class="vf-t-mini-num">' + (t.status === "closed" ? "Đã khóa sổ" :
             (left === null ? "chưa hẹn hạn" : (left < 0 ? "quá hạn " + Math.abs(left) + " ngày" : "còn " + left + " ngày"))) + "</span>" +
           "</div>" +
           '<div class="vf-t-task-actions">' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="track">Theo dõi nộp</button>' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="extend">Gia hạn</button>' +
           '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="edit">Sửa</button>' +
           (t.status === "closed"
             ? '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="reopen">Mở lại</button>'
@@ -236,9 +249,24 @@
       }).join("");
     }
 
-    function pct(n) {
-      var base = Math.max(VT.studentsOf(teacher).length, 1);
+    function classStudents(className) {
+      var target = className || teacher.className;
+      return VanFlowAPI.getAll("users").filter(function (u) {
+        return u.role === "student" && u.className === target;
+      });
+    }
+
+    function pctFor(n, className) {
+      var base = Math.max(classStudents(className).length, 1);
       return Math.min(100, Math.round((n / base) * 100));
+    }
+
+    function outlineLabel(task) {
+      if (task.outlineId) {
+        var ol = VanFlowAPI.findById("outlines", task.outlineId);
+        if (ol) return "có (đính kèm)";
+      }
+      return hasOutline(task.workId) ? "có" : "";
     }
 
     function hasOutline(workId) {
@@ -264,9 +292,25 @@
       document.getElementById("fClass").innerHTML = classes.map(function (c) {
         return '<option value="' + c + '"' + (c === teacher.className ? " selected" : "") + ">Lớp " + c + "</option>";
       }).join("");
+      fillOutlineSelect(document.getElementById("fWork").value, null);
     }
 
-    function openForm(taskId) {
+    function fillOutlineSelect(workId, selectedId) {
+      var masters = VanFlowAPI.getAll("outlines").filter(function (o) {
+        if (o.studentId) return false;
+        return !workId || Number(o.workId) === Number(workId);
+      });
+      var sel = document.getElementById("fOutline");
+      sel.innerHTML = '<option value="">— Không đính kèm dàn ý riêng —</option>' +
+        masters.map(function (o) {
+          var w = workOf(o.workId);
+          return '<option value="' + o.id + '">' + VT.escapeHTML(o.title) + (w ? " (" + VT.escapeHTML(w.title) + ")" : "") + "</option>";
+        }).join("");
+      if (selectedId) sel.value = String(selectedId);
+      else if (workId && masters.length) sel.value = String(masters[0].id);
+    }
+
+    function openForm(taskId, presetWorkId) {
       fillSelects();
       els.panel.hidden = false;
       state.editingId = taskId || null;
@@ -286,6 +330,8 @@
         els.note.textContent = "Đang sửa id=" + t.id;
         document.getElementById("fTitle").value = t.title;
         document.getElementById("fWork").value = t.workId;
+        fillOutlineSelect(t.workId, t.outlineId || "");
+        document.getElementById("fAttachment").value = t.attachmentName || "";
         document.getElementById("fClass").value = t.classTarget || teacher.className;
         document.getElementById("fDue").value = t.dueDate;
         document.getElementById("fMin").value = t.minWords || 300;
@@ -297,6 +343,10 @@
         document.getElementById("fMin").value = 300;
         document.getElementById("fDue").value = addDays(10);
         document.getElementById("fClass").value = teacher.className;
+        if (presetWorkId) {
+          document.getElementById("fWork").value = String(presetWorkId);
+          fillOutlineSelect(presetWorkId, null);
+        }
       }
       els.panel.scrollIntoView({ behavior: "smooth", block: "start" });
       document.getElementById("fTitle").focus();
@@ -359,9 +409,12 @@
       }
       if (min && (min < 50 || min > 1500)) return fail("fMin", "eMin", "Số từ tối thiểu trong khoảng 50–1500.");
 
+      var outlineVal = document.getElementById("fOutline").value;
       return {
         title: title,
         workId: Number(workId),
+        outlineId: outlineVal ? Number(outlineVal) : null,
+        attachmentName: document.getElementById("fAttachment").value.trim(),
         dueDate: due,
         status: state.editingId ? (VanFlowAPI.findById("writingTasks", state.editingId).status || "open") : "open",
         classTarget: document.getElementById("fClass").value,
@@ -411,13 +464,110 @@
         "Học sinh không nộp thêm được nữa; nút nộp bài chuyển sang trạng thái vô hiệu hóa. " +
         (pending ? "Còn <b>" + pending + "</b> bài chờ chấm: <a href='teacher-grading.html#task=" + taskId + "'>chấm ngay</a>." : "Không còn bài chờ chấm.") +
         "</span></div>";
+      renderFilters();
       paintList();
     }
 
     function reopenTask(taskId) {
       VanFlowAPI.update("writingTasks", taskId, { status: "open" });
       VT.toast("Đã mở lại đề bài.");
+      renderFilters();
       paintList();
+    }
+
+    function openExtendModal(taskId) {
+      var t = VanFlowAPI.findById("writingTasks", taskId);
+      if (!t) return;
+      var baseDate = t.dueDate && t.dueDate > today() ? t.dueDate : today();
+      function shift(iso, days) {
+        var d = new Date(iso + "T12:00:00");
+        d.setDate(d.getDate() + days);
+        return d.toISOString().slice(0, 10);
+      }
+      var dlg = VT.openModal({
+        size: "sm",
+        title: "Gia hạn hạn nộp",
+        subtitle: t.title,
+        bodyHTML:
+          '<p style="font-size:0.86rem;color:var(--vf-sage);margin-bottom:0.8rem">Hạn hiện tại: <b style="color:var(--vf-forest)">' + VT.fmtDate(t.dueDate) + "</b></p>" +
+          '<div class="vf-t-filters" style="margin-bottom:0.9rem">' +
+          '<button type="button" class="vf-t-pill" data-shift="3">+3 ngày</button>' +
+          '<button type="button" class="vf-t-pill" data-shift="7">+7 ngày</button>' +
+          '<button type="button" class="vf-t-pill" data-shift="14">+14 ngày</button>' +
+          "</div>" +
+          '<div class="vf-t-field"><label class="vf-t-field-label" for="extDueInput">Hạn nộp mới <span class="is-required">*</span></label>' +
+          '<input type="date" class="vf-t-input" id="extDueInput" value="' + shift(baseDate, 7) + '">' +
+          '<p class="vf-t-error" id="extDueErr"></p></div>',
+        footHTML:
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" id="extCancel">Hủy</button>' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--primary" id="extSave">Lưu hạn mới</button>'
+      });
+      var inp = dlg.querySelector("#extDueInput");
+      dlg.querySelectorAll("[data-shift]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          inp.value = shift(baseDate, Number(b.getAttribute("data-shift")));
+          dlg.querySelector("#extDueErr").textContent = "";
+        });
+      });
+      dlg.querySelector("#extCancel").addEventListener("click", VT.closeModal);
+      dlg.querySelector("#extSave").addEventListener("click", function () {
+        var next = inp.value;
+        if (!next || next < today()) {
+          dlg.querySelector("#extDueErr").textContent = "Hạn mới phải từ hôm nay trở về sau.";
+          return;
+        }
+        VanFlowAPI.update("writingTasks", taskId, { dueDate: next, status: "open" });
+        VT.closeModal();
+        VT.toast("Đã gia hạn đề bài đến " + VT.fmtDate(next) + ".");
+        renderFilters();
+        paintList();
+      });
+    }
+
+    function openTrackModal(taskId) {
+      var t = VanFlowAPI.findById("writingTasks", taskId);
+      if (!t) return;
+      var cls = t.classTarget || teacher.className;
+      var students = classStudents(cls);
+      var subs = subsOf(taskId);
+      var rowsHTML = students.length
+        ? '<div class="vf-t-table-scroll"><table class="vf-t-table"><thead><tr>' +
+          "<th>Học sinh</th><th>Trạng thái</th><th>Ngày nộp</th><th>Số từ</th><th>Điểm</th><th></th>" +
+          "</tr></thead><tbody>" +
+          students.map(function (st) {
+            var sub = subs.filter(function (s) { return Number(s.studentId) === Number(st.id); })[0];
+            if (!sub) {
+              return "<tr><td class='is-name'>" + VT.escapeHTML(st.name) + "</td>" +
+                '<td><span class="vf-t-tag vf-t-tag--muted">Chưa nộp</span></td>' +
+                "<td>—</td><td>—</td><td>—</td><td></td></tr>";
+            }
+            return "<tr><td class='is-name'>" + VT.escapeHTML(st.name) + "</td>" +
+              "<td>" + VT.statusTag(sub.status) + "</td>" +
+              "<td>" + VT.fmtDate(sub.submittedAt) + "</td>" +
+              "<td>" + VT.countWords(sub.content) + " từ</td>" +
+              "<td>" + (sub.score !== null && sub.score !== undefined ? Number(sub.score).toFixed(1) + "/10" : "—") + "</td>" +
+              '<td class="is-actions"><a class="vf-t-btn vf-t-btn--sm vf-t-btn--primary" href="teacher-grading.html#submission=' + sub.id + '">Mở bài</a></td></tr>';
+          }).join("") +
+          "</tbody></table></div>"
+        : '<p class="vf-t-panel-sub">Lớp ' + VT.escapeHTML(cls) + " hiện chưa có học sinh nào.</p>";
+
+      var submittedCount = students.filter(function (st) {
+        return subs.some(function (s) { return Number(s.studentId) === Number(st.id); });
+      }).length;
+
+      VT.openModal({
+        title: "Theo dõi nộp bài — Lớp " + cls,
+        subtitle: t.title + " · hạn " + VT.fmtDate(t.dueDate),
+        bodyHTML:
+          '<div class="vf-t-meta-grid">' +
+          '<div class="vf-t-meta-box"><p class="vf-t-meta-label">Đã nộp</p><p class="vf-t-meta-val">' + submittedCount + "/" + students.length + " học sinh</p></div>" +
+          '<div class="vf-t-meta-box"><p class="vf-t-meta-label">Chưa nộp</p><p class="vf-t-meta-val">' + Math.max(0, students.length - submittedCount) + " học sinh</p></div>" +
+          "</div>" + rowsHTML,
+        footHTML:
+          (subs.length ? '<a class="vf-t-btn vf-t-btn--sm vf-t-btn--gold" href="teacher-grading.html#task=' + t.id + '">Đi tới hàng đợi chấm</a>' : "") +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" id="trkClose">Đóng</button>'
+      });
+      document.getElementById("trkClose").addEventListener("click", VT.closeModal);
     }
 
     function tryDelete(taskId) {
@@ -431,17 +581,28 @@
         els.alert.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
-      VanFlowAPI.remove("writingTasks", taskId);
-      els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--ok"><span>✓</span><span>Đã xóa đề “' +
-        VT.escapeHTML(t.title) + "” (chưa có bài nộp nào).</span></div>";
-      VT.toast("Đã xóa đề bài.");
-      renderFilters();
-      paintList();
+      VT.confirmDialog({
+        title: "Xác nhận xóa đề bài",
+        message: "Xóa vĩnh viễn đề “" + t.title + "”? Đề này chưa có bài nộp nào.",
+        confirmLabel: "Xóa đề bài",
+        danger: true,
+        onConfirm: function () {
+          VanFlowAPI.remove("writingTasks", taskId);
+          els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--ok"><span>✓</span><span>Đã xóa đề “' +
+            VT.escapeHTML(t.title) + "” (chưa có bài nộp nào).</span></div>";
+          VT.toast("Đã xóa đề bài.");
+          renderFilters();
+          paintList();
+        }
+      });
     }
 
     /* ---------- KIỆN ---------- */
 
     els.form.addEventListener("submit", submitForm);
+    document.getElementById("fWork").addEventListener("change", function (e) {
+      fillOutlineSelect(e.target.value, null);
+    });
     document.getElementById("toggleFormBtn").addEventListener("click", function () { openForm(null); });
     document.getElementById("formCloseBtn").addEventListener("click", closeForm);
     document.getElementById("cancelBtn").addEventListener("click", function () {
@@ -469,18 +630,20 @@
       var id = Number(btn.closest("[data-task]").getAttribute("data-task"));
       var act = btn.getAttribute("data-act");
       if (act === "edit") openForm(id);
+      else if (act === "track") openTrackModal(id);
+      else if (act === "extend") openExtendModal(id);
       else if (act === "close") closeTask(id);
       else if (act === "reopen") reopenTask(id);
       else if (act === "delete") tryDelete(id);
     });
 
-    /* ---------- KHỞI ĐỘNG (#task=N mở form sửa, #new=1 mở form tạo) ---------- */
+    /* ---------- KHỞI ĐỘNG (#task=N mở form sửa, #new=1 mở form tạo, &work=M chọn sẵn tác phẩm) ---------- */
 
     renderFilters();
     paintList();
 
     var params = VT.hashParams();
-    if (params.get("new")) openForm(null);
+    if (params.get("new")) openForm(null, params.get("work"));
     else if (params.get("task")) openForm(Number(params.get("task")));
   })();
   </script>

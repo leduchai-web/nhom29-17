@@ -1,121 +1,162 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VănFlow · Học sinh — Lập dàn ý</title>
+  <title>Lập dàn ý kéo thả – VănFlow Học sinh</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/admin.css">
-  <link rel="stylesheet" href="../css/responsive.css">
 </head>
-<body class="vf-admin-body">
-  <div class="vf-admin-layout">
-    <div class="vf-sidebar-backdrop" id="vfSidebarBackdrop"></div>
-    <aside class="vf-sidebar" id="vfSidebar" aria-label="Điều hướng Học sinh">
-      <a href="../index.html" class="vf-sidebar-brand"><span class="vf-sidebar-mark"><img src="../assets/svg/admin/icon-book.svg" alt="" width="17" height="17"></span><span class="vf-sidebar-title">VănFlow</span></a>
-      <nav class="vf-sidebar-nav">
-        <p class="vf-sidebar-section-label">GÓC HỌC TẬP</p>
-        <a href="student-dashboard.html" class="vf-sidebar-link"><img src="../assets/svg/admin/icon-grid.svg" alt="" width="17" height="17"><span>Tổng quan</span></a>
-        <a href="student-work-view.html" class="vf-sidebar-link"><img src="../assets/svg/admin/icon-bookstack.svg" alt="" width="17" height="17"><span>Khám phá tác phẩm</span></a>
-        <a href="student-outline.html" class="vf-sidebar-link is-active"><img src="../assets/svg/admin/icon-activity.svg" alt="" width="17" height="17"><span>Lập dàn ý</span></a>
-        <a href="student-writing.html" class="vf-sidebar-link"><img src="../assets/svg/admin/icon-paper.svg" alt="" width="17" height="17"><span>Làm bài viết</span></a>
-        <a href="student-quiz.html" class="vf-sidebar-link"><img src="../assets/svg/admin/icon-clock.svg" alt="" width="17" height="17"><span>Quiz ôn tập</span></a>
+<body>
+  <a href="#main-content" class="skip-link">Bỏ qua đến nội dung chính</a>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng phân hệ Học sinh">
+      <a href="../index.html" class="brand" aria-label="Về trang giới thiệu VănFlow">
+        <img src="../assets/svg/logo.svg" alt="Logo VănFlow" class="brand-mark" width="38" height="38">
+        <div class="brand-text">
+          <strong>VănFlow</strong>
+          <span>Phân hệ Học sinh</span>
+        </div>
+      </a>
+
+      <nav aria-label="Chức năng học tập">
+        <div class="nav-group-label">Không gian học tập</div>
+        <ul class="nav-list">
+            <li>
+              <a class="nav-link" href="./student-dashboard.html" >
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="6" rx="1.5"/><rect x="11.5" y="2.5" width="6" height="4" rx="1.5"/><rect x="11.5" y="9.5" width="6" height="8" rx="1.5"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.5"/></svg>
+                <span>Tổng quan học tập</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="./student-work-view.html" >
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5A1.5 1.5 0 0 1 4.5 3H8a2 2 0 0 1 2 2v12a1.8 1.8 0 0 0-1.8-1.5H4.5A1.5 1.5 0 0 1 3 14V4.5Z"/><path d="M17 4.5A1.5 1.5 0 0 0 15.5 3H12a2 2 0 0 0-2 2v12a1.8 1.8 0 0 1 1.8-1.5h3.7A1.5 1.5 0 0 0 17 14V4.5Z"/></svg>
+                <span>Đọc hiểu tác phẩm</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="./student-outline.html" aria-current="page">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h9M8 10h9M8 15h9"/><circle cx="4" cy="5" r="1.2"/><circle cx="4" cy="10" r="1.2"/><circle cx="4" cy="15" r="1.2"/></svg>
+                <span>Lập dàn ý kéo thả</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="./student-writing.html" >
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 3.6a2 2 0 0 1 2.8 2.8L6.5 15.5l-3.5 1 1-3.5 8.8-9.4Z"/><path d="M11.5 5l3 3"/></svg>
+                <span>Viết &amp; nộp bài luận</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="./student-quiz.html" >
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M7.5 7.5a2.3 2.3 0 0 1 4.4.8c0 1.4-1.9 1.9-1.9 3.2"/><circle cx="10" cy="14.2" r="0.6" fill="currentColor"/></svg>
+                <span>Ôn tập trắc nghiệm</span>
+              </a>
+            </li>
+        </ul>
       </nav>
-      <div class="vf-sidebar-footer">
-        <div class="vf-sidebar-profile"><div class="vf-profile-avatar"><img src="../assets/svg/admin/icon-users-active.svg" alt="" width="17" height="17"></div><div class="vf-profile-meta"><p class="vf-profile-name">Nguyễn Minh Anh</p><p class="vf-profile-role">Học sinh · Lớp 11A1</p></div></div>
-        <a href="../index.html" class="vf-sidebar-home-link"><span>Trang chủ VănFlow</span><span aria-hidden="true">→</span></a>
+
+      <div class="sidebar-footer">
+        <a href="../index.html" class="nav-link" style="padding:0.5rem var(--space-3);">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg>
+          <span>Trang giới thiệu</span>
+        </a>
+        <div class="student-card">
+          <div class="avatar" data-student-initials>TB</div>
+          <div style="min-width:0;">
+            <div class="name" data-student-name>Trần Đức Bảo</div>
+            <div class="meta" data-student-meta>2551271125 • 67ANM2</div>
+          </div>
+        </div>
       </div>
     </aside>
 
-    <main class="vf-admin-main">
-      <div class="vf-admin-topbar">
-        <div class="vf-topbar-left">
-          <button type="button" class="vf-sidebar-toggle" id="vfSidebarToggle" aria-label="Mở menu học sinh" aria-expanded="false" aria-controls="vfSidebar">☰</button>
-          <div class="vf-breadcrumb"><a href="../index.html" class="vf-breadcrumb-brand">VănFlow</a><span class="vf-breadcrumb-sep">/</span><span class="vf-breadcrumb-current">Lập dàn ý</span></div>
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="Mở menu điều hướng">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+          </button>
+          <div class="breadcrumb">VănFlow / Học sinh / <strong>Lập dàn ý</strong></div>
         </div>
-        <div class="vf-topbar-right"><a href="student-writing.html" class="vf-pill-btn">Sang trang Làm bài viết →</a></div>
-      </div>
-
-      <header class="vf-admin-header">
-        <div>
-          <p class="vf-admin-kicker">HỌC SINH &nbsp;/&nbsp; TƯ DUY CẤU TRÚC</p>
-          <h1 class="vf-admin-title">Lập dàn ý nghị luận văn học</h1>
-          <p class="vf-admin-subtitle">Tổ chức luận điểm Mở bài, Thân bài, Kết bài và lưu trữ vào kho dàn ý cá nhân.</p>
+        <div class="topbar-actions">
+          <span class="api-pill" title="Nguồn dữ liệu đang hoạt động">
+            <span class="api-dot" aria-hidden="true"></span>
+            <span class="hide-xs" data-api-mode>LocalStorage</span>
+          </span>
+          <button type="button" class="btn-icon" data-theme-toggle aria-label="Chuyển giao diện sáng tối"></button>
         </div>
       </header>
 
-      <section class="vf-admin-grid-2">
-        <form class="vf-panel" id="outlineForm" style="display:flex;flex-direction:column;gap:14px;">
-          <div class="vf-panel-head"><div><h2 class="vf-panel-title">Soạn dàn ý mới</h2><p class="vf-panel-sub">Điền các ý chính trước khi viết thành bài văn hoàn chỉnh</p></div></div>
-          <label style="display:flex;flex-direction:column;gap:6px;font-weight:500;"><span>Chọn tác phẩm</span><select id="outlineWorkSelect" style="padding:10px 12px;border:1px solid #d7cfc2;border-radius:10px;background:#fff;"></select></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-weight:500;"><span>1. Mở bài</span><textarea id="outlineIntro" rows="2" required placeholder="Giới thiệu tác giả, tác phẩm và vấn đề cần phân tích..." style="padding:10px 12px;border:1px solid #d7cfc2;border-radius:10px;font-family:inherit;"></textarea></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-weight:500;"><span>2. Thân bài</span><textarea id="outlineBody" rows="5" required placeholder="- Luận điểm 1...&#10;- Luận điểm 2..." style="padding:10px 12px;border:1px solid #d7cfc2;border-radius:10px;font-family:inherit;"></textarea></label>
-          <label style="display:flex;flex-direction:column;gap:6px;font-weight:500;"><span>3. Kết bài</span><textarea id="outlineConclusion" rows="2" required placeholder="Tổng kết giá trị nội dung, nghệ thuật..." style="padding:10px 12px;border:1px solid #d7cfc2;border-radius:10px;font-family:inherit;"></textarea></label>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="submit" class="vf-btn-admin vf-btn-admin--primary">Lưu dàn ý</button>
-            <button type="button" class="vf-btn-admin" onclick="fillSampleOutline()">Điền gợi ý mẫu</button>
+      <main id="main-content" class="page-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Lập dàn ý kéo thả</h1>
+            <p class="page-subtitle">Sắp xếp các luận điểm giữa Mở bài, Thân bài và Kết bài bằng chuột hoặc các nút mũi tên ↑/↓.</p>
           </div>
-        </form>
-
-        <div class="vf-panel">
-          <div class="vf-panel-head"><div><h2 class="vf-panel-title">Dàn ý đã lưu của bạn</h2><p class="vf-panel-sub">Bấm vào dàn ý để chuyển nhanh sang trang viết bài</p></div></div>
-          <div class="vf-activity-list" id="savedOutlinesList"></div>
+          <div class="row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-md">Xuất Markdown (.md)</button>
+            <button type="button" class="btn btn-accent btn-sm" id="btn-save-outline">Lưu dàn ý</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-go-writing">Chuyển sang Viết bài</button>
+          </div>
         </div>
-      </section>
 
-      <footer class="vf-admin-footer"><span>VănFlow · Phân hệ Học sinh (Trần Đức Bảo - 2551271125) · BTL-08 CSE122</span><a href="student-dashboard.html">← Về Tổng quan học tập</a></footer>
-    </main>
+        <section class="card" style="margin-bottom:var(--space-5);">
+          <div class="grid-2" style="gap:var(--space-4);">
+            <div class="field">
+              <label for="outline-work-select">Chọn tác phẩm</label>
+              <select id="outline-work-select" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="outline-title">Tiêu đề dàn ý (<span id="outline-item-count">0 ý</span>)</label>
+              <input id="outline-title" type="text" class="input" placeholder="Nhập tiêu đề dàn ý...">
+            </div>
+          </div>
+        </section>
+
+        <div class="grid-asymmetric">
+          <div id="outline-board" class="stack-md"></div>
+
+          <aside class="card" style="align-self:start; position:sticky; top:84px;">
+            <h2 class="card-title" style="margin-bottom:var(--space-3);">Thêm luận điểm mới</h2>
+            <form id="add-item-form" class="stack-md">
+              <div class="field">
+                <label for="new-item-section">Thuộc phần</label>
+                <select id="new-item-section" class="select">
+                  <option value="intro">I. Mở bài</option>
+                  <option value="body" selected>II. Thân bài</option>
+                  <option value="conclusion">III. Kết bài</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="new-item-title">Tiêu đề luận điểm</label>
+                <input id="new-item-title" type="text" class="input" placeholder="Ví dụ: Phân tích nghệ thuật miêu tả tâm lý..." required>
+              </div>
+              <div class="field">
+                <label for="new-item-note">Dẫn chứng / Ghi chú triển khai</label>
+                <textarea id="new-item-note" class="textarea" placeholder="Ghi câu trích dẫn ngắn hoặc gợi ý mở rộng..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">+ Thêm vào dàn ý</button>
+            </form>
+          </aside>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>VănFlow (BTL-08) – Nhóm 29 • Trần Đức Bảo (2551271125 • 67ANM2)</span>
+        <span>Dữ liệu mô phỏng qua db.json (9 thực thể)</span>
+      </footer>
+    </div>
   </div>
 
+  <script src="../js/seed-data.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/main.js"></script>
-  <script>
-    const works = VanFlowAPI.getAll("works");
-    const workSelect = document.getElementById("outlineWorkSelect");
-    workSelect.innerHTML = works.map(w => `<option value="${w.id}">${escapeHTML(w.title)} — ${escapeHTML(w.author)}</option>`).join("");
-    const paramWorkId = new URLSearchParams(window.location.search).get("workId");
-    if (paramWorkId) workSelect.value = paramWorkId;
-
-    function fillSampleOutline() {
-      const w = works.find(item => Number(item.id) === Number(workSelect.value)) || works[0];
-      const title = w ? w.title : "tác phẩm";
-      document.getElementById("outlineIntro").value = `Giới thiệu khái quát về tác giả và kiệt tác "${title}", nêu bật giá trị nhân đạo và chiều sâu tư tưởng của tác phẩm.`;
-      document.getElementById("outlineBody").value = `Luận điểm 1: Bối cảnh sáng tác và tình huống truyện độc đáo.\nLuận điểm 2: Phân tích diễn biến tâm lý, vẻ đẹp phẩm chất của hình tượng nhân vật trung tâm.\nLuận điểm 3: Đặc sắc nghệ thuật trần thuật, ngôn ngữ giàu sức gợi.`;
-      document.getElementById("outlineConclusion").value = `Khẳng định lại vị trí của "${title}" trong nền văn học Việt Nam và thông điệp nhân văn gửi gắm tới người đọc hôm nay.`;
-    }
-
-    function renderOutlines() {
-      const list = VanFlowAPI.getAll("outlines");
-      const box = document.getElementById("savedOutlinesList");
-      if (!list.length) { box.innerHTML = `<div class="vf-state-box">Bạn chưa lưu dàn ý nào.</div>`; return; }
-      box.innerHTML = list.slice().reverse().map(item => `
-        <div class="vf-activity-row" style="align-items:flex-start;">
-          <span class="vf-activity-icon"><img src="../assets/svg/admin/icon-activity-event.svg" alt="" width="15" height="15"></span>
-          <div class="vf-activity-info"><p class="vf-activity-title">${escapeHTML(item.workTitle || item.title || "Dàn ý Ngữ văn")}</p><p class="vf-activity-meta">${escapeHTML((item.body || item.content || "").slice(0, 110))}...</p></div>
-          <a href="student-writing.html?outlineId=${item.id}" class="vf-btn-admin vf-btn-admin--sm">Viết bài</a>
-        </div>
-      `).join("");
-    }
-
-    document.getElementById("outlineForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const w = works.find(item => Number(item.id) === Number(workSelect.value));
-      VanFlowAPI.create("outlines", {
-        workId: w ? w.id : 1,
-        workTitle: w ? w.title : "Tác phẩm Ngữ văn",
-        studentName: "Nguyễn Minh Anh",
-        intro: document.getElementById("outlineIntro").value.trim(),
-        body: document.getElementById("outlineBody").value.trim(),
-        conclusion: document.getElementById("outlineConclusion").value.trim(),
-        createdAt: new Date().toLocaleDateString("vi-VN")
-      });
-      this.reset();
-      renderOutlines();
-      alert("Đã lưu dàn ý thành công!");
-    });
-    renderOutlines();
-  </script>
+  <script src="../js/outline.js"></script>
 </body>
 </html>

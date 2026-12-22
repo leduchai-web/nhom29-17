@@ -75,6 +75,117 @@ window.VT = (function () {
     return teachers()[0] || null;
   }
 
+  /**
+   * Kiểm tra phân quyền phiên đăng nhập.
+   * - Nếu chưa có phiên (chạy độc lập qua file://): tự dùng GV demo đầu tiên.
+   * - Nếu có phiên nhưng sai vai trò (student/admin): trả về false để hiện cảnh báo 403.
+   */
+  function guardTeacherRole() {
+    const session = VanFlowAPI.getSession();
+    if (!session || session.role === "teacher") return true;
+    const main = document.querySelector("main");
+    if (!main) return false;
+    const homeHref = session.role === "admin" ? "admin-dashboard.html" : "student-dashboard.html";
+    main.innerHTML =
+      '<div class="vf-container"><section class="vf-t-panel" style="max-width:620px;margin:2rem auto">' +
+      '<div class="vf-t-state vf-t-state--error">' +
+      '<div class="vf-t-state-icon" aria-hidden="true">403</div>' +
+      '<h1 class="vf-t-state-title">Không có quyền truy cập khu vực Giáo viên</h1>' +
+      `<p class="vf-t-state-text">Tài khoản đang đăng nhập là <b>${escapeHTML(session.name)}</b> (vai trò: ${escapeHTML(session.role)}). Chỉ tài khoản giáo viên mới xem và chỉnh sửa được màn hình này.</p>` +
+      '<div style="display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;margin-top:1.1rem">' +
+      `<a class="vf-t-btn vf-t-btn--primary" href="${homeHref}">Về trang vai trò của tôi</a>` +
+      '<button type="button" class="vf-t-btn" id="vtSwitchTeacherBtn">Chuyển sang tài khoản GV demo</button>' +
+      "</div></div></section></div>";
+    const btn = main.querySelector("#vtSwitchTeacherBtn");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        const first = teachers()[0];
+        if (first) VanFlowAPI.setSession(first.id);
+        else VanFlowAPI.clearSession();
+        location.reload();
+      });
+    }
+    return false;
+  }
+
+  /* ---------- Modal & hộp thoại xác nhận accessible ---------- */
+
+  let __modalEl = null;
+  let __modalPrevFocus = null;
+  let __modalOnClose = null;
+
+  function closeModal() {
+    if (!__modalEl) return;
+    document.removeEventListener("keydown", __onModalKey);
+    const prev = __modalPrevFocus;
+    const cb = __modalOnClose;
+    __modalEl.remove();
+    __modalEl = null;
+    __modalPrevFocus = null;
+    __modalOnClose = null;
+    document.body.style.overflow = "";
+    if (typeof cb === "function") cb();
+    if (prev && typeof prev.focus === "function") prev.focus();
+  }
+
+  function __onModalKey(e) {
+    if (e.key === "Escape") closeModal();
+  }
+
+  function openModal(opts) {
+    closeModal();
+    __modalPrevFocus = document.activeElement;
+    __modalOnClose = opts.onClose || null;
+    const sizeCls = opts.size === "sm" ? " vf-t-modal--sm" : opts.size === "lg" ? " vf-t-modal--lg" : "";
+    const backdrop = document.createElement("div");
+    backdrop.className = "vf-t-modal-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-labelledby", "vtModalTitle");
+    backdrop.innerHTML =
+      `<div class="vf-t-modal${sizeCls}">` +
+      '<div class="vf-t-modal-head">' +
+      `<div><h2 class="vf-t-modal-title" id="vtModalTitle">${escapeHTML(opts.title || "")}</h2>` +
+      (opts.subtitle ? `<p class="vf-t-modal-sub">${escapeHTML(opts.subtitle)}</p>` : "") +
+      "</div>" +
+      '<button type="button" class="vf-t-modal-close" id="vtModalClose" aria-label="Đóng hộp thoại">×</button>' +
+      "</div>" +
+      (opts.tabsHTML ? `<div class="vf-t-tabs" role="tablist">${opts.tabsHTML}</div>` : "") +
+      `<div class="vf-t-modal-body" id="vtModalBody">${opts.bodyHTML || ""}</div>` +
+      (opts.footHTML ? `<div class="vf-t-modal-foot" id="vtModalFoot">${opts.footHTML}</div>` : "") +
+      "</div>";
+    document.body.appendChild(backdrop);
+    __modalEl = backdrop;
+    document.body.style.overflow = "hidden";
+    backdrop.querySelector("#vtModalClose").addEventListener("click", closeModal);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+    document.addEventListener("keydown", __onModalKey);
+    const firstBtn = backdrop.querySelector("#vtModalClose");
+    if (firstBtn) firstBtn.focus();
+    return backdrop;
+  }
+
+  function confirmDialog(opts) {
+    const dlg = openModal({
+      size: "sm",
+      title: opts.title || "Xác nhận thao tác",
+      subtitle: opts.subtitle || "",
+      bodyHTML: `<p style="font-size:0.9rem;color:var(--vf-forest-ink);line-height:1.6">${escapeHTML(opts.message || "")}</p>`,
+      footHTML:
+        `<button type="button" class="vf-t-btn" id="vtConfirmCancel">${escapeHTML(opts.cancelLabel || "Hủy")}</button>` +
+        `<button type="button" class="vf-t-btn ${opts.danger ? "vf-t-btn--danger" : "vf-t-btn--primary"}" id="vtConfirmOk">${escapeHTML(opts.confirmLabel || "Xác nhận")}</button>`
+    });
+    dlg.querySelector("#vtConfirmCancel").addEventListener("click", closeModal);
+    const okBtn = dlg.querySelector("#vtConfirmOk");
+    okBtn.addEventListener("click", () => {
+      closeModal();
+      if (typeof opts.onConfirm === "function") opts.onConfirm();
+    });
+    okBtn.focus();
+  }
+
   /** Học sinh thuộc lớp mà giáo viên đang phụ trách. */
   function studentsOf(teacher) {
     if (!teacher) return [];
@@ -257,6 +368,10 @@ window.VT = (function () {
     countWords,
     teachers,
     getTeacher,
+    guardTeacherRole,
+    openModal,
+    closeModal,
+    confirmDialog,
     studentsOf,
     hashParams,
     statusTag,
