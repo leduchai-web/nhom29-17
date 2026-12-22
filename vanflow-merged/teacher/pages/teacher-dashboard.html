@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VănFlow · Giáo viên — Bảng điều khiển lớp</title>
+  <meta name="description" content="Bảng điều khiển giáo viên: lớp phụ trách, bài viết chờ chấm, tiến độ đọc và dàn ý đã có cho từng tác phẩm.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Display:opsz,wdth,wght@6..72,100,400;6..72,100,600&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/teacher.css">
+</head>
+<body class="vf-teacher-body">
+
+  <header class="vf-teacher-nav">
+    <div class="vf-container vf-teacher-nav-inner"></div>
+  </header>
+
+  <main class="vf-t-main" id="vfMain">
+    <div class="vf-container">
+
+      <div class="vf-t-page-head">
+        <div>
+          <p class="vf-t-kicker">Bảng điều khiển</p>
+          <h1 class="vf-t-title" id="classTitle">Lớp của tôi</h1>
+          <p class="vf-t-subtitle" id="classSub">Đang tải dữ liệu lớp…</p>
+        </div>
+        <div class="vf-t-tools">
+          <a href="teacher-work-manage.html" class="vf-t-btn">Tác phẩm &amp; bản đồ</a>
+          <a href="teacher-outline-build.html" class="vf-t-btn">Dàn ý mẫu</a>
+          <a href="teacher-assignment.html" class="vf-t-btn vf-t-btn--primary">+ Giao bài viết mới</a>
+          <a href="teacher-grading.html" class="vf-t-btn">Chấm bài</a>
+        </div>
+      </div>
+
+      <div id="headBanner"></div>
+
+      <section class="vf-t-kpi-grid" id="kpiArea" aria-label="Chỉ số tổng quan"></section>
+
+      <div class="vf-t-grid-2">
+        <div class="vf-t-stack">
+
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Bài viết chờ chấm</h2>
+                <p class="vf-t-panel-sub">Học sinh đã nộp nhưng giáo viên chưa cho điểm.</p>
+              </div>
+              <span class="vf-t-tag vf-t-tag--gold" id="pendingCountTag">—</span>
+            </div>
+            <div class="vf-t-panel-body" id="pendingArea"></div>
+          </section>
+
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Học sinh trong lớp</h2>
+                <p class="vf-t-panel-sub">Danh sách lấy từ kho dữ liệu mẫu, lọc theo lớp của giáo viên đang đăng nhập.</p>
+              </div>
+            </div>
+            <div class="vf-t-panel-body vf-t-table-scroll" id="studentsArea"></div>
+          </section>
+
+        </div>
+
+        <div class="vf-t-stack">
+
+          <section class="vf-t-panel vf-t-panel--dark">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Tiến độ theo tác phẩm</h2>
+                <p class="vf-t-panel-sub">Tỉ lệ bài đã nộp / bài đã chấm trên mỗi đề tài.</p>
+              </div>
+            </div>
+            <div class="vf-t-panel-body" id="progressArea"></div>
+          </section>
+
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Dàn ý gốc của lớp</h2>
+                <p class="vf-t-panel-sub">Tác phẩm nào chưa có dàn ý mẫu thì học sinh sẽ thấy trang trống.</p>
+              </div>
+            </div>
+            <div class="vf-t-panel-body" id="outlineArea"></div>
+          </section>
+
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Kết quả quiz ôn tập</h2>
+                <p class="vf-t-panel-sub">Các lượt làm bài trắc nghiệm gần đây của học sinh trong lớp.</p>
+              </div>
+              <span class="vf-t-tag vf-t-tag--info" id="quizCountTag">—</span>
+            </div>
+            <div class="vf-t-panel-body" id="quizArea"></div>
+          </section>
+
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Hoạt động gần đây</h2>
+              </div>
+            </div>
+            <div class="vf-t-panel-body" id="activityArea"></div>
+          </section>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="vf-t-foot">
+    <div class="vf-container vf-t-foot-inner"></div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/teacher-shell.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    VT.renderFooter('<a href="../../student/pages/student-dashboard.html" title="Mở khu vực học sinh">Mở thử khu vực học sinh</a> ·');
+    if (!VT.guardTeacherRole()) return;
+
+    var teacher = VT.getTeacher();
+
+    if (!teacher) {
+      VT.renderError(document.getElementById("kpiArea"), "Kho dữ liệu không còn tài khoản giáo viên nào. Hãy khôi phục dữ liệu mẫu.", function () {
+        VanFlowAPI.resetDB();
+        location.reload();
+      }, "Khôi phục dữ liệu mẫu");
+      return;
+    }
+
+    VanFlowAPI.setSession(teacher.id);
+
+    var students = VT.studentsOf(teacher);
+    var studentIds = students.map(function (s) { return Number(s.id); });
+    var works = VanFlowAPI.getAll("works");
+    var tasks = VanFlowAPI.getAll("writingTasks").filter(function (t) {
+      return !t.classTarget || t.classTarget === teacher.className;
+    });
+    var outlines = VanFlowAPI.getAll("outlines").filter(function (o) { return !o.studentId; });
+    var subs = VanFlowAPI.getAll("essaySubmissions").filter(function (s) {
+      return studentIds.indexOf(Number(s.studentId)) !== -1;
+    });
+    var quizResults = VanFlowAPI.getAll("quizResults").filter(function (q) {
+      return studentIds.indexOf(Number(q.studentId)) !== -1;
+    });
+
+    function workTitle(id) {
+      var w = works.filter(function (x) { return Number(x.id) === Number(id); })[0];
+      return w ? w.title : "Tác phẩm đã xóa";
+    }
+
+    function taskTitle(id) {
+      var t = tasks.filter(function (x) { return Number(x.id) === Number(id); })[0];
+      return t ? t.title : "Đề bài đã xóa";
+    }
+
+    /* ---------- KPI + tiêu đề ---------- */
+
+    function renderHead() {
+      var graded = subs.filter(function (s) { return s.status === "graded"; });
+      var avg = graded.length
+        ? graded.reduce(function (a, s) { return a + Number(s.score || 0); }, 0) / graded.length
+        : null;
+      var openTasks = tasks.filter(function (t) { return t.status !== "closed"; });
+
+      document.getElementById("classTitle").textContent = "Lớp " + teacher.className;
+      document.getElementById("classSub").textContent =
+        teacher.name + " · " + students.length + " học sinh · " +
+        openTasks.length + " đề bài đang mở · điểm trung bình bài viết " +
+        (avg === null ? "chưa có dữ liệu" : avg.toFixed(1) + "/10");
+
+      var quizPctAvg = quizResults.length
+        ? Math.round(quizResults.reduce(function (a, q) {
+            return a + (q.total ? (Number(q.score) / Number(q.total)) * 100 : 0);
+          }, 0) / quizResults.length)
+        : null;
+
+      var cards = [
+        {
+          label: "Chờ chấm", value: subs.filter(function (s) { return s.status === "pending"; }).length,
+          note: "Bài nộp rồi nhưng chưa có nhận xét", dark: true
+        },
+        {
+          label: "Bài viết đã giao", value: openTasks.length,
+          unit: "/" + tasks.length,
+          note: graded.length + " bài nộp đã chấm điểm trên thang 10"
+        },
+        {
+          label: "Điểm trung bình", value: avg === null ? "—" : avg.toFixed(1), unit: "/10",
+          note: quizPctAvg !== null
+            ? "Quiz ôn tập TB: " + quizPctAvg + "% (" + quizResults.length + " lượt)"
+            : (students.length ? "Chưa có lượt quiz ôn tập" : "Lớp chưa có học sinh")
+        },
+        {
+          label: "Tác phẩm đã xuất bản", value: works.filter(function (w) { return w.status === "published"; }).length,
+          unit: "/" + works.length,
+          note: outlines.length + " trong số đó đã có dàn ý gốc"
+        }
+      ];
+
+      document.getElementById("kpiArea").innerHTML = cards.map(function (c) {
+        return '<div class="vf-t-kpi' + (c.dark ? " vf-t-kpi--dark" : "") + '">' +
+          '<div class="vf-t-kpi-top"><span class="vf-t-kpi-label">' + c.label + "</span>" +
+          (c.dark ? '<span class="vf-t-tag vf-t-tag--light">cần xử lý</span>' : "") + "</div>" +
+          '<span class="vf-t-kpi-value">' + c.value + (c.unit ? "<small>" + c.unit + "</small>" : "") + "</span>" +
+          '<span class="vf-t-kpi-note">' + VT.escapeHTML(c.note) + "</span></div>";
+      }).join("");
+
+      var emptyClass = students.length === 0;
+      document.getElementById("headBanner").innerHTML = emptyClass
+        ? '<div class="vf-t-banner vf-t-banner--danger"><span>⚠</span><span><b>Lớp ' +
+          VT.escapeHTML(teacher.className) + " hiện không có học sinh nào.</b> Mọi số liệu bên dưới sẽ trống — đây là trạng thái rỗng thật của hệ thống khi giáo viên mới nhận lớp.</span></div>"
+        : '<div class="vf-t-banner vf-t-banner--ok"><span>◈</span><span>Toàn bộ dữ liệu đọc từ <b>LocalStorage</b> qua <code>js/api.js</code>. Đổi giáo viên ở góc trên bên phải để thấy phạm vi dữ liệu thay đổi theo lớp.</span></div>';
+    }
+
+    /* ---------- Bài chờ chấm ---------- */
+
+    function renderPending() {
+      var box = document.getElementById("pendingArea");
+      var list = subs.filter(function (s) { return s.status === "pending"; });
+      document.getElementById("pendingCountTag").textContent = list.length + " bài";
+
+      if (!list.length) {
+        VT.renderEmpty(box, "Không còn bài chờ chấm",
+          students.length
+            ? "Học sinh lớp " + teacher.className + " đã được phản hồi hết. Trang vẫn hiển thị danh sách này mỗi lần có bài mới."
+            : "Lớp chưa có học sinh nộp bài.",
+          '<a href="teacher-assignment.html" class="vf-t-btn vf-t-btn--sm vf-t-btn--primary">Giao thêm đề bài</a>');
+        return;
+      }
+
+      box.innerHTML = list.map(function (s) {
+        var words = VT.countWords(s.content);
+        var task = tasks.filter(function (t) { return Number(t.id) === Number(s.taskId); })[0];
+        var locked = task && task.status === "closed";
+        return '<div class="vf-t-row">' +
+          '<div><p class="vf-t-row-title">' + VT.escapeHTML(s.studentName) + "</p>" +
+          '<p class="vf-t-row-meta">' + VT.escapeHTML(taskTitle(s.taskId)) + "</p></div>" +
+          '<div class="vf-t-row-side">' +
+          '<span class="vf-t-tag vf-t-tag--gold">' + words + " từ</span>" +
+          (locked
+            ? '<span class="vf-t-tag vf-t-tag--muted">Đề đã khóa</span>'
+            : '<a class="vf-t-btn vf-t-btn--sm vf-t-btn--primary" href="teacher-grading.html#submission=' + s.id + '">Chấm ngay</a>') +
+          "</div>" +
+          '<p class="vf-t-row-meta">Nộp ngày ' + VT.fmtDate(s.submittedAt) + " · hạn " + VT.fmtDate(task && task.dueDate) + "</p>" +
+          "</div>";
+      }).join("");
+    }
+
+    /* ---------- Danh sách học sinh ---------- */
+
+    function renderStudents() {
+      var box = document.getElementById("studentsArea");
+      if (!students.length) {
+        VT.renderEmpty(box, "Chưa có học sinh", "Tài khoản học sinh do khu Quản trị tạo; trang giáo viên chỉ đọc danh sách theo lớp.");
+        return;
+      }
+
+      var rows = students.map(function (st) {
+        var mine = subs.filter(function (s) { return Number(s.studentId) === Number(st.id); });
+        var done = mine.filter(function (s) { return s.status === "graded"; }).length;
+        var myQuiz = quizResults.filter(function (q) { return Number(q.studentId) === Number(st.id); });
+        var qAvg = myQuiz.length
+          ? Math.round(myQuiz.reduce(function (a, q) {
+              return a + (q.total ? (Number(q.score) / Number(q.total)) * 100 : 0);
+            }, 0) / myQuiz.length) + "%"
+          : "—";
+        return "<tr><td class='is-name'>" + VT.escapeHTML(st.name) +
+          '<span class="vf-t-cell-note">' + VT.escapeHTML(st.email) + "</span></td>" +
+          "<td>" + VT.statusTag(st.status) + "</td>" +
+          "<td>" + mine.length + " bài<span class='vf-t-cell-note'>" + done + " đã chấm</span></td>" +
+          "<td>" + myQuiz.length + " lượt<span class='vf-t-cell-note'>TB " + qAvg + "</span></td>" +
+          "<td><span class='" + (st.essayAvg ? "vf-t-score" : "vf-t-score--empty") + "'>" +
+          (st.essayAvg ? Number(st.essayAvg).toFixed(1) : "chưa có") + "</span></td>" +
+          "<td class='is-actions'><a class='vf-t-btn vf-t-btn--sm' href='teacher-grading.html#student=" + st.id +
+          "'>Xem bài</a></td></tr>";
+      }).join("");
+
+      box.innerHTML = '<table class="vf-t-table"><thead><tr>' +
+        "<th>Học sinh</th><th>Trạng thái</th><th>Bài viết</th><th>Quiz</th><th>Điểm TB</th><th></th>" +
+        "</tr></thead><tbody>" + rows + "</tbody></table>";
+    }
+
+    /* ---------- Tiến độ theo đề tài ---------- */
+
+    function renderProgress() {
+      var box = document.getElementById("progressArea");
+      var rows = tasks.map(function (t) {
+        var mine = subs.filter(function (s) { return Number(s.taskId) === Number(t.id); });
+        var graded = mine.filter(function (s) { return s.status === "graded"; }).length;
+        var base = Math.max(students.length, mine.length, 1);
+        var submitPct = Math.round((mine.length / base) * 100);
+        var gradePct = Math.round((graded / base) * 100);
+        return { task: t, mine: mine.length, graded: graded, submitPct: submitPct, gradePct: gradePct };
+      });
+
+      box.innerHTML = rows.map(function (r) {
+        return '<div class="vf-t-stat-row">' +
+          '<span class="vf-t-stat-name">' + VT.escapeHTML(r.task.title.length > 34 ? r.task.title.slice(0, 33) + "…" : r.task.title) +
+          '<br><span style="font-size:0.7rem;color:#a8c2b3">' + VT.escapeHTML(workTitle(r.task.workId)) + "</span></span>" +
+          '<span class="vf-t-stat-track"><span class="vf-t-stat-fill' + (r.mine === 0 ? "" : " vf-t-stat-fill--ok") + '" style="width:' + r.submitPct + '%"></span></span>' +
+          '<span class="vf-t-stat-num">' + r.mine + "/" + Math.max(students.length, r.mine) + "</span>" +
+          '<span class="vf-t-stat-track"><span class="vf-t-stat-fill" style="width:' + r.gradePct + '%"></span></span>' +
+          '<span class="vf-t-stat-num">' + r.graded + " chấm</span>" +
+          "</div>";
+      }).join("") +
+      '<p class="vf-t-panel-sub" style="margin-top:0.8rem">Cột xanh = số bài đã nộp trên tổng số học sinh. Cột vàng = số bài đã chấm.</p>';
+    }
+
+    /* ---------- Dàn ý gốc ---------- */
+
+    function renderOutlines() {
+      var box = document.getElementById("outlineArea");
+      var published = works.filter(function (w) { return w.status === "published"; });
+
+      box.innerHTML = published.map(function (w) {
+        var master = outlines.filter(function (o) { return Number(o.workId) === Number(w.id); })[0];
+        return '<div class="vf-t-row">' +
+          "<div><p class='vf-t-row-title'>" + VT.escapeHTML(w.title) + "</p>" +
+          '<p class="vf-t-row-meta">' + VT.escapeHTML(w.author) + "</p></div>" +
+          '<div class="vf-t-row-side">' +
+          (master
+            ? '<span class="vf-t-tag vf-t-tag--green">' + (master.sections || []).length + " bước</span>" +
+              '<a class="vf-t-btn vf-t-btn--sm" href="teacher-outline-build.html#work=' + w.id + '">Sửa</a>'
+            : '<span class="vf-t-tag vf-t-tag--muted">chưa có</span>' +
+              '<a class="vf-t-btn vf-t-btn--sm vf-t-btn--gold" href="teacher-outline-build.html#work=' + w.id + '">Soạn dàn ý</a>') +
+          "</div></div>";
+      }).join("");
+    }
+
+    /* ---------- Kết quả quiz ôn tập ---------- */
+
+    function renderQuizResults() {
+      var box = document.getElementById("quizArea");
+      document.getElementById("quizCountTag").textContent = quizResults.length + " lượt";
+
+      if (!quizResults.length) {
+        VT.renderEmpty(box, "Chưa có lượt làm quiz",
+          students.length
+            ? "Học sinh lớp " + teacher.className + " chưa hoàn thành bài quiz ôn tập nào."
+            : "Lớp chưa có học sinh nên chưa có kết quả quiz.");
+        return;
+      }
+
+      var sorted = quizResults.slice().sort(function (a, b) {
+        return String(b.completedAt || "").localeCompare(String(a.completedAt || ""));
+      });
+
+      box.innerHTML = sorted.slice(0, 5).map(function (q) {
+        var st = students.filter(function (s) { return Number(s.id) === Number(q.studentId); })[0];
+        var pct = q.total ? Math.round((Number(q.score) / Number(q.total)) * 100) : 0;
+        var tagCls = pct >= 80 ? "green" : (pct >= 50 ? "gold" : "danger");
+        return '<div class="vf-t-row">' +
+          '<div><p class="vf-t-row-title">' + VT.escapeHTML(st ? st.name : "Học sinh #" + q.studentId) + "</p>" +
+          '<p class="vf-t-row-meta">' + VT.escapeHTML(workTitle(q.workId)) + " · " + VT.fmtDate(q.completedAt) + "</p></div>" +
+          '<div class="vf-t-row-side"><span class="vf-t-tag vf-t-tag--' + tagCls + '">' + q.score + "/" + q.total + " (" + pct + "%)</span></div>" +
+          "</div>";
+      }).join("");
+    }
+
+    /* ---------- Dòng thời gian ---------- */
+
+    function renderActivity() {
+      var box = document.getElementById("activityArea");
+      var events = [];
+
+      subs.forEach(function (s) {
+        events.push({
+          date: s.submittedAt,
+          text: "<b>" + VT.escapeHTML(s.studentName) + "</b> nộp bài “" + VT.escapeHTML(short(taskTitle(s.taskId))) + "”" +
+            (s.status === "graded" ? " — đã chấm " + Number(s.score).toFixed(1) + "/10" : " — đang chờ chấm")
+        });
+      });
+
+      quizResults.forEach(function (q) {
+        var st = students.filter(function (s) { return Number(s.id) === Number(q.studentId); })[0];
+        events.push({
+          date: q.completedAt,
+          text: "<b>" + VT.escapeHTML(st ? st.name : "Học sinh #" + q.studentId) + "</b> làm quiz “" +
+            VT.escapeHTML(short(workTitle(q.workId))) + "” — " + q.score + "/" + q.total + " câu đúng"
+        });
+      });
+
+      tasks.forEach(function (t) {
+        events.push({
+          date: t.createdAt,
+          text: "Giao đề “" + VT.escapeHTML(short(t.title)) + "” cho lớp, hạn " + VT.fmtDate(t.dueDate)
+        });
+      });
+
+      events.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+
+      if (!events.length) {
+        VT.renderEmpty(box, "Chưa có hoạt động", "Nhật ký sẽ xuất hiện khi có đề bài hoặc bài nộp.");
+        return;
+      }
+
+      box.innerHTML = '<div class="vf-t-timeline">' + events.slice(0, 7).map(function (e) {
+        return '<div class="vf-t-event"><p class="vf-t-event-time">' + VT.fmtDate(e.date) + "</p>" +
+          '<p class="vf-t-event-text">' + e.text + "</p></div>";
+      }).join("") + "</div>";
+    }
+
+    function short(text) {
+      return text.length > 40 ? text.slice(0, 39) + "…" : text;
+    }
+
+    /* ---------- Gọi tuần tự để thấy trạng thái "đang tải" ---------- */
+
+    VT.withLoading(document.getElementById("kpiArea"), 4, function () {
+      renderHead();
+      VT.renderLoading(document.getElementById("pendingArea"), 3);
+      VT.renderLoading(document.getElementById("studentsArea"), 3);
+      VT.renderLoading(document.getElementById("progressArea"), 4, "card");
+      VT.renderLoading(document.getElementById("outlineArea"), 4, "card");
+      VT.renderLoading(document.getElementById("quizArea"), 3);
+      VT.renderLoading(document.getElementById("activityArea"), 3);
+
+      setTimeout(function () {
+        renderPending();
+        renderStudents();
+        renderProgress();
+        renderOutlines();
+        renderQuizResults();
+        renderActivity();
+      }, 260);
+    }, "card");
+  })();
+  </script>
+</body>
+</html>

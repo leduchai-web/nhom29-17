@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VănFlow · Giáo viên — Quản lý dàn ý</title>
+  <meta name="description" content="Soạn và cập nhật dàn ý gốc cho từng tác phẩm: thêm/xóa/tách gộp bước, lấy dẫn chứng từ bản đồ kiến thức, quản lý bản sao của học sinh.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+Display:opsz,wdth,wght@6..72,100,400;6..72,100,600&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/teacher.css">
+</head>
+<body class="vf-teacher-body">
+
+  <header class="vf-teacher-nav">
+    <div class="vf-container vf-teacher-nav-inner"></div>
+  </header>
+
+  <main class="vf-t-main">
+    <div class="vf-container">
+
+      <div class="vf-t-page-head">
+        <div>
+          <p class="vf-t-kicker">Dàn ý gốc · CRUD</p>
+          <h1 class="vf-t-title">Quản lý dàn ý</h1>
+          <p class="vf-t-subtitle">Dàn ý gốc là “đáp án chuẩn” học sinh nhìn thấy ở màn Lập dàn ý. Mỗi tác phẩm có đúng một bản gốc; bản học sinh tự lập lưu riêng.</p>
+        </div>
+        <div class="vf-t-tools">
+          <label class="vf-t-field-label" for="workSelect" style="margin:0">Tác phẩm</label>
+          <select class="vf-t-select" id="workSelect" style="width:260px"></select>
+          <button type="button" class="vf-t-btn" id="previewModalBtn">Xem trước dàn ý</button>
+          <a class="vf-t-btn" id="previewLink" href="../../student/pages/student-outline.html#work=1" title="Mở giao diện dàn ý học sinh">Xem như HS</a>
+        </div>
+      </div>
+
+      <div id="alertArea"></div>
+
+      <div class="vf-t-ol-layout">
+
+        <div>
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title" id="outlineTitle">Dàn ý</h2>
+                <p class="vf-t-panel-sub" id="outlineSub">Đang tải…</p>
+              </div>
+              <div class="vf-t-tools">
+                <button type="button" class="vf-t-btn vf-t-btn--sm" id="fromMapBtn">+ Tạo từ bản đồ kiến thức</button>
+                <button type="button" class="vf-t-btn vf-t-btn--sm" id="addStepBtn">+ Thêm bước</button>
+              </div>
+            </div>
+            <div class="vf-t-panel-body">
+              <div class="vf-t-form-grid">
+                <div class="vf-t-field">
+                  <label class="vf-t-field-label" for="outlineName">Tên đề tài dàn ý <span class="is-required">*</span></label>
+                  <input class="vf-t-input" id="outlineName" placeholder="Ví dụ: Phân tích diễn biến tâm lý nhân vật Mị trong đêm tình mùa xuân">
+                  <p class="vf-t-error" id="nameError"></p>
+                </div>
+                <div class="vf-t-field">
+                  <label class="vf-t-field-label" for="outlineType">Dạng đề / Loại bài</label>
+                  <select class="vf-t-select" id="outlineType">
+                    <option value="Phân tích tác phẩm">Phân tích tác phẩm / đoạn thơ</option>
+                    <option value="Phân tích nhân vật">Phân tích nhân vật</option>
+                    <option value="Nghị luận chủ đề">Nghị luận về chủ đề / tư tưởng</option>
+                    <option value="So sánh liên hệ">So sánh, liên hệ hai chi tiết / tác phẩm</option>
+                  </select>
+                </div>
+              </div>
+              <div id="stepsArea"></div>
+              <div class="vf-t-ol-bar">
+                <span class="vf-t-ol-bar-note" id="saveNote">Chưa có thay đổi.</span>
+                <button type="button" class="vf-t-btn" id="revertBtn" hidden>Khôi phục bản đã lưu</button>
+                <button type="button" class="vf-t-btn vf-t-btn--danger" id="deleteMasterBtn">Xóa dàn ý gốc</button>
+                <button type="button" class="vf-t-btn vf-t-btn--primary" id="saveBtn" disabled>Lưu dàn ý</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="vf-t-stack vf-t-ol-side">
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Dữ liệu gốc</h2>
+                <p class="vf-t-panel-sub">Bấm để chèn vào ô “Dẫn chứng” của bước đang chọn.</p>
+              </div>
+              <span class="vf-t-tag vf-t-tag--muted" id="nodeCount">0</span>
+            </div>
+            <div class="vf-t-panel-body">
+              <div class="vf-t-learner-list" id="bankArea" style="max-height:320px;overflow-y:auto"></div>
+              <div style="margin-top:0.7rem">
+                <a class="vf-t-link-inline" id="manageNodesLink" href="teacher-work-manage.html#detail=1&tab=nodes" style="font-size:0.78rem">Quản lý nút bản đồ của tác phẩm này →</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="vf-t-panel">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Bản sao của học sinh</h2>
+                <p class="vf-t-panel-sub">Dàn ý học sinh tự lập cho cùng tác phẩm.</p>
+              </div>
+            </div>
+            <div class="vf-t-panel-body">
+              <div id="copiesArea"></div>
+            </div>
+          </section>
+
+          <section class="vf-t-panel vf-t-panel--dark">
+            <div class="vf-t-panel-head">
+              <div>
+                <h2 class="vf-t-panel-title">Độ hoàn thiện</h2>
+              </div>
+            </div>
+            <div class="vf-t-panel-body">
+              <div class="vf-t-stat-row"><span class="vf-t-stat-name">Số bước</span><span class="vf-t-stat-num" id="statSteps">0</span></div>
+              <div class="vf-t-stat-row"><span class="vf-t-stat-name">Bước đủ 3 lớp</span><span class="vf-t-stat-num" id="statFull">0</span></div>
+              <div class="vf-t-stat-row"><span class="vf-t-stat-name">Tổng số từ</span><span class="vf-t-stat-num" id="statWords">0</span></div>
+              <div class="vf-t-stat-row"><span class="vf-t-stat-name">Đã lưu</span><span class="vf-t-stat-num" id="statSaved">—</span></div>
+            </div>
+          </section>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="vf-t-foot">
+    <div class="vf-container vf-t-foot-inner"></div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/teacher-shell.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    VT.renderFooter('<a href="teacher-dashboard.html">Về Dashboard</a> ·');
+    if (!VT.guardTeacherRole()) return;
+
+    var LAYERS = [
+      { key: "point", label: "Luận điểm" },
+      { key: "evidence", label: "Dẫn chứng" },
+      { key: "explain", label: "Giải thích" }
+    ];
+    var MIN_STEPS = 3;
+
+    var state = { workId: null, work: null, master: null, sections: [], saved: [], activeId: null, dirty: false, saving: false };
+
+    var els = {
+      alert: document.getElementById("alertArea"),
+      steps: document.getElementById("stepsArea"),
+      bank: document.getElementById("bankArea"),
+      copies: document.getElementById("copiesArea"),
+      name: document.getElementById("outlineName"),
+      type: document.getElementById("outlineType"),
+      nameError: document.getElementById("nameError"),
+      manageNodes: document.getElementById("manageNodesLink"),
+      save: document.getElementById("saveBtn"),
+      revert: document.getElementById("revertBtn"),
+      note: document.getElementById("saveNote"),
+      del: document.getElementById("deleteMasterBtn"),
+      preview: document.getElementById("previewLink"),
+      sub: document.getElementById("outlineSub"),
+      title: document.getElementById("outlineTitle")
+    };
+
+    function draftKey() { return "vanflow_teacher_outline_draft_" + state.workId; }
+
+    function newSection(label) {
+      return { id: Date.now() + Math.floor(Math.random() * 1000), label: label || "Thân bài", point: "", evidence: "", explain: "", subPoints: [], done: false };
+    }
+
+    function normalise(sections) {
+      return (sections || []).map(function (s, i) {
+        return {
+          id: Number(s.id) || (Date.now() + i),
+          label: s.label || (i === 0 ? "Mở bài" : i === (sections.length - 1) ? "Kết bài" : "Thân bài " + i),
+          point: s.point || "",
+          evidence: s.evidence || "",
+          explain: s.explain || "",
+          subPoints: Array.isArray(s.subPoints) ? s.subPoints.slice() : [],
+          done: !!s.done
+        };
+      });
+    }
+
+    function clearUndoBtn() {
+      var u = document.getElementById("undoStepBtn");
+      if (u) u.remove();
+    }
+
+    /* ---------- ĐỌC ---------- */
+
+    function loadWork(workId) {
+      var work = VanFlowAPI.findById("works", workId);
+      if (!work) {
+        VT.renderError(els.steps, "Tác phẩm #" + workId + " không tồn tại trong kho dữ liệu.", function () {
+          location.hash = "";
+          init(document.getElementById("workSelect").value);
+        }, "Chọn tác phẩm khác");
+        return;
+      }
+
+      state.workId = work.id;
+      state.work = work;
+      state.master = VanFlowAPI.getAll("outlines").filter(function (o) {
+        return Number(o.workId) === Number(work.id) && !o.studentId;
+      })[0] || null;
+
+      els.title.textContent = work.title;
+      els.sub.textContent = work.author + " · " + work.grade + " · " +
+        (state.master ? "Đã có dàn ý gốc (" + (state.master.sections || []).length + " bước)" : "Chưa có dàn ý gốc");
+      els.preview.href = "../../student/pages/student-outline.html#work=" + work.id;
+      if (els.manageNodes) els.manageNodes.href = "teacher-work-manage.html#detail=" + work.id + "&tab=nodes";
+
+      var draft = readDraft();
+      state.sections = draft ? normalise(draft.sections) : (state.master ? normalise(state.master.sections) : []);
+      state.saved = state.master ? normalise(state.master.sections) : [];
+      els.name.value = (draft && draft.title) || (state.master && state.master.title) || "";
+      els.type.value = (draft && draft.outlineType) || (state.master && state.master.outlineType) || "Phân tích tác phẩm";
+      clearUndoBtn();
+
+      state.dirty = !!draft;
+      paintAll();
+      if (draft) VT.toast("Đang mở bản nháp chưa lưu của bạn trên màn hình này.");
+    }
+
+    /* ---------- NHÁP ---------- */
+
+    function markDirty() {
+      state.dirty = true;
+      paintBar();
+      clearTimeout(markDirty.__t);
+      markDirty.__t = setTimeout(saveDraft, 700);
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem(draftKey(), JSON.stringify({ title: els.name.value, outlineType: els.type.value, sections: state.sections }));
+      } catch (e) { /* hết chỗ lưu thì bỏ qua, bản chính vẫn còn trong bộ nhớ */ }
+    }
+
+    function readDraft() {
+      try {
+        var raw = localStorage.getItem(draftKey());
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function clearDraft() { localStorage.removeItem(draftKey()); }
+
+    /* ---------- VIẾT ---------- */
+
+    function paintAll() {
+      paintSteps();
+      paintBank();
+      paintCopies();
+      paintBar();
+      paintStats();
+    }
+
+    function paintSteps() {
+      if (!state.sections.length) {
+        VT.renderEmpty(els.steps, "Dàn ý đang trống",
+          "Tác phẩm này chưa có dàn ý gốc. Tạo khung 4 bước từ bản đồ kiến thức rồi chỉnh lại, hoặc tự thêm từng bước.",
+          '<button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--primary" id="emptyFromMap">+ Tạo từ bản đồ kiến thức</button>' +
+          ' <button type="button" class="vf-t-btn vf-t-btn--sm" id="emptyAdd">Tự thêm bước</button>');
+        document.getElementById("emptyFromMap").addEventListener("click", buildFromMap);
+        document.getElementById("emptyAdd").addEventListener("click", function () { addSection("Mở bài"); });
+        return;
+      }
+
+      els.steps.innerHTML = state.sections.map(function (s, i) {
+        var filled = LAYERS.filter(function (l) { return String(s[l.key] || "").trim().length > 3; }).length;
+        return '<div class="vf-t-ol-step' + (s.id === state.activeId ? " is-current" : "") +
+          (filled === 0 ? " is-missing" : "") + '" data-step="' + s.id + '">' +
+          '<div class="vf-t-ol-step-head">' +
+          '<span class="vf-t-ol-step-num' + (filled < 3 ? " vf-t-ol-step-num--muted" : "") + '">' + (i + 1) + "</span>" +
+          '<input class="vf-t-input vf-t-ol-step-label-input" data-field="label" value="' + VT.escapeHTML(s.label) + '" aria-label="Tên bước ' + (i + 1) + '">' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="up"' + (i === 0 ? " disabled" : "") + ' aria-label="Đưa bước lên">↑</button>' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="down"' + (i === state.sections.length - 1 ? " disabled" : "") + ' aria-label="Đưa bước xuống">↓</button>' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="split" title="Tách thành bước mới ngay phía dưới">Tách</button>' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="merge"' + (i === state.sections.length - 1 ? " disabled" : "") + ' title="Gộp nội dung với bước kế tiếp">Gộp ↓</button>' +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--danger" data-act="del">Xóa</button>' +
+          "</div>" +
+          LAYERS.map(function (l) {
+            return '<div class="vf-t-ol-row"><label for="f-' + l.key + "-" + s.id + '">' + l.label + "</label>" +
+              '<textarea class="vf-t-textarea" id="f-' + l.key + "-" + s.id + '" data-field="' + l.key +
+              '" rows="2" placeholder="' + placeholderFor(l.key) + '">' + VT.escapeHTML(s[l.key]) + "</textarea></div>";
+          }).join("") +
+          '<div class="vf-t-ol-row"><label>Ý nhỏ</label><div>' +
+          '<div class="vf-t-subpoints">' +
+          (s.subPoints || []).map(function (sp, idx) {
+            return '<div class="vf-t-subpoint-row">' +
+              '<input class="vf-t-input" data-sub-idx="' + idx + '" value="' + VT.escapeHTML(sp) + '" placeholder="Ý nhỏ hỗ trợ luận điểm…" aria-label="Ý nhỏ ' + (idx + 1) + '">' +
+              '<button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--danger" data-act="del-sub" data-sub-idx="' + idx + '" aria-label="Xóa ý nhỏ">×</button>' +
+              "</div>";
+          }).join("") +
+          "</div>" +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm" data-act="add-sub" style="margin-top:0.35rem">+ Thêm ý nhỏ</button>' +
+          "</div></div>" +
+          "</div>";
+      }).join("");
+    }
+
+    function placeholderFor(key) {
+      if (key === "point") return "Luận điểm học sinh cần triển khai ở bước này.";
+      if (key === "evidence") return "Trích thơ/văn hoặc chi tiết đắt; bấm chip cột phải để chèn nhanh.";
+      return "Chi tiết ấy chứng minh luận điểm thế nào?";
+    }
+
+    function paintBank() {
+      var nodes = VanFlowAPI.getAll("workNodes").filter(function (n) {
+        return Number(n.workId) === Number(state.workId) && n.type !== "center";
+      });
+      document.getElementById("nodeCount").textContent = nodes.length;
+
+      if (!nodes.length) {
+        VT.renderEmpty(els.bank, "Chưa có dữ liệu", "Tác phẩm này chưa có nút bản đồ kiến thức nên không có dẫn chứng gợi ý.");
+        return;
+      }
+      els.bank.innerHTML = nodes.map(function (n) {
+        return '<button type="button" class="vf-t-node-chip vf-t-learner-row" data-node="' + n.id + '" title="' +
+          VT.escapeHTML(n.detail || "") + '"><span class="vf-t-learner-name">' + VT.escapeHTML(n.label) +
+          '</span><span class="vf-t-tag vf-t-tag--light" style="background:#eef0ec;color:#65756b">' + VT.escapeHTML(n.type) + "</span></button>";
+      }).join("");
+    }
+
+    function paintCopies() {
+      var copies = VanFlowAPI.getAll("outlines").filter(function (o) {
+        return Number(o.workId) === Number(state.workId) && o.studentId;
+      });
+      if (!copies.length) {
+        VT.renderEmpty(els.copies, "Chưa có bản sao", "Học sinh lớp bạn chưa lưu dàn ý riêng cho tác phẩm này.");
+        return;
+      }
+      els.copies.innerHTML = '<div class="vf-t-learner-list">' + copies.map(function (c) {
+        var st = VanFlowAPI.findById("users", c.studentId);
+        return '<div class="vf-t-learner-row"><div>' +
+          '<p class="vf-t-learner-name">' + VT.escapeHTML(st ? st.name : "Học sinh #" + c.studentId) + "</p>" +
+          '<p class="vf-t-learner-meta">' + (c.sections || []).length + " bước · lưu " + VT.fmtDate(c.updatedAt || c.createdAt) + "</p></div>" +
+          '<button type="button" class="vf-t-btn vf-t-btn--sm vf-t-btn--danger" data-copy="' + c.id + '">Gỡ</button></div>';
+      }).join("") + "</div>";
+    }
+
+    function paintBar() {
+      els.save.disabled = !state.dirty || state.saving;
+      els.revert.hidden = !state.dirty || !state.master;
+      if (state.saving) els.note.textContent = "Đang lưu vào kho dữ liệu…";
+      else if (state.dirty) els.note.textContent = "Có thay đổi chưa lưu" + (state.master ? "" : " (dàn ý mới, sẽ được tạo khi lưu)");
+      else els.note.textContent = state.master ? "Đã khớp với bản đã lưu." : "Chưa lưu lần nào.";
+    }
+
+    function paintStats() {
+      var full = state.sections.filter(function (s) {
+        return LAYERS.every(function (l) { return String(s[l.key] || "").trim().length > 3; });
+      }).length;
+      var words = state.sections.reduce(function (a, s) {
+        return a + LAYERS.reduce(function (b, l) { return b + VT.countWords(s[l.key]); }, 0);
+      }, 0);
+      document.getElementById("statSteps").textContent = state.sections.length;
+      document.getElementById("statFull").textContent = full + "/" + state.sections.length;
+      document.getElementById("statWords").textContent = words;
+      document.getElementById("statSaved").textContent = state.master ? VT.fmtDate(state.master.updatedAt || state.master.createdAt) : "—";
+    }
+
+    /* ---------- HÀNH ĐỘNG ---------- */
+
+    function addSection(label, index) {
+      var s = newSection(label);
+      if (typeof index === "number") state.sections.splice(index, 0, s);
+      else state.sections.push(s);
+      state.activeId = s.id;
+      markDirty();
+      paintSteps();
+      paintStats();
+    }
+
+    function move(id, delta) {
+      var i = state.sections.findIndex(function (s) { return s.id === id; });
+      var j = i + delta;
+      if (i < 0 || j < 0 || j >= state.sections.length) return;
+      var tmp = state.sections[i];
+      state.sections[i] = state.sections[j];
+      state.sections[j] = tmp;
+      markDirty();
+      paintSteps();
+    }
+
+    function removeSection(id) {
+      var i = state.sections.findIndex(function (s) { return s.id === id; });
+      if (i < 0) return;
+      var removed = state.sections.splice(i, 1)[0];
+      markDirty();
+      paintSteps();
+      paintStats();
+      clearUndoBtn();
+      VT.toast("Đã xóa bước “" + removed.label + "”. Bấm Hoàn tác nếu xóa nhầm.");
+      var note = document.createElement("button");
+      note.className = "vf-t-btn vf-t-btn--sm";
+      note.id = "undoStepBtn";
+      note.type = "button";
+      note.textContent = "Hoàn tác bước vừa xóa";
+      note.addEventListener("click", function () {
+        state.sections.splice(i, 0, removed);
+        markDirty();
+        paintSteps();
+        paintStats();
+        note.remove();
+      });
+      els.note.parentNode.insertBefore(note, els.note.nextSibling);
+    }
+
+    function splitSection(id) {
+      var i = state.sections.findIndex(function (s) { return s.id === id; });
+      if (i < 0) return;
+      var cur = state.sections[i];
+      var copy = Object.assign(newSection(cur.label + " (phần 2)"), { point: "", evidence: "", explain: "", subPoints: [] });
+      state.sections.splice(i + 1, 0, copy);
+      state.activeId = copy.id;
+      markDirty();
+      paintSteps();
+      paintStats();
+      VT.toast("Đã tách thêm bước mới ngay dưới “" + cur.label + "”.");
+    }
+
+    function mergeSectionDown(id) {
+      var i = state.sections.findIndex(function (s) { return s.id === id; });
+      if (i < 0 || i >= state.sections.length - 1) return;
+      var cur = state.sections[i];
+      var nxt = state.sections[i + 1];
+      ["point", "evidence", "explain"].forEach(function (k) {
+        var a = String(cur[k] || "").trim();
+        var b = String(nxt[k] || "").trim();
+        cur[k] = a && b ? a + "\n" + b : (a || b);
+      });
+      cur.subPoints = (cur.subPoints || []).concat(nxt.subPoints || []);
+      state.sections.splice(i + 1, 1);
+      state.activeId = cur.id;
+      markDirty();
+      paintSteps();
+      paintStats();
+      VT.toast("Đã gộp “" + nxt.label + "” vào “" + cur.label + "”.");
+    }
+
+    function openPreviewModal() {
+      var title = els.name.value.trim() || "(Chưa đặt tên đề tài dàn ý)";
+      var type = els.type.value;
+      var w = state.work;
+      var stepsHTML = state.sections.length
+        ? state.sections.map(function (s, i) {
+            var subs = (s.subPoints || []).filter(function (x) { return String(x || "").trim(); });
+            return '<div class="vf-t-preview-step">' +
+              '<h3 class="vf-t-preview-step-title">' + (i + 1) + ". " + VT.escapeHTML(s.label || "Bước " + (i + 1)) + "</h3>" +
+              '<p class="vf-t-preview-kv"><b>Luận điểm:</b> ' + VT.escapeHTML(s.point || "—") + "</p>" +
+              '<p class="vf-t-preview-kv"><b>Dẫn chứng:</b> ' + VT.escapeHTML(s.evidence || "—") + "</p>" +
+              '<p class="vf-t-preview-kv"><b>Giải thích:</b> ' + VT.escapeHTML(s.explain || "—") + "</p>" +
+              (subs.length ? '<ul class="vf-t-preview-list">' + subs.map(function (sp) { return "<li>" + VT.escapeHTML(sp) + "</li>"; }).join("") + "</ul>" : "") +
+              "</div>";
+          }).join("")
+        : '<p class="vf-t-panel-sub">Dàn ý hiện chưa có bước nào để xem trước.</p>';
+
+      VT.openModal({
+        title: "Xem trước dàn ý mẫu",
+        subtitle: (w ? w.title + " — " + w.author : "") + " · " + type,
+        bodyHTML: '<div class="vf-t-preview-sheet">' +
+          '<p class="vf-t-kicker" style="margin-bottom:0.25rem">' + VT.escapeHTML(type) + "</p>" +
+          '<h3 style="font-family:var(--vf-font-display);font-size:1.35rem;color:var(--vf-forest);margin-bottom:0.8rem">' + VT.escapeHTML(title) + "</h3>" +
+          stepsHTML + "</div>",
+        footHTML: '<button type="button" class="vf-t-btn vf-t-btn--primary vf-t-btn--sm" id="pvClose">Đóng xem trước</button>'
+      });
+      document.getElementById("pvClose").addEventListener("click", VT.closeModal);
+    }
+
+    function insertEvidence(text) {
+      var target = state.sections.filter(function (s) { return s.id === state.activeId; })[0] ||
+        state.sections.filter(function (s) { return /thân/i.test(s.label); })[0] || state.sections[0];
+      if (!target) { VT.toast("Hãy thêm một bước trước khi chèn dẫn chứng.", "error"); return; }
+      var current = String(target.evidence || "").replace(/[.,;:\s]+$/, "");
+      target.evidence = (current ? current + "; " : "") + text;
+      state.activeId = target.id;
+      markDirty();
+      paintSteps();
+      paintStats();
+      var box = document.getElementById("f-evidence-" + target.id);
+      if (box) { box.focus(); box.selectionStart = box.value.length; }
+    }
+
+    /** Dựng khung 4 bước từ workNodes: nhân vật/sự kiện/chi tiết → luận điểm + dẫn chứng. */
+    function buildFromMap() {
+      var nodes = VanFlowAPI.getAll("workNodes").filter(function (n) {
+        return Number(n.workId) === Number(state.workId) && n.type !== "center";
+      });
+      if (!nodes.length) {
+        els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--danger"><span>⛔</span><span><b>Không có dữ liệu để tạo.</b> Tác phẩm này chưa có nút bản đồ kiến thức. Hãy thêm tác phẩm và dữ liệu trước.</span></div>';
+        VT.toast("Bản đồ kiến thức rỗng — không thể tự tạo dàn ý.", "reject");
+        return;
+      }
+      var pick = function (type, n) {
+        return nodes.filter(function (x) { return x.type === type; }).slice(0, n);
+      };
+      var events = pick("event", 2), chars = pick("character", 2), images = pick("image", 2), themes = pick("theme", 1);
+      var pool = events.concat(chars, images, themes);
+
+      var w = state.work;
+      var sections = [
+        Object.assign(newSection("Mở bài"), {
+          point: "Giới thiệu " + w.author + " và “" + w.title + "”.",
+          evidence: w.summary || "",
+          explain: w.theme || ""
+        })
+      ];
+      if (pool[0]) sections.push(Object.assign(newSection("Thân bài 1"), {
+        point: "Phân tích " + pool[0].label.toLowerCase() + ".",
+        evidence: pool[0].label + " — " + (pool[0].detail || ""),
+        explain: ""
+      }));
+      if (pool[1]) sections.push(Object.assign(newSection("Thân bài 2"), {
+        point: "Mở rộng sang " + pool[1].label.toLowerCase() + ".",
+        evidence: pool[1].label + " — " + (pool[1].detail || ""),
+        explain: ""
+      }));
+      sections.push(Object.assign(newSection("Kết bài"), {
+        point: "Đánh giá nghệ thuật và thông điệp.",
+        evidence: (themes[0] ? themes[0].label : w.theme) || "",
+        explain: w.theme || ""
+      }));
+
+      state.sections = sections;
+      state.activeId = sections[1] ? sections[1].id : sections[0].id;
+      if (!els.name.value) els.name.value = "Phân tích “" + w.title + "” — " + (themes[0] ? themes[0].label : w.theme);
+      markDirty();
+      paintAll();
+      VT.toast("Đã dựng khung " + sections.length + " bước từ bản đồ kiến thức. Hãy viết phần Giải thích cho từng bước.");
+    }
+
+    /* ---------- LƯU / XÓA ---------- */
+
+    function validate() {
+      els.nameError.textContent = "";
+      els.name.classList.remove("is-invalid");
+      var title = els.name.value.trim();
+      if (title.length < 8) {
+        els.name.classList.add("is-invalid");
+        els.nameError.textContent = "Tên đề tài cần tối thiểu 8 ký tự để học sinh nhận ra đang làm gì.";
+        els.name.focus();
+        return false;
+      }
+      if (state.sections.length < MIN_STEPS) {
+        VT.toast("Dàn ý cần tối thiểu " + MIN_STEPS + " bước (hiện có " + state.sections.length + ").", "error");
+        return false;
+      }
+      var empty = state.sections.filter(function (s) { return !String(s.point || "").trim(); });
+      if (empty.length) {
+        state.activeId = empty[0].id;
+        paintSteps();
+        var box = document.getElementById("f-point-" + empty[0].id);
+        if (box) { box.classList.add("is-invalid"); box.focus(); }
+        VT.toast("Còn " + empty.length + " bước chưa có luận điểm.", "error");
+        return false;
+      }
+      return true;
+    }
+
+    function save() {
+      if (!validate()) return;
+      state.saving = true;
+      paintBar();
+      els.note.textContent = "Đang lưu vào kho dữ liệu…";
+
+      setTimeout(function () {
+        var payload = {
+          workId: state.workId,
+          title: els.name.value.trim(),
+          outlineType: els.type.value,
+          studentId: null,
+          sections: state.sections,
+          updatedAt: new Date().toISOString().slice(0, 10)
+        };
+        if (state.master) {
+          VanFlowAPI.update("outlines", state.master.id, payload);
+          state.master = VanFlowAPI.findById("outlines", state.master.id);
+        } else {
+          state.master = VanFlowAPI.create("outlines", payload);
+        }
+        state.saved = normalise(state.master.sections);
+        state.saving = false;
+        state.dirty = false;
+        clearUndoBtn();
+        clearDraft();
+        paintAll();
+        paintCopies();
+        els.sub.textContent = state.work.author + " · Đã có dàn ý gốc (" + state.sections.length + " bước)";
+        VT.toast("Đã lưu dàn ý gốc cho “" + state.work.title + "”.");
+        els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--ok"><span>✓</span><span>Lưu thành công lúc ' +
+          new Date().toLocaleTimeString("vi-VN") + ". Học sinh lớp bạn thấy ngay ở màn Lập dàn ý.</span></div>";
+        setTimeout(function () { els.alert.innerHTML = ""; }, 4000);
+      }, 500);
+    }
+
+    function deleteMaster() {
+      if (!state.master) {
+        state.sections = [];
+        markDirty();
+        paintAll();
+        return;
+      }
+      var copies = VanFlowAPI.getAll("outlines").filter(function (o) {
+        return Number(o.workId) === Number(state.workId) && o.studentId;
+      });
+      if (copies.length) {
+        els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--danger"><span>⛔</span><span><b>Từ chối xóa dàn ý gốc.</b> ' +
+          "Đang có " + copies.length + " bản sao của học sinh tham chiếu tới dàn ý này. Xóa gốc sẽ khiến bài các em mất ngữ cảnh. " +
+          "Hãy gỡ từng bản sao ở cột phải trước.</span></div>";
+        VT.toast("Còn " + copies.length + " bản sao của học sinh — chưa thể xóa.", "reject");
+        els.alert.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      VanFlowAPI.remove("outlines", state.master.id);
+      state.master = null;
+      state.sections = [];
+      state.saved = [];
+      state.dirty = false;
+      clearDraft();
+      els.name.value = "";
+      paintAll();
+      els.sub.textContent = state.work.author + " · Chưa có dàn ý gốc";
+      els.alert.innerHTML = '<div class="vf-t-banner vf-t-banner--warn"><span>↩</span><span>Đã xóa dàn ý gốc của “' +
+        VT.escapeHTML(state.work.title) + "”. Bấm <b>Khôi phục dữ liệu mẫu</b> ở cuối trang nếu bạn xóa nhầm.</span></div>";
+      VT.toast("Đã xóa dàn ý gốc.");
+    }
+
+    function revert() {
+      state.sections = normalise(state.saved);
+      els.name.value = state.master ? state.master.title : "";
+      state.dirty = false;
+      clearDraft();
+      paintAll();
+      VT.toast("Đã khôi phục nội dung khớp với bản đã lưu.");
+    }
+
+    /* ---------- KIỆN ---------- */
+
+    els.steps.addEventListener("input", function (e) {
+      var step = e.target.closest("[data-step]");
+      if (!step) return;
+      var s = state.sections.filter(function (x) { return x.id === Number(step.getAttribute("data-step")); })[0];
+      if (!s) return;
+      if (e.target.hasAttribute("data-sub-idx")) {
+        var idx = Number(e.target.getAttribute("data-sub-idx"));
+        if (!Array.isArray(s.subPoints)) s.subPoints = [];
+        s.subPoints[idx] = e.target.value;
+        markDirty();
+        paintStats();
+        return;
+      }
+      var field = e.target.getAttribute("data-field");
+      if (!field) return;
+      s[field] = e.target.value;
+      e.target.classList.remove("is-invalid");
+      state.activeId = s.id;
+      markDirty();
+      paintStats();
+    });
+
+    els.steps.addEventListener("focusin", function (e) {
+      var step = e.target.closest("[data-step]");
+      if (!step) return;
+      state.activeId = Number(step.getAttribute("data-step"));
+      /* Chỉ đổi class, không vẽ lại: vẽ lại sẽ nuốt mất con trỏ khi đang gõ. */
+      els.steps.querySelectorAll(".vf-t-ol-step").forEach(function (el) {
+        el.classList.toggle("is-current", Number(el.getAttribute("data-step")) === state.activeId);
+      });
+    });
+
+    els.steps.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      var step = btn.closest("[data-step]");
+      var id = Number(step.getAttribute("data-step"));
+      var act = btn.getAttribute("data-act");
+      if (act === "up") move(id, -1);
+      else if (act === "down") move(id, 1);
+      else if (act === "split") splitSection(id);
+      else if (act === "merge") mergeSectionDown(id);
+      else if (act === "del") removeSection(id);
+      else if (act === "add-sub") {
+        var target = state.sections.filter(function (x) { return x.id === id; })[0];
+        if (target) {
+          if (!Array.isArray(target.subPoints)) target.subPoints = [];
+          target.subPoints.push("");
+          state.activeId = id;
+          markDirty();
+          paintSteps();
+          var inputs = els.steps.querySelectorAll('[data-step="' + id + '"] [data-sub-idx]');
+          if (inputs.length) inputs[inputs.length - 1].focus();
+        }
+      } else if (act === "del-sub") {
+        var t2 = state.sections.filter(function (x) { return x.id === id; })[0];
+        var sIdx = Number(btn.getAttribute("data-sub-idx"));
+        if (t2 && Array.isArray(t2.subPoints)) {
+          t2.subPoints.splice(sIdx, 1);
+          markDirty();
+          paintSteps();
+          paintStats();
+        }
+      }
+    });
+
+    els.name.addEventListener("input", function () { els.nameError.textContent = ""; markDirty(); });
+    els.type.addEventListener("change", markDirty);
+    document.getElementById("previewModalBtn").addEventListener("click", openPreviewModal);
+
+    els.bank.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-node]");
+      if (!btn) return;
+      var node = VanFlowAPI.findById("workNodes", Number(btn.getAttribute("data-node")));
+      if (node) insertEvidence(node.label + (node.detail ? " — " + node.detail : ""));
+    });
+
+    els.copies.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-copy]");
+      if (!btn) return;
+      VanFlowAPI.remove("outlines", Number(btn.getAttribute("data-copy")));
+      paintCopies();
+      VT.toast("Đã gỡ bản sao dàn ý của học sinh.");
+    });
+
+    document.getElementById("addStepBtn").addEventListener("click", function () { addSection("Thân bài"); });
+    els.save.addEventListener("click", save);
+    els.revert.addEventListener("click", revert);
+    els.del.addEventListener("click", deleteMaster);
+    document.getElementById("fromMapBtn").addEventListener("click", buildFromMap);
+
+    document.getElementById("workSelect").addEventListener("change", function (e) {
+      var nextId = e.target.value;
+      var doSwitch = function () {
+        history.replaceState(null, "", "#work=" + nextId);
+        clearDraft();
+        clearUndoBtn();
+        els.alert.innerHTML = "";
+        init(nextId);
+      };
+      if (state.dirty) {
+        VT.confirmDialog({
+          title: "Có thay đổi chưa lưu",
+          message: "Bản dàn ý hiện tại có thay đổi chưa lưu vào kho. Chuyển sang tác phẩm khác sẽ xóa bản nháp tạm này.",
+          confirmLabel: "Vẫn chuyển",
+          danger: true,
+          onConfirm: doSwitch
+        });
+        e.target.value = state.workId;
+        return;
+      }
+      doSwitch();
+    });
+
+    /* ---------- KHỞI ĐỘNG ---------- */
+
+    function paintWorkOptions(selected) {
+      var list = VanFlowAPI.getAll("works");
+      document.getElementById("workSelect").innerHTML = list.map(function (w) {
+        var has = VanFlowAPI.getAll("outlines").some(function (o) { return Number(o.workId) === Number(w.id) && !o.studentId; });
+        return '<option value="' + w.id + '"' + (Number(w.id) === Number(selected) ? " selected" : "") + ">" +
+          VT.escapeHTML(w.title) + " · " + (w.status === "published" ? "đã xuất bản" : "nháp") + (has ? " · có dàn ý" : " · trống") + "</option>";
+      }).join("");
+    }
+
+    function init(workId) {
+      VT.withLoading(els.steps, 3, function () { loadWork(workId); });
+    }
+
+    var params = VT.hashParams();
+    var wanted = Number(params.get("work")) || 1;
+    if (!VanFlowAPI.getAll("works").some(function (w) { return Number(w.id) === wanted; })) wanted = 1;
+    paintWorkOptions(wanted);
+    init(wanted);
+  })();
+  </script>
+</body>
+</html>

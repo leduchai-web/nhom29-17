@@ -1,0 +1,227 @@
+@media (max-width: 900px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .page-title {
+    font-size: 1.45rem;
+  }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* VănFlow Home Responsive */
+@media (max-width: 1280px) {
+  .vf-shell {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+  .vf-nav {
+    margin-left: 32px;
+    gap: 24px;
+  }
+  .vf-hero-grid {
+    grid-template-columns: minmax(0, 1fr) 480px;
+    gap: 32px;
+  }
+  .vf-hero-visual {
+    width: 480px;
+  }
+  .vf-hero-title {
+    font-size: 50px;
+    line-height: 62px;
+  }
+  .vf-preview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1024px) {
+  .vf-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .vf-hero-visual {
+    width: 100%;
+    max-width: 556px;
+  }
+  .vf-mindmap-canvas {
+    height: auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .vf-mindmap-line {
+    display: none;
+  }
+  .vf-mindmap-node,
+  .vf-mindmap-center {
+    position: static;
+    width: 100%;
+    height: auto;
+    min-height: 58px;
+  }
+  .vf-mindmap-center {
+    grid-column: 1 / -1;
+    order: -1;
+    min-height: 50px;
+  }
+  .vf-library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .vf-shell {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .vf-navbar-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .vf-menu-toggle {
+    display: inline-flex;
+  }
+  .vf-nav {
+    display: none;
+    width: 100%;
+    margin-left: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--vf-border);
+  }
+  .vf-nav.is-open {
+    display: flex;
+  }
+  .vf-nav-link {
+    width: 100%;
+    height: auto;
+    padding: 8px 4px;
+  }
+  .vf-nav-link.is-active::after {
+    display: none;
+  }
+  .vf-nav-actions .vf-btn {
+    display: none;
+  }
+  .vf-roles-grid,
+  .vf-library-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .vf-hero {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+  .vf-hero-title {
+    font-size: 38px;
+    line-height: 46px;
+    letter-spacing: -0.9px;
+  }
+  .vf-hero-subtitle {
+    font-size: 16px;
+    line-height: 25px;
+  }
+  .vf-section-title {
+    font-size: 30px;
+    line-height: 38px;
+  }
+  .vf-mindmap-canvas {
+    grid-template-columns: 1fr;
+  }
+  .vf-work-map-head {
+    flex-direction: column;
+  }
+  .vf-genre-pill {
+    margin-right: 0;
+  }
+  .vf-hero-caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+/* VănFlow Admin Responsive */
+@media (max-width: 1180px) {
+  .vf-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vf-admin-grid-2,
+  .vf-traffic-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .vf-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: 8px 0 28px rgba(23, 59, 50, 0.16);
+  }
+  .vf-sidebar.is-open {
+    transform: translateX(0);
+  }
+  .vf-sidebar-backdrop.is-open {
+    display: block;
+  }
+  .vf-sidebar-toggle {
+    display: inline-flex;
+  }
+  .vf-admin-main {
+    padding: 18px 20px 28px;
+  }
+  .vf-admin-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .vf-admin-main {
+    padding: 14px 16px 24px;
+  }
+  .vf-kpi-grid,
+  .vf-summary-strip,
+  .vf-tabs-bar,
+  .vf-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .vf-admin-title {
+    font-size: 25px;
+  }
+  .vf-chart-bars {
+    gap: 6px;
+  }
+  .vf-chart-bar {
+    width: 18px;
+  }
+  .vf-genre-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .vf-genre-aside {
+    align-items: flex-start;
+  }
+  .vf-genre-meta {
+    justify-content: flex-start;
+  }
+}

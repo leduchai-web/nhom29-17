@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 · Không tìm thấy trang — VănFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314432f'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23f3efe4'%3E❖%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <main class="error-wrap" style="padding-top:calc(var(--nav-h) + 32px)">
+    <div class="error-card fade-in">
+      <div class="error-code">404</div>
+      <h1>Không tìm thấy trang hoặc học liệu</h1>
+      <p>Đường dẫn hoặc mã tác phẩm bạn yêu cầu không tồn tại trong hệ thống VănFlow (hoặc đã được lưu trữ).</p>
+      <div class="error-meta hidden" id="err-meta"></div>
+      <div class="row wrap" style="justify-content:center;gap:10px">
+        <a class="btn btn-primary" href="index.html">Về trang chủ →</a>
+        <a class="btn btn-outline" href="visitor-preview.html">Xem trước tác phẩm mẫu</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    VF.initPage();
+    const params = new URLSearchParams(location.search);
+    const missing = params.get("item") || params.get("page");
+    if (missing) {
+      const el = VF.qs("#err-meta");
+      el.textContent = "Không tìm thấy: " + missing;
+      el.classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>

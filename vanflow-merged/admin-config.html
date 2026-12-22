@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cấu hình nội dung — VănFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314432f'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23f3efe4'%3E❖%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <main class="admin-body-target">
+    <div class="page-head row between wrap">
+      <div>
+        <p class="eyebrow amber mb-1">Quản trị / VănFlow</p>
+        <h1 class="display">Cấu hình nội dung & hệ thống</h1>
+        <p class="lede mt-1">Quản lý thể loại, chủ đề chương trình, rubric chấm điểm, đăng ký tài khoản và thông báo toàn hệ thống.</p>
+      </div>
+      <button class="btn btn-soft-danger" id="cf-reset" type="button">↺ Khôi phục dữ liệu mẫu</button>
+    </div>
+
+    <div class="tabs mb-2" id="cf-tabs">
+      <button class="tab active" data-tab="genres">Thể loại tác phẩm</button>
+      <button class="tab" data-tab="topics">Chủ đề chương trình</button>
+      <button class="tab" data-tab="system">Vận hành & Rubric</button>
+    </div>
+
+    <!-- Tab 1: Thể loại -->
+    <div class="card card-pad lg" id="cf-pane-genres">
+      <div class="row between wrap mb-2">
+        <div>
+          <div class="eyebrow mb-0">Thể loại tác phẩm</div>
+          <h3 class="section-title" style="font-size:20px">Quản lý danh mục thể loại</h3>
+        </div>
+        <span class="small muted">Chặn xóa thể loại đang được tác phẩm tham chiếu</span>
+      </div>
+      <div id="cf-genres"></div>
+    </div>
+
+    <!-- Tab 2: Chủ đề chương trình (theo Figma 96:131) -->
+    <div class="card card-pad lg" id="cf-pane-topics" hidden>
+      <div class="row between wrap mb-2">
+        <div>
+          <div class="eyebrow mb-0">Chủ đề chương trình</div>
+          <h3 class="section-title" style="font-size:20px">Nhóm theo khối lớp Ngữ văn</h3>
+        </div>
+        <button class="btn btn-primary btn-sm" id="cf-add-topic" type="button">+ Thêm chủ đề</button>
+      </div>
+      <div class="grid cols-2" id="cf-topics-grid"></div>
+      <div class="panel-note green mt-2"><span class="label">Áp dụng</span>Chủ đề được dùng để gắn nhãn cho bài tập mới và thư viện học liệu.</div>
+    </div>
+
+    <!-- Tab 3: Vận hành & Rubric -->
+    <div id="cf-pane-system" hidden>
+      <div class="grid cols-2 mb-3">
+        <div class="card card-pad">
+          <div class="eyebrow">Rubric chấm điểm</div>
+          <h3 class="section-title mb-2" style="font-size:20px">Trọng số ba tiêu chí</h3>
+          <div id="cf-rubric" class="col" style="gap:16px"></div>
+          <div class="panel-note mt-2" id="cf-sum"></div>
+          <div class="field mt-2"><label>Điểm đạt (thang 10)</label><input class="input" type="number" id="cf-passing" min="0" max="10" step="0.5"></div>
+          <button class="btn btn-primary btn-block" id="cf-save-rubric">Lưu rubric & điểm đạt</button>
+        </div>
+
+        <div class="col" style="gap:20px">
+          <div class="card card-pad">
+            <div class="eyebrow">Nhận diện & Vận hành</div>
+            <h3 class="section-title mb-2" style="font-size:20px">Thông tin & Thông báo hệ thống</h3>
+            <div class="field"><label>Tên nền tảng</label><input class="input" id="cf-sitename"></div>
+            <div class="field"><label>Khẩu hiệu</label><input class="input" id="cf-tagline"></div>
+            <label class="row between mb-2" style="cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
+              <span style="font-size:14px;font-weight:600">Cho phép đăng ký tài khoản mới</span>
+              <input type="checkbox" id="cf-allow-reg" style="width:18px;height:18px;accent-color:var(--green-600)">
+            </label>
+            <div class="field">
+              <label>Thông báo toàn hệ thống <span class="small muted">(hiển thị ở đầu các trang)</span></label>
+              <textarea class="textarea" id="cf-announcement" style="min-height:86px" placeholder="Ví dụ: Hệ thống bảo trì lúc 23:00 hôm nay… (để trống để ẩn)"></textarea>
+            </div>
+            <button class="btn btn-primary btn-block" id="cf-save-site">Lưu cấu hình vận hành</button>
+          </div>
+
+          <div class="card card-pad">
+            <div class="eyebrow">Phân hệ</div>
+            <h3 class="section-title mb-2" style="font-size:20px">Bật / tắt tính năng</h3>
+            <div id="cf-features" class="col" style="gap:10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/modules/tables.js"></script>
+  <script>
+    const u = VF.requireRole(["admin"]);
+    if (u) {
+      VF.initPage({ layout: "admin", pageTitle: "Cấu hình nội dung" });
+      init();
+    }
+
+    function init() {
+      const cfg = API.getConfig();
+
+      // Tabs
+      VF.qsa("#cf-tabs .tab").forEach(b => b.addEventListener("click", () => {
+        VF.qsa("#cf-tabs .tab").forEach(x => x.classList.toggle("active", x === b));
+        const t = b.getAttribute("data-tab");
+        VF.qs("#cf-pane-genres").hidden = t !== "genres";
+        VF.qs("#cf-pane-topics").hidden = t !== "topics";
+        VF.qs("#cf-pane-system").hidden = t !== "system";
+      }));
+
+      // Reset demo data
+      VF.qs("#cf-reset").addEventListener("click", async () => {
+        const ok = await VF.confirm({ title: "Khôi phục dữ liệu mẫu", message: "Mọi thay đổi về tài khoản, lớp, thể loại, chủ đề và cấu hình sẽ quay về mặc định. Tiếp tục?", danger: true, okText: "Khôi phục" });
+        if (!ok) return;
+        API.reset();
+        VF.toast("Đã khôi phục dữ liệu mẫu.", "success");
+        setTimeout(() => location.reload(), 550);
+      });
+
+      /* ---- 1. Thể loại ---- */
+      const COLORS = ["green", "amber", "blue", "peach"];
+      const genreTable = DataTable.create(VF.qs("#cf-genres"), {
+        collection: "genres",
+        searchPlaceholder: "Tìm thể loại…",
+        createLabel: "+ Thêm thể loại",
+        sort: { key: "name", dir: "asc" },
+        bulk: false,
+        columns: [
+          { key: "name", label: "Thể loại", sortable: true, render: r => '<span class="cell-title">' + VF.esc(r.name) + '</span><div class="cell-sub">/' + VF.esc(r.slug) + "</div>" },
+          { key: "description", label: "Mô tả", render: r => '<span class="small muted">' + VF.esc(r.description) + "</span>" },
+          { key: "color", label: "Màu", render: r => '<span class="badge ' + r.color + '">' + r.color + "</span>" },
+          { key: "works", label: "Số tác phẩm", render: r => {
+            const cnt = API._db().works.filter(w => w.genreId === r.id).length;
+            return cnt ? '<b>' + cnt + '</b>' : '<span class="muted">0</span>';
+          }}
+        ],
+        rowActions: r => '<button class="btn btn-outline btn-sm" data-action="edit">Sửa</button>' +
+          (r.status === "archived"
+            ? '<button class="btn btn-ghost btn-sm" data-action="restore">Khôi phục</button>'
+            : '<button class="btn btn-ghost btn-sm" data-action="archive" title="Lưu trữ">Lưu trữ</button>') +
+          '<button class="btn btn-soft-danger btn-sm" data-action="delete">Xóa</button>',
+        onCreate: () => openGenreModal(null),
+        onAction: async (a, row, api) => {
+          if (a === "edit") return openGenreModal(row);
+          if (a === "archive") {
+            const used = API._db().works.filter(w => w.genreId === row.id);
+            const ok = await VF.confirm({ title: "Lưu trữ thể loại", message: used.length ? "Thể loại đang gắn với " + used.length + " tác phẩm (" + used.map(w => w.title).join(", ") + "). Vẫn lưu trữ?" : "Lưu trữ thể loại này?", danger: true, okText: "Lưu trữ" });
+            if (!ok) return;
+            await API.archive("genres", row.id); VF.toast("Đã lưu trữ thể loại.", "info", { undo: async () => { await API.restore("genres", row.id); api.reload(); } }); api.reload();
+          }
+          if (a === "restore") { await API.restore("genres", row.id); VF.toast("Đã khôi phục thể loại.", "success"); api.reload(); }
+          if (a === "delete") {
+            const used = API._db().works.filter(w => w.genreId === row.id);
+            if (used.length) {
+              await VF.openModal({
+                title: "Không thể xóa thể loại đang được sử dụng",
+                body: '<div class="panel-note danger"><span class="label">Ràng buộc dữ liệu</span>Thể loại <b>' + VF.esc(row.name) + '</b> đang được tham chiếu bởi <b>' + used.length + ' tác phẩm</b>: ' + VF.esc(used.map(w => w.title).join(", ")) + '. Hãy chuyển các tác phẩm sang thể loại khác trước khi xóa.</div>'
+              });
+              return;
+            }
+            const ok = await VF.confirm({ title: "Xóa vĩnh viễn thể loại", message: "Xóa thể loại \"" + row.name + "\"? Thao tác không thể hoàn tác.", danger: true, okText: "Xóa" });
+            if (!ok) return;
+            await API.remove("genres", row.id);
+            VF.toast("Đã xóa thể loại " + row.name + ".", "success");
+            api.reload();
+          }
+        }
+      });
+
+      function openGenreModal(g) {
+        const isNew = !g;
+        g = g || { name: "", slug: "", description: "", color: "green" };
+        VF.openModal({
+          title: isNew ? "Thêm thể loại" : "Sửa thể loại",
+          body:
+            '<form id="gform" novalidate>' +
+            '<div class="field"><label>Tên thể loại <span class="req">*</span></label><input class="input" name="name" required data-validate="min" data-min="2" value="' + VF.esc(g.name) + '"><div class="err-msg"></div></div>' +
+            '<div class="field"><label>Slug (URL)</label><input class="input" name="slug" value="' + VF.esc(g.slug) + '" placeholder="vd: truyen-ngan"></div>' +
+            '<div class="field"><label>Mô tả</label><textarea class="textarea" name="description">' + VF.esc(g.description) + "</textarea></div>" +
+            '<div class="field"><label>Màu nhãn</label><select class="select" name="color">' + COLORS.map(c => '<option value="' + c + '"' + (c === g.color ? " selected" : "") + ">" + c + "</option>").join("") + "</select></div>" +
+            "</form>",
+          footer: '<button class="btn btn-outline" data-close>Hủy</button><button class="btn btn-primary" id="gform-save">' + (isNew ? "Tạo" : "Lưu") + "</button>",
+          onMount(root) {
+            const form = VF.qs("#gform", root); VF.bindValidation(form);
+            VF.qs("#gform-save", root).addEventListener("click", async () => {
+              if (!VF.validateForm(form)) { VF.toast("Hãy kiểm tra trường bắt buộc.", "warning"); return; }
+              const f = form.elements;
+              const slug = f.slug.value.trim() || f.name.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, "-");
+              const data = { name: f.name.value.trim(), slug, description: f.description.value.trim(), color: f.color.value, status: "active" };
+              if (isNew) { await API.create("genres", data); VF.toast("Đã thêm thể loại.", "success"); }
+              else { await API.update("genres", g.id, data); VF.toast("Đã cập nhật thể loại.", "success"); }
+              VF.closeModal(); genreTable.reload();
+            });
+          }
+        });
+      }
+
+      /* ---- 2. Chủ đề chương trình ---- */
+      function renderTopics() {
+        const topics = (API._db().topics || []).filter(t => t.status !== "archived");
+        const grades = [9, 10, 12];
+        VF.qs("#cf-topics-grid").innerHTML = grades.map((gr, idx) => {
+          const items = topics.filter(t => +t.grade === gr);
+          return '<div class="topic-group">' +
+            '<div class="topic-group-head' + (idx % 2 ? " amber" : "") + '"><span>Ngữ văn ' + gr + '</span><span>' + items.length + ' chủ đề</span></div>' +
+            (items.length
+              ? items.map(t =>
+                '<div class="topic-item">' +
+                '<div><b>' + VF.esc(t.name) + '</b><div class="tiny muted">' + VF.esc(t.description || "") + '</div></div>' +
+                '<div class="row" style="gap:4px">' +
+                '<button class="btn btn-ghost btn-sm" data-edit-topic="' + t.id + '">Sửa</button>' +
+                '<button class="btn btn-ghost btn-sm" data-del-topic="' + t.id + '" style="color:var(--danger)">Xóa</button>' +
+                '</div></div>'
+              ).join("")
+              : '<p class="small muted mb-0" style="padding:8px 6px">Chưa có chủ đề cho khối này.</p>') +
+            '</div>';
+        }).join("");
+
+        VF.qsa("[data-edit-topic]").forEach(b => b.addEventListener("click", () => {
+          const t = (API._db().topics || []).find(x => x.id === b.getAttribute("data-edit-topic"));
+          if (t) openTopicModal(t);
+        }));
+        VF.qsa("[data-del-topic]").forEach(b => b.addEventListener("click", async () => {
+          const t = (API._db().topics || []).find(x => x.id === b.getAttribute("data-del-topic"));
+          if (!t) return;
+          const ok = await VF.confirm({ title: "Xóa chủ đề", message: "Xóa chủ đề \"" + t.name + "\"?", danger: true, okText: "Xóa" });
+          if (!ok) return;
+          await API.remove("topics", t.id);
+          VF.toast("Đã xóa chủ đề.", "success");
+          renderTopics();
+        }));
+      }
+      function openTopicModal(t) {
+        const isNew = !t;
+        t = t || { name: "", grade: 9, description: "" };
+        VF.openModal({
+          title: isNew ? "Thêm chủ đề chương trình" : "Sửa chủ đề",
+          body:
+            '<form id="tpform" novalidate>' +
+            '<div class="field"><label>Tên chủ đề <span class="req">*</span></label><input class="input" name="name" required data-validate="min" data-min="2" value="' + VF.esc(t.name) + '"><div class="err-msg"></div></div>' +
+            '<div class="field"><label>Khối lớp</label><select class="select" name="grade">' + [9, 10, 12].map(g => '<option value="' + g + '"' + (+t.grade === g ? " selected" : "") + '>Ngữ văn ' + g + '</option>').join("") + '</select></div>' +
+            '<div class="field"><label>Mô tả ngắn</label><textarea class="textarea" name="description">' + VF.esc(t.description || "") + '</textarea></div>' +
+            '</form>',
+          footer: '<button class="btn btn-outline" data-close>Hủy</button><button class="btn btn-primary" id="tp-save">' + (isNew ? "Tạo chủ đề" : "Lưu") + '</button>',
+          onMount(root) {
+            const form = VF.qs("#tpform", root); VF.bindValidation(form);
+            VF.qs("#tp-save", root).addEventListener("click", async () => {
+              if (!VF.validateForm(form)) { VF.toast("Hãy kiểm tra trường bắt buộc.", "warning"); return; }
+              const f = form.elements;
+              const data = { name: f.name.value.trim(), grade: +f.grade.value, description: f.description.value.trim(), status: "active" };
+              if (isNew) { await API.create("topics", data); VF.toast("Đã thêm chủ đề.", "success"); }
+              else { await API.update("topics", t.id, data); VF.toast("Đã cập nhật chủ đề.", "success"); }
+              VF.closeModal(); renderTopics();
+            });
+          }
+        });
+      }
+      VF.qs("#cf-add-topic").addEventListener("click", () => openTopicModal(null));
+      renderTopics();
+
+      /* ---- 3. Rubric & Vận hành ---- */
+      const dims = [
+        { key: "noiDung", name: "Nội dung", desc: "Đúng yêu cầu đề, hiểu tác phẩm" },
+        { key: "ketCau", name: "Kết cấu", desc: "Mạch lập luận, bố cục" },
+        { key: "dienDat", name: "Diễn đạt", desc: "Câu chữ, chính tả, giọng văn" }
+      ];
+      const weights = Object.assign({}, cfg.rubric);
+      function renderRubric() {
+        VF.qs("#cf-rubric").innerHTML = dims.map(d =>
+          '<div class="rubric-row"><div class="name">' + d.name + ' <small>' + d.desc + '</small></div>' +
+          '<input type="range" min="0" max="100" step="5" value="' + weights[d.key] + '" data-dim="' + d.key + '" aria-label="Trọng số ' + d.name + '">' +
+          '<div class="val"><input class="input" type="number" min="0" max="100" step="5" value="' + weights[d.key] + '" data-num="' + d.key + '" style="width:70px;text-align:center"></div></div>'
+        ).join("");
+        VF.qsa("[data-dim]", VF.qs("#cf-rubric")).forEach(r => r.addEventListener("input", () => {
+          weights[r.getAttribute("data-dim")] = +r.value;
+          VF.qs('[data-num="' + r.getAttribute("data-dim") + '"]').value = r.value;
+          updateSum();
+        }));
+        VF.qsa("[data-num]", VF.qs("#cf-rubric")).forEach(n => n.addEventListener("input", () => {
+          const k = n.getAttribute("data-num"); weights[k] = Math.max(0, Math.min(100, +n.value || 0));
+          VF.qs('[data-dim="' + k + '"]').value = weights[k];
+          updateSum();
+        }));
+        updateSum();
+      }
+      function updateSum() {
+        const sum = weights.noiDung + weights.ketCau + weights.dienDat;
+        const ok = sum === 100;
+        const el = VF.qs("#cf-sum");
+        el.className = "panel-note mt-2 " + (ok ? "green" : "amber");
+        el.innerHTML = '<span class="label">Tổng trọng số</span><b>' + sum + '%</b> — ' + (ok ? "hợp lệ (bằng 100%)." : "cần điều chỉnh về đúng 100% để lưu.");
+        VF.qs("#cf-save-rubric").disabled = !ok;
+      }
+      renderRubric();
+      VF.qs("#cf-passing").value = cfg.passingScore;
+      VF.qs("#cf-save-rubric").addEventListener("click", async () => {
+        const sum = weights.noiDung + weights.ketCau + weights.dienDat;
+        if (sum !== 100) { VF.toast("Tổng trọng số phải bằng 100%.", "warning"); return; }
+        await API.setConfig({ rubric: { noiDung: weights.noiDung, ketCau: weights.ketCau, dienDat: weights.dienDat }, passingScore: +VF.qs("#cf-passing").value });
+        VF.toast("Đã lưu rubric và điểm đạt.", "success");
+      });
+
+      VF.qs("#cf-sitename").value = cfg.siteName || "VănFlow";
+      VF.qs("#cf-tagline").value = cfg.tagline || "";
+      VF.qs("#cf-allow-reg").checked = cfg.allowRegistration !== false;
+      VF.qs("#cf-announcement").value = cfg.announcement || "";
+      VF.qs("#cf-save-site").addEventListener("click", async () => {
+        const name = VF.qs("#cf-sitename").value.trim();
+        if (!name) { VF.toast("Tên nền tảng không được trống.", "warning"); return; }
+        await API.setConfig({
+          siteName: name,
+          tagline: VF.qs("#cf-tagline").value.trim(),
+          allowRegistration: VF.qs("#cf-allow-reg").checked,
+          announcement: VF.qs("#cf-announcement").value.trim()
+        });
+        VF.toast("Đã lưu cấu hình vận hành. Tải lại trang để thấy thông báo mới.", "success");
+        setTimeout(() => location.reload(), 650);
+      });
+
+      const featLabels = { mindMap: "Bản đồ nhân vật / sự kiện", outlineBuilder: "Trình lập dàn ý phân cấp", quiz: "Quiz ôn tập có phân tích", writing: "Bàn viết bài", grading: "Chấm bài theo rubric" };
+      const featState = Object.assign({}, cfg.features);
+      VF.qs("#cf-features").innerHTML = Object.keys(featLabels).map(k =>
+        '<label class="row between" style="cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><span style="font-size:14px;font-weight:600">' + featLabels[k] + '</span>' +
+        '<input type="checkbox" data-feat="' + k + '"' + (featState[k] ? " checked" : "") + ' style="width:18px;height:18px;accent-color:var(--green-600)"></label>'
+      ).join("");
+      VF.qsa("[data-feat]").forEach(cb => cb.addEventListener("change", async () => {
+        featState[cb.getAttribute("data-feat")] = cb.checked;
+        await API.setConfig({ features: Object.assign({}, featState) });
+        VF.toast((cb.checked ? "Đã bật " : "Đã tắt ") + featLabels[cb.getAttribute("data-feat")].toLowerCase() + ".", "info");
+      }));
+    }
+  </script>
+</body>
+</html>
