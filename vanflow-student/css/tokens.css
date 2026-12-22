@@ -1,0 +1,132 @@
+/* VănFlow Design Tokens - Phân hệ Học sinh
+ * Tông màu chủ đạo: Nền kem (#FAF6EE), Xanh rừng (#1B3B2B), Vàng đất (#B8862D)
+ * Font: Noto Serif (tiêu đề & trích đoạn văn học), Inter (giao diện & dữ liệu)
+ */
+:root {
+  /* Color Palette - Primitives */
+  --cream-50: #FFFDF9;
+  --cream-100: #FAF6EE;
+  --cream-200: #F2EBDD;
+  --cream-300: #E7DCC8;
+
+  --forest-900: #132A1E;
+  --forest-800: #1B3B2B;
+  --forest-700: #264E3B;
+  --forest-600: #35634B;
+  --forest-100: #E6EFEA;
+
+  --ochre-700: #8F651B;
+  --ochre-600: #B8862D;
+  --ochre-400: #D4A84B;
+  --ochre-100: #F7EDD8;
+
+  --slate-700: #424B45;
+  --slate-500: #636D66;
+  --border-warm: #DDD3C0;
+
+  /* Semantic Tokens */
+  --bg-page: var(--cream-100);
+  --bg-surface: var(--cream-50);
+  --bg-subtle: var(--cream-200);
+  --bg-sidebar: #F4EFE4;
+
+  --text-primary: var(--forest-800);
+  --text-body: #2A342E;
+  --text-secondary: var(--slate-700);
+  --text-muted: var(--slate-500);
+  --text-on-primary: #FAF6EE;
+
+  --brand-primary: var(--forest-800);
+  --brand-primary-hover: var(--forest-700);
+  --brand-primary-soft: var(--forest-100);
+  --brand-accent: var(--ochre-600);
+  --brand-accent-hover: var(--ochre-700);
+  --brand-accent-soft: var(--ochre-100);
+
+  --status-success: #25643A;
+  --status-success-bg: #E3F1E7;
+  --status-warning: #94620E;
+  --status-warning-bg: #FBF0DA;
+  --status-danger: #9B322A;
+  --status-danger-bg: #FAE6E4;
+  --status-info: #245269;
+  --status-info-bg: #E3EFF5;
+
+  --border-color: var(--border-warm);
+  --border-strong: #C9BFA9;
+
+  /* Typography */
+  --font-serif: "Noto Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.0625rem, 0.98rem + 0.3vw, 1.1875rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --text-3xl: clamp(1.85rem, 1.4rem + 1.6vw, 2.5rem);
+
+  /* Spacing & Radius */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(19, 42, 30, 0.05);
+  --shadow-sm: 0 4px 12px rgba(19, 42, 30, 0.06);
+  --shadow-md: 0 10px 28px rgba(19, 42, 30, 0.09);
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --topbar-height: 64px;
+  --transition-fast: 160ms ease;
+  --transition-base: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --bg-page: #111A15;
+  --bg-surface: #18251E;
+  --bg-subtle: #203128;
+  --bg-sidebar: #141F19;
+
+  --text-primary: #F4EFE4;
+  --text-body: #E1DBD0;
+  --text-secondary: #C2CCC5;
+  --text-muted: #98A69D;
+  --text-on-primary: #111A15;
+
+  --brand-primary: #D4A84B;
+  --brand-primary-hover: #E2BC67;
+  --brand-primary-soft: color-mix(in srgb, #D4A84B 18%, #18251E);
+  --brand-accent: #D4A84B;
+  --brand-accent-hover: #E5C170;
+  --brand-accent-soft: color-mix(in srgb, #D4A84B 16%, #18251E);
+
+  --status-success: #79CA92;
+  --status-success-bg: color-mix(in srgb, #25643A 35%, #18251E);
+  --status-warning: #E4B95E;
+  --status-warning-bg: color-mix(in srgb, #94620E 35%, #18251E);
+  --status-danger: #EE8C84;
+  --status-danger-bg: color-mix(in srgb, #9B322A 35%, #18251E);
+  --status-info: #7CC2E0;
+  --status-info-bg: color-mix(in srgb, #245269 35%, #18251E);
+
+  --border-color: #2A3D32;
+  --border-strong: #395143;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.42);
+}

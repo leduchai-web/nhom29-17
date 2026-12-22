@@ -1,28 +1,53 @@
-# VănFlow – Hệ thống hỗ trợ giảng dạy và học tập môn Ngữ văn (BTL-08 - CSE122)
+# VănFlow – Hệ thống hỗ trợ giảng dạy và học tập môn Ngữ văn (BTL-08)
 
-## 1. Giới thiệu
-VănFlow là ứng dụng web Frontend đa vai trò (Khách, Học sinh, Giáo viên, Quản trị viên) hỗ trợ dạy và học Ngữ văn THPT trực quan qua bản đồ tác phẩm/nhân vật, dàn ý tương tác và quiz ôn tập.
+> **Phân hệ Học sinh (`vanflow-student/`)** — Thực hiện bởi **Trần Đức Bảo** (MSV: `2551271125`, Lớp `67ANM2`, Nhóm 29 – Repo `nhom29-17`).
 
-## 2. Phân công thành viên & Tệp phụ trách
-* **SV1 (Khách + Học sinh):** `index.html`, `pages/visitor-preview.html`, `pages/register.html`, `pages/student-dashboard.html`, `pages/student-work-view.html`, `pages/student-outline.html`, `pages/student-writing.html`, `pages/student-quiz.html`
-* **SV2 (Giáo viên):** `pages/teacher-dashboard.html`, `pages/teacher-work-manage.html`, `pages/teacher-outline-build.html`, `pages/teacher-assignment.html`, `pages/teacher-grading.html`
-* **SV3 (Quản trị viên + Khung hệ thống):** `pages/admin-dashboard.html`, `pages/admin-user-management.html`, `pages/admin-config.html`, `css/`, `js/api.js`, `js/main.js`, điều hướng chung & tích hợp.
+## Cấu trúc thư mục
+```text
+vanflow-student/
+├── assets/svg/          # 20 biểu tượng SVG sạch (20×20) và logo thương hiệu
+├── css/
+│   ├── tokens.css       # Design tokens (nền kem, xanh rừng, vàng đất, dark mode)
+│   ├── main.css         # Bố cục khung app, điều hướng, card, form, responsive
+│   └── admin.css        # Style dùng chung cho Reading View, Character Map, Outline, Writing, Quiz
+├── design/
+│   ├── DESIGN_SYSTEM.md
+│   └── wireframe-overview.svg
+├── docs/
+│   ├── SCREENS.md
+│   ├── TEAM_ASSIGNMENT.md
+│   └── AI_DECLARATION.md
+├── js/
+│   ├── seed-data.js     # Bản sao dữ liệu db.json để chạy offline (file://) & GitHub Pages
+│   ├── api.js           # Lớp VanFlowAPI (CRUD qua localStorage / db.json / json-server)
+│   ├── main.js          # Điều hướng, theme sáng/tối, drawer mobile, toast thông báo
+│   ├── dashboard.js     # Logic student-dashboard.html
+│   ├── work-view.js     # Logic student-work-view.html (sơ đồ nhân vật SVG + ghi chú)
+│   ├── outline.js       # Logic student-outline.html (kéo thả + bàn phím + xuất Markdown)
+│   ├── writing.js       # Logic student-writing.html (đối chiếu dàn ý + Rubric + đếm từ)
+│   └── quiz.js          # Logic student-quiz.html (trắc nghiệm bấm giờ + giải thích + lịch sử)
+├── pages/
+│   ├── student-dashboard.html
+│   ├── student-work-view.html
+│   ├── student-outline.html
+│   ├── student-writing.html
+│   └── student-quiz.html
+├── db.json              # Dữ liệu giả lập 9 thực thể chính
+└── index.html           # Trang giới thiệu & cổng vào phân hệ Học sinh
+```
 
-## 3. Cấu trúc thư mục
-* `docs/`: Tài liệu đề xuất, danh sách màn hình (`screen-list.md`), phân công nhóm (`team-assignment.md`), báo cáo khai báo AI (`ai-usage-report.md`).
-* `design/`: Link Figma và ảnh mockup đối chiếu.
-* `pages/`: Các trang HTML chức năng theo vai trò (trang chủ `index.html` đặt ở gốc).
-* `css/`: `style.css` (biến màu, font Noto Serif & Inter, component dùng chung), `responsive.css`.
-* `js/`: `main.js` (điều hướng, thông báo dùng chung), `api.js` (mock API qua LocalStorage).
-* `db.json`: Dữ liệu mẫu dùng chung cho toàn hệ thống.
+## Cách chạy nhanh
+1. **Chạy trực tiếp / GitHub Pages (Không cần cài đặt):**
+   Mở `index.html` bằng trình duyệt hoặc tải lên nhánh `main` của GitHub Pages. `VanFlowAPI` tự động nạp dữ liệu từ `db.json` (hoặc `js/seed-data.js` khi mở `file://`) và lưu thay đổi vào `localStorage`.
+2. **Chạy kèm Mock REST API (`json-server`):**
+   ```bash
+   npx json-server --watch db.json --port 3000
+   ```
+   Sau đó bật chế độ REST trong Console trình duyệt: `localStorage.setItem('vanflow_api_mode', 'rest')` và tải lại trang.
 
-## 4. Quy ước Git & Commit
-* Nhánh chính: `main` (sản phẩm hoàn chỉnh), `dev` (tích hợp).
-* Mỗi chức năng tạo nhánh riêng: `feature/ten-chuc-nang` -> tạo Pull Request vào `dev`.
-* Tiền tố commit chuẩn: `feat:`, `fix:`, `style:`, `refactor:`, `docs:`.
-
-## 5. Hướng dẫn chạy thử nghiệm trên máy cá nhân
-1. Clone repository về máy hoặc giải nén thư mục dự án.
-2. Mở thư mục dự án bằng VS Code / Antigravity.
-3. Mở file `index.html` bằng tiện ích **Live Server** (hoặc mở trực tiếp trên trình duyệt).
-4. Dữ liệu mặc định tự động nạp vào `LocalStorage` ở lần chạy đầu tiên; có thể dùng nút **Khôi phục dữ liệu mẫu** trên thanh công cụ Admin để reset.
+## Tính năng nổi bật
+- **Tổng quan học tập:** Theo dõi tiến độ đọc tác phẩm, số dàn ý, bài luận đã nộp, điểm trung bình Quiz và hạn nộp gần nhất.
+- **Đọc hiểu tương tác:** Điều chỉnh cỡ chữ đọc, đánh dấu biện pháp tu từ, xem sơ đồ quan hệ nhân vật bằng SVG có thể bấm chọn và lưu ghi chú cá nhân.
+- **Lập dàn ý kéo thả:** Hỗ trợ HTML5 Drag & Drop lẫn nút Lên/Xuống cho bàn phím giữa 3 phần Mở bài – Thân bài – Kết bài, xuất file `.md`.
+- **Viết bài theo Rubric:** Hiển thị dàn ý song song khi viết, tự động đếm từ/lưu nháp, tự kiểm tra theo tiêu chí Rubric và lưu trạng thái nộp bài.
+- **Ôn tập trắc nghiệm:** Bộ đề theo từng tác phẩm, đồng hồ đếm giờ, giải thích chi tiết từng câu, lưu lịch sử điểm và chế độ làm lại câu sai.
