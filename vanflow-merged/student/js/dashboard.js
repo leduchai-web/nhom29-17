@@ -25,6 +25,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       : "—";
 
     document.getElementById("greeting-name").textContent = student.name;
+    const classEl = document.getElementById("greeting-class");
+    // Chỉ hiện tên lớp khi học sinh đã thực sự vào một lớp cụ thể (không hiện khi chưa vào lớp / dữ liệu demo gốc không có lớp).
+    classEl.textContent = (student.className && student.className !== "Chưa vào lớp") ? ` - ${student.className}` : "";
     document.getElementById("kpi-progress").textContent = `${avgProgress}%`;
     document.getElementById("kpi-outlines").textContent = String(outlines.length);
     document.getElementById("kpi-essays").textContent = `${submittedCount}/${essays.length}`;
@@ -33,7 +36,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Render work progress list
     const worksBox = document.getElementById("works-progress-list");
-    worksBox.innerHTML = works.map((w) => `
+    worksBox.innerHTML = works.map((w) => {
+      const pct = Number(w.progress || 0);
+      const ctaLabel = pct >= 100 ? "Đọc lại" : pct > 0 ? "Đọc tiếp" : "Bắt đầu đọc";
+      return `
       <article style="padding: 0.9rem 0; border-bottom: 1px solid var(--border-color);">
         <div class="row-between" style="margin-bottom: 0.45rem;">
           <div>
@@ -43,15 +49,16 @@ document.addEventListener("DOMContentLoaded", async () => {
             <div style="font-size: var(--text-xs); color: var(--text-muted);">${escapeHTML(w.author)} • ${escapeHTML(w.genre)} • Hạn: ${formatDateVN(w.dueDate)}</div>
           </div>
           <div class="row" style="gap: 0.5rem;">
-            <span class="badge ${w.progress >= 70 ? "badge-success" : w.progress >= 40 ? "badge-gold" : "badge-info"}">${w.progress}%</span>
-            <a class="btn btn-secondary btn-sm" href="./student-work-view.html?work=${encodeURIComponent(w.id)}">Đọc tiếp</a>
+            <span class="badge ${pct >= 70 ? "badge-success" : pct >= 40 ? "badge-gold" : "badge-info"}">${pct}%</span>
+            <a class="btn btn-secondary btn-sm" href="./student-work-view.html?work=${encodeURIComponent(w.id)}">${ctaLabel}</a>
           </div>
         </div>
-        <div class="progress-track" role="progressbar" aria-valuenow="${w.progress}" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ ${escapeHTML(w.title)}">
-          <div class="progress-fill" style="width:${w.progress}%"></div>
+        <div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ ${escapeHTML(w.title)}">
+          <div class="progress-fill" style="width:${pct}%"></div>
         </div>
       </article>
-    `).join("");
+    `;
+    }).join("");
 
     // Render deadlines & next tasks
     const deadlineBox = document.getElementById("deadline-list");
@@ -106,6 +113,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     await api.resetDemoData();
     await render();
     showToast("Đã khôi phục dữ liệu demo gốc từ db.json.");
+  });
+
+  // Đồng bộ trực tiếp khi tiến độ đọc được cập nhật từ tab Đọc hiểu tác phẩm
+  window.addEventListener("storage", async (e) => {
+    if (e.key === api.storageKey) {
+      api.readyPromise = null;
+      await render();
+    }
   });
 
   await render();

@@ -6,13 +6,22 @@
 const STORAGE_KEY = "vanflow_mock_db_v9";
 const SESSION_KEY = "vanflow_session_user_id";
 
+/* Mã lớp: giáo viên dùng mã này để chia sẻ cho học sinh. */
+const CLASS_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // bỏ ký tự dễ nhầm: I, O, 0, 1
+function genClassCode(len) {
+  len = len || 6;
+  var s = "";
+  for (var i = 0; i < len; i += 1) s += CLASS_CODE_CHARS[Math.floor(Math.random() * CLASS_CODE_CHARS.length)];
+  return s;
+}
+
 const DEFAULT_DB = {
   "users": [
     { "id": 1, "name": "Nguyễn Minh Anh", "email": "anh.nm@vanflow.edu.vn", "role": "student", "className": "12A1", "status": "active", "essayAvg": 8.2, "createdAt": "2026-12-01" },
     { "id": 2, "name": "Trần Quốc Bảo", "email": "bao.tq@vanflow.edu.vn", "role": "student", "className": "12A1", "status": "active", "essayAvg": 7.5, "createdAt": "2026-12-01" },
     { "id": 3, "name": "Lê Thu Hà", "email": "ha.lt@vanflow.edu.vn", "role": "student", "className": "12A2", "status": "inactive", "essayAvg": 6.8, "createdAt": "2026-12-02" },
-    { "id": 4, "name": "Phạm Thanh Hương", "email": "huong.pt@vanflow.edu.vn", "role": "teacher", "className": "12A1", "status": "active", "essayAvg": 0, "createdAt": "2026-11-28" },
-    { "id": 5, "name": "Đỗ Hoàng Nam", "email": "nam.dh@vanflow.edu.vn", "role": "teacher", "className": "12A2", "status": "active", "essayAvg": 0, "createdAt": "2026-11-29" },
+    { "id": 4, "name": "Phạm Thanh Hương", "email": "huong.pt@vanflow.edu.vn", "role": "teacher", "className": "12A1", "classCode": "7F3QK2", "status": "active", "essayAvg": 0, "createdAt": "2026-11-28" },
+    { "id": 5, "name": "Đỗ Hoàng Nam", "email": "nam.dh@vanflow.edu.vn", "role": "teacher", "className": "12A2", "classCode": "N8R2WZ", "status": "active", "essayAvg": 0, "createdAt": "2026-11-29" },
     { "id": 6, "name": "Quản trị VănFlow", "email": "admin@vanflow.edu.vn", "role": "admin", "className": "Hệ thống", "status": "active", "essayAvg": 0, "createdAt": "2026-11-25" }
   ],
 
@@ -318,7 +327,38 @@ const VanFlowAPI = {
     if (!localStorage.getItem(STORAGE_KEY)) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
     }
+    this.ensureClassCodes();
     return this.getDB();
+  },
+
+  /** Di trú: gán mã lớp cho các giáo viên đã có trong LocalStorage từ trước nhưng chưa có classCode. */
+  ensureClassCodes() {
+    const db = this.getDB();
+    const used = new Set((db.users || []).filter((u) => u.classCode).map((u) => u.classCode));
+    let changed = false;
+    (db.users || []).forEach((u) => {
+      if (u.role === "teacher" && !u.classCode) {
+        let code;
+        do { code = genClassCode(); } while (used.has(code));
+        u.classCode = code;
+        used.add(code);
+        changed = true;
+      }
+    });
+    if (changed) this.saveDB(db);
+  },
+
+  /** Tạo lại mã lớp mới cho một giáo viên (mã cũ sẽ ngừng dùng được). */
+  regenerateClassCode(teacherId) {
+    const db = this.getDB();
+    const t = (db.users || []).find((u) => Number(u.id) === Number(teacherId) && u.role === "teacher");
+    if (!t) return null;
+    const used = new Set((db.users || []).filter((u) => u.classCode).map((u) => u.classCode));
+    let code;
+    do { code = genClassCode(); } while (used.has(code));
+    t.classCode = code;
+    this.saveDB(db);
+    return t;
   },
 
   getDB() {

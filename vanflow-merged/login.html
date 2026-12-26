@@ -81,7 +81,8 @@
     const demos = [
       { role: "admin", label: "Quản trị viên", email: "admin@vanflow.vn", pass: "admin123" },
       { role: "teacher", label: "Giáo viên · Trần Thị B", email: "tranthib@vanflow.vn", pass: "giaovien123" },
-      { role: "student", label: "Học sinh · Minh Anh", email: "minhanh@vanflow.vn", pass: "hocsinh123" }
+      { role: "student", label: "Học sinh · Minh Anh", email: "minhanh@vanflow.vn", pass: "hocsinh123" },
+      { role: "student", label: "Học sinh mới · chưa vào lớp", email: "hocsinhmoi@vanflow.vn", pass: "hocsinh123" }
     ];
     VF.qs("#demo-list").innerHTML = demos.map((d, i) =>
       '<button type="button" class="btn btn-outline btn-sm btn-block" data-demo="' + i + '" style="justify-content:space-between">' +
@@ -122,6 +123,9 @@
         if (target) {
           if (target.startsWith("admin-") && u.role !== "admin") dest = "403.html?from=" + encodeURIComponent(target);
           else dest = target;
+        }
+        if (u.role === "student" && !u.classId) {
+          dest = "join-class.html" + (dest ? ("?next=" + encodeURIComponent(dest)) : "");
         }
         setTimeout(() => { location.href = dest; }, 450);
       } catch (err) {

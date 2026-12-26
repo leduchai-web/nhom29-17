@@ -184,16 +184,26 @@
         columns: [
           { key: "name", label: "Lớp", sortable: true, render: r => '<span class="cell-title">' + VF.esc(r.name) + "</span>" },
           { key: "grade", label: "Khối", sortable: true, render: r => "Khối " + r.grade },
+          { key: "code", label: "Mã lớp", render: r => '<code style="letter-spacing:.08em;font-weight:600">' + VF.esc(r.code || "—") + '</code> ' +
+            '<button type="button" class="btn btn-ghost btn-sm" title="Sao chép mã lớp" onclick="navigator.clipboard.writeText(\'' + VF.esc(r.code || "") + '\').then(()=>VF.toast(\'Đã sao chép mã lớp.\',\'success\'))">Sao chép</button>' },
           { key: "teacherId", label: "Giáo viên chủ nhiệm", render: r => VF.esc(teacherName(r.teacherId)) },
           { key: "studentCount", label: "Sĩ số", sortable: true, render: r => r.studentCount + " học sinh" }
         ],
         rowActions: r => '<button class="btn btn-outline btn-sm" data-action="edit">Sửa</button>' +
+          '<button class="btn btn-ghost btn-sm" data-action="regen-code" title="Tạo mã lớp mới, mã cũ sẽ không còn dùng được">Mã mới</button>' +
           (r.status === "archived"
             ? '<button class="btn btn-ghost btn-sm" data-action="restore">Khôi phục</button>'
             : '<button class="btn btn-soft-danger btn-sm" data-action="archive">Lưu trữ</button>'),
         onCreate: () => openClassModal(null),
         onAction: async (a, row, api) => {
           if (a === "edit") return openClassModal(row);
+          if (a === "regen-code") {
+            const ok = await VF.confirm({ title: "Tạo mã lớp mới", message: "Mã lớp hiện tại (" + (row.code || "—") + ") của " + row.name + " sẽ ngừng hoạt động. Tiếp tục?", okText: "Tạo mã mới" });
+            if (!ok) return;
+            const updated = await API.regenerateClassCode(row.id);
+            VF.toast("Mã lớp mới của " + row.name + ": " + updated.code, "success");
+            api.reload();
+          }
           if (a === "archive") {
             const ok = await VF.confirm({ title: "Lưu trữ lớp", message: row.name + " sẽ bị ẩn. Tiếp tục?", danger: true, okText: "Lưu trữ" });
             if (!ok) return;
@@ -226,7 +236,7 @@
               if (!VF.validateForm(form)) { VF.toast("Hãy kiểm tra trường bắt buộc.", "warning"); return; }
               const f = form.elements;
               const data = { name: f.name.value.trim(), grade: +f.grade.value, teacherId: f.teacherId.value, studentCount: +f.studentCount.value || 0, status: "active" };
-              if (isNew) { await API.create("classes", data); VF.toast("Đã tạo lớp " + data.name + ".", "success"); }
+              if (isNew) { const created = await API.create("classes", data); VF.toast("Đã tạo lớp " + data.name + ". Mã lớp: " + created.code, "success"); }
               else { await API.update("classes", c.id, data); VF.toast("Đã cập nhật lớp.", "success"); }
               VF.closeModal(); classTable.reload();
             });

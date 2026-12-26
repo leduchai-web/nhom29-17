@@ -1,6 +1,6 @@
 /* VănFlow — dữ liệu mẫu (seed). Nạp vào LocalStorage qua api.js lần đầu mở trang. */
 window.VANFLOW_SEED = {
-  meta: { app: "VănFlow", version: 2, seededAt: "2026-12-16T07:00:00.000Z" },
+  meta: { app: "VănFlow", version: 3, seededAt: "2026-12-24T07:00:00.000Z" },
 
   users: [
     { id: "u-admin", name: "Quản trị viên", email: "admin@vanflow.vn", password: "admin123", role: "admin", classId: null, status: "active", avatar: "QT", createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-10T02:00:00.000Z" },
@@ -9,13 +9,14 @@ window.VANFLOW_SEED = {
     { id: "u-hs-anh", name: "Minh Anh", email: "minhanh@vanflow.vn", password: "hocsinh123", role: "student", classId: "c-9a2", status: "active", avatar: "MA", createdAt: "2026-09-05T02:00:00.000Z", updatedAt: "2026-12-14T02:00:00.000Z" },
     { id: "u-hs-binh", name: "Quốc Bình", email: "quocbinh@vanflow.vn", password: "hocsinh123", role: "student", classId: "c-9a2", status: "active", avatar: "QB", createdAt: "2026-09-05T02:00:00.000Z", updatedAt: "2026-12-13T02:00:00.000Z" },
     { id: "u-hs-chi", name: "Bảo Châu", email: "baochau@vanflow.vn", password: "hocsinh123", role: "student", classId: "c-10a1", status: "active", avatar: "BC", createdAt: "2026-09-06T02:00:00.000Z", updatedAt: "2026-12-11T02:00:00.000Z" },
-    { id: "u-hs-duy", name: "Hoàng Duy", email: "hoangduy@vanflow.vn", password: "hocsinh123", role: "student", classId: "c-10a1", status: "disabled", avatar: "HD", createdAt: "2026-09-06T02:00:00.000Z", updatedAt: "2026-12-09T02:00:00.000Z" }
+    { id: "u-hs-duy", name: "Hoàng Duy", email: "hoangduy@vanflow.vn", password: "hocsinh123", role: "student", classId: "c-10a1", status: "disabled", avatar: "HD", createdAt: "2026-09-06T02:00:00.000Z", updatedAt: "2026-12-09T02:00:00.000Z" },
+    { id: "u-hs-moi", name: "Học sinh mới", email: "hocsinhmoi@vanflow.vn", password: "hocsinh123", role: "student", classId: null, status: "active", avatar: "HM", createdAt: "2026-12-20T02:00:00.000Z", updatedAt: "2026-12-20T02:00:00.000Z" }
   ],
 
   classes: [
-    { id: "c-9a2", name: "Lớp 9A2", grade: 9, teacherId: "u-gv-b", studentCount: 38, createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-01T02:00:00.000Z" },
-    { id: "c-10a1", name: "Lớp 10A1", grade: 10, teacherId: "u-gv-b", studentCount: 41, createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-01T02:00:00.000Z" },
-    { id: "c-12a3", name: "Lớp 12A3", grade: 12, teacherId: "u-gv-nam", studentCount: 35, createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-01T02:00:00.000Z" }
+    { id: "c-9a2", name: "Lớp 9A2", grade: 9, teacherId: "u-gv-b", studentCount: 38, code: "K3F9QD", createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-01T02:00:00.000Z" },
+    { id: "c-10a1", name: "Lớp 10A1", grade: 10, teacherId: "u-gv-b", studentCount: 41, code: "7XZP2M", createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-01T02:00:00.000Z" },
+    { id: "c-12a3", name: "Lớp 12A3", grade: 12, teacherId: "u-gv-nam", studentCount: 35, code: "N5W8YT", createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-01T02:00:00.000Z" }
   ],
 
   genres: [

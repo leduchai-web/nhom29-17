@@ -20,6 +20,27 @@ window.API = (function () {
   function uid(p) { return p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function delay(ms) { return new Promise(r => setTimeout(r, ms == null ? 140 : ms)); }
 
+  /* ---- Mã lớp (học sinh dùng để tham gia lớp sau khi đăng nhập) ---- */
+  const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // bỏ ký tự dễ nhầm: I, O, 0, 1
+  function genCode(len) {
+    len = len || 6;
+    let s = "";
+    for (let i = 0; i < len; i++) s += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+    return s;
+  }
+  function uniqueClassCode() {
+    let code;
+    do { code = genCode(6); } while (db.classes.some(c => c.code === code));
+    return code;
+  }
+  function ensureClassCodes() {
+    let changed = false;
+    (db.classes || []).forEach(c => {
+      if (!c.code) { c.code = uniqueClassCode(); changed = true; }
+    });
+    if (changed) persist();
+  }
+
   let db = load();
   function load() {
     try {
@@ -40,6 +61,7 @@ window.API = (function () {
     return fresh;
   }
   function persist() { storeSet(KEY, JSON.stringify(db)); }
+  ensureClassCodes(); // di trú: gán mã lớp cho dữ liệu cũ chưa có mã
 
   function reset() { db = clone(window.VANFLOW_SEED); persist(); return clone(db); }
 
@@ -78,6 +100,7 @@ window.API = (function () {
     await delay();
     const row = Object.assign({ id: uid(col.slice(0, 2)), createdAt: now(), updatedAt: now() }, data);
     if (!row.status) row.status = "active";
+    if (col === "classes" && !row.code) row.code = uniqueClassCode();
     db[col].push(row); persist();
     return clone(row);
   }
@@ -123,6 +146,32 @@ window.API = (function () {
     storeSet(SESSION, u.id);
     return u;
   }
+  /* Học sinh chưa thuộc lớp nào nhập mã lớp để được gán vào lớp tương ứng */
+  async function joinClass(studentId, code) {
+    await delay(220);
+    const clean = String(code || "").trim().toUpperCase();
+    if (!clean) throw new Error("Vui lòng nhập mã lớp.");
+    const u = db.users.find(x => x.id === studentId);
+    if (!u) throw new Error("Không tìm thấy tài khoản học sinh.");
+    if (u.role !== "student") throw new Error("Chỉ tài khoản học sinh mới cần nhập mã lớp.");
+    const cls = db.classes.find(c => c.code === clean && c.status !== "archived");
+    if (!cls) throw new Error("Mã lớp không đúng hoặc lớp không còn hoạt động. Vui lòng kiểm tra lại với giáo viên.");
+    u.classId = cls.id;
+    u.updatedAt = now();
+    cls.studentCount = (cls.studentCount || 0) + 1;
+    cls.updatedAt = now();
+    persist();
+    return { user: clone(u), cls: clone(cls) };
+  }
+  async function regenerateClassCode(classId) {
+    await delay();
+    const cls = db.classes.find(c => c.id === classId);
+    if (!cls) throw new Error("Không tìm thấy lớp.");
+    cls.code = uniqueClassCode();
+    cls.updatedAt = now();
+    persist();
+    return clone(cls);
+  }
   function logout() { storeRemove(SESSION); }
   function currentUser() {
     const id = storeGet(SESSION);
@@ -162,7 +211,7 @@ window.API = (function () {
 
   return {
     list, get, create, update, archive, restore, remove, reset,
-    login, register, logout, currentUser, switchRole, initials,
+    login, register, logout, currentUser, switchRole, initials, joinClass, regenerateClassCode,
     worksWithMeta, charactersByWork, nodesByWork, edgesByWork, quizByWork, outlineByWork,
     tasksByWork, submissionsByStudent, submissionsByTask, resultsByStudent,
     notificationsFor, getConfig, setConfig, markNotificationRead,

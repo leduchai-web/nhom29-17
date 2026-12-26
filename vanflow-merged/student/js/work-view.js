@@ -1,5 +1,6 @@
 /**
- * Reading View + Interactive Character Map + Annotations (student-work-view.html)
+ * Reading View + Auto-Tracking Reading Progress + Interactive Character Map + Annotations
+ * (student-work-view.html)
  */
 document.addEventListener("DOMContentLoaded", async () => {
   const api = window.vanflowAPI;
@@ -11,30 +12,67 @@ document.addEventListener("DOMContentLoaded", async () => {
   let activeWorkId = params.get("work") || (works[0] && works[0].id);
   let readerFontSize = 17;
   let showHighlights = true;
+  let showAnalysis = true;
+
+  // Reading progress tracking state
+  let scrollRafId = null;
+  let saveTimer = null;
+  let lastLivePct = 0;
+  let lastActiveSectionIdx = 0;
+  let isSwitchingWork = false;
+  let completedToastShownFor = new Set();
 
   const tabsEl = document.getElementById("work-tabs");
   const articleEl = document.getElementById("reader-content");
   const metaEl = document.getElementById("work-meta");
+  const tocEl = document.getElementById("reader-toc");
+  const resumeBannerEl = document.getElementById("resume-banner");
   const keyPointsEl = document.getElementById("work-keypoints");
+  const artisticEl = document.getElementById("work-artistic-features");
+  const artisticCardEl = document.getElementById("work-artistic-card");
+  const questionsEl = document.getElementById("work-questions");
+  const questionsCardEl = document.getElementById("work-questions-card");
   const mapSvgEl = document.getElementById("character-map-svg");
   const charDetailEl = document.getElementById("character-detail");
   const noteListEl = document.getElementById("annotations-list");
   const noteForm = document.getElementById("annotation-form");
 
-  function renderTabs() {
-    tabsEl.innerHTML = works.map((w) => `
-      <button type="button" role="tab" aria-selected="${w.id === activeWorkId}" class="pill-tab ${w.id === activeWorkId ? "active" : ""}" data-work-id="${escapeHTML(w.id)}">
-        ${escapeHTML(w.title)}
-      </button>
-    `).join("");
+  // Sticky progress HUD elements
+  const progressBarWrapEl = document.getElementById("reading-progress-bar-wrap");
+  const progressRoleEl = document.getElementById("reading-progress-role");
+  const progressFillEl = document.getElementById("reading-progress-fill");
+  const hudTitleEl = document.getElementById("hud-work-title");
+  const hudSectionEl = document.getElementById("hud-section-label");
+  const hudSavedBadgeEl = document.getElementById("hud-saved-badge");
+  const hudLivePctEl = document.getElementById("hud-live-pct");
+  const endStatusEl = document.getElementById("reader-end-status");
+
+  function getActiveWork() {
+    return works.find((w) => w.id === activeWorkId) || works[0];
   }
 
-  function highlightDevices(paragraph) {
-    let html = escapeHTML(paragraph.text);
-    if (!showHighlights || !paragraph.devices?.length) return html;
-    paragraph.devices.forEach((d) => {
+  function renderTabs() {
+    tabsEl.innerHTML = works.map((w) => {
+      const pct = Number(w.progress || 0);
+      return `
+        <button type="button" role="tab" aria-selected="${w.id === activeWorkId}" class="pill-tab ${w.id === activeWorkId ? "active" : ""}" data-work-id="${escapeHTML(w.id)}">
+          ${escapeHTML(w.title)}<span class="tab-pct" data-tab-pct="${escapeHTML(w.id)}">${pct}%</span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function updateTabBadge(workId, pct) {
+    const badge = tabsEl.querySelector(`[data-tab-pct="${CSS.escape(workId)}"]`);
+    if (badge) badge.textContent = `${pct}%`;
+  }
+
+  function highlightDevicesText(rawText, devices) {
+    let html = escapeHTML(rawText);
+    if (!showHighlights || !devices?.length) return html;
+    devices.forEach((d) => {
       const target = escapeHTML(d.phrase);
-      if (html.includes(target)) {
+      if (target && html.includes(target)) {
         html = html.replace(
           target,
           `<mark class="device-highlight" title="${escapeHTML(d.type + ": " + d.note)}" tabindex="0">${target}</mark>`
@@ -42,6 +80,19 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     });
     return html;
+  }
+
+  function renderExcerptBody(p) {
+    if (p.isVerse) {
+      // Định dạng thơ lục bát: câu 6 sát lề, câu 8 thụt vào nhẹ
+      const lines = p.text.split(/\s*\/\s*|\n/).filter(Boolean);
+      const verseHtml = lines.map((line, i) => {
+        const lineHtml = highlightDevicesText(line, p.devices);
+        return `<span class="verse-line ${i % 2 === 1 ? "verse-line-8" : ""}">${lineHtml}</span>`;
+      }).join("");
+      return `<div class="literary-verse">${verseHtml}</div>`;
+    }
+    return `<p class="literary-paragraph">${highlightDevicesText(p.text, p.devices)}</p>`;
   }
 
   function renderCharacterMap(characters) {
@@ -122,68 +173,353 @@ document.addEventListener("DOMContentLoaded", async () => {
     `).join("");
   }
 
-  async function renderWork() {
-    const work = works.find((w) => w.id === activeWorkId) || works[0];
+  function getHeaderOffset() {
+    const topbar = document.querySelector(".topbar");
+    const h1 = topbar ? topbar.getBoundingClientRect().height : 64;
+    const h2 = progressBarWrapEl ? progressBarWrapEl.getBoundingClientRect().height : 40;
+    return Math.round(h1 + h2 + 12);
+  }
+
+  function updateHudBadges(work, livePct) {
+    const savedPct = Number(work.progress || 0);
+    hudTitleEl.textContent = work.title;
+    hudLivePctEl.textContent = `${livePct}%`;
+    progressFillEl.style.width = `${livePct}%`;
+    progressRoleEl.setAttribute("aria-valuenow", String(livePct));
+
+    if (savedPct >= 100) {
+      hudSavedBadgeEl.textContent = "Đã hoàn thành: 100%";
+      hudSavedBadgeEl.className = "badge badge-success";
+      endStatusEl.textContent = `Bạn đã hoàn thành đọc hiểu "${work.title}" (100%).`;
+    } else if (savedPct > 0) {
+      hudSavedBadgeEl.textContent = `Đã lưu: ${savedPct}%`;
+      hudSavedBadgeEl.className = "badge badge-gold";
+      endStatusEl.textContent = `Bạn đã đọc đến ${savedPct}% — cuộn hết phần văn bản để đạt 100%.`;
+    } else {
+      hudSavedBadgeEl.textContent = "Đã lưu: 0%";
+      hudSavedBadgeEl.className = "badge badge-info";
+      endStatusEl.textContent = "Tiếp tục cuộn để thanh tiến độ tự động cập nhật.";
+    }
+  }
+
+  function detectActiveSectionIndex(sections, headerOffset) {
+    if (!sections.length) return 0;
+    const focusY = headerOffset + Math.min(180, window.innerHeight * 0.25);
+    let activeIdx = 0;
+    for (let i = 0; i < sections.length; i++) {
+      const rect = sections[i].getBoundingClientRect();
+      if (rect.top <= focusY) {
+        activeIdx = i;
+      } else {
+        break;
+      }
+    }
+    return activeIdx;
+  }
+
+  function updateSectionIndicators(work, activeIdx, livePct) {
+    const sections = articleEl.querySelectorAll(".excerpt-section");
+    const chips = tocEl.querySelectorAll(".reader-toc-chip");
+    const total = sections.length;
+    const reachedEnd = livePct >= 98;
+
+    sections.forEach((sec, idx) => {
+      sec.classList.toggle("is-active", idx === activeIdx);
+    });
+    chips.forEach((chip, idx) => {
+      chip.classList.toggle("active", idx === activeIdx);
+      chip.classList.toggle("read", reachedEnd ? true : idx < activeIdx);
+    });
+
+    if (total > 0) {
+      const item = work.excerpt[activeIdx];
+      const shortHeading = (item && item.heading) ? item.heading.replace(/^\d+\.\s*/, "") : `Đoạn ${activeIdx + 1}`;
+      hudSectionEl.textContent = `• Phần ${activeIdx + 1}/${total}: ${shortHeading}`;
+    } else {
+      hudSectionEl.textContent = "";
+    }
+  }
+
+  function persistProgressSoon(work, livePct, sectionIdx, immediate = false) {
+    const prevSaved = Number(work.progress || 0);
+    const nextMax = Math.max(prevSaved, livePct);
+    const shouldCelebrate = prevSaved < 100 && nextMax >= 100 && !completedToastShownFor.has(work.id);
+
+    work.progress = nextMax;
+    work.lastScrollPct = livePct;
+    work.lastSectionIndex = sectionIdx;
+    updateTabBadge(work.id, nextMax);
+    updateHudBadges(work, livePct);
+
+    const doSave = async () => {
+      await api.setReadingProgress(work.id, nextMax, {
+        lastScrollPct: livePct,
+        lastSectionIndex: sectionIdx
+      });
+      if (shouldCelebrate) {
+        completedToastShownFor.add(work.id);
+        showToast(`Đã tự động lưu hoàn thành đọc "${work.title}" (100%)!`);
+      }
+    };
+
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    if (immediate || nextMax >= 100) {
+      doSave();
+    } else {
+      saveTimer = setTimeout(doSave, 350);
+    }
+  }
+
+  function measureReadingScroll(shouldPersist = true) {
+    if (isSwitchingWork) return;
+    const work = getActiveWork();
+    if (!work || !articleEl.children.length) return;
+
+    const headerOffset = getHeaderOffset();
+    const rect = articleEl.getBoundingClientRect();
+    const viewportReadable = Math.max(120, window.innerHeight - headerOffset);
+    const scrollableDist = rect.height - viewportReadable;
+
+    let pct = 0;
+    if (scrollableDist <= 0) {
+      pct = rect.bottom <= window.innerHeight + 24 ? 100 : Math.max(0, ((headerOffset - rect.top) / Math.max(1, rect.height)) * 100);
+    } else {
+      pct = ((headerOffset - rect.top) / scrollableDist) * 100;
+    }
+    pct = Math.max(0, Math.min(100, pct));
+    // Snap smoothly when user is right at the bottom of the excerpt
+    if (pct >= 96 || rect.bottom <= window.innerHeight + 16) {
+      pct = 100;
+    }
+    const rounded = Math.round(pct);
+    const sections = articleEl.querySelectorAll(".excerpt-section");
+    const activeIdx = detectActiveSectionIndex(sections, headerOffset);
+
+    lastLivePct = rounded;
+    lastActiveSectionIdx = activeIdx;
+    updateHudBadges(work, rounded);
+    updateSectionIndicators(work, activeIdx, rounded);
+
+    if (shouldPersist && (rounded > 0 || work.lastScrollPct > 0)) {
+      persistProgressSoon(work, rounded, activeIdx, false);
+    }
+  }
+
+  function scheduleScrollMeasure() {
+    if (scrollRafId !== null) return;
+    scrollRafId = window.requestAnimationFrame(() => {
+      scrollRafId = null;
+      measureReadingScroll(true);
+    });
+  }
+
+  function scrollToReadingPercent(pct) {
+    const headerOffset = getHeaderOffset();
+    const rect = articleEl.getBoundingClientRect();
+    const articleTopDoc = rect.top + window.scrollY;
+    const viewportReadable = Math.max(120, window.innerHeight - headerOffset);
+    const scrollableDist = Math.max(0, rect.height - viewportReadable);
+    const targetY = Math.max(0, articleTopDoc - headerOffset + (scrollableDist * pct) / 100);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  }
+
+  function renderResumeBanner(work) {
+    const resumePct = Number(work.lastScrollPct || work.progress || 0);
+    const resumeIdx = Number(work.lastSectionIndex || 0);
+    if (resumePct > 5 && resumePct < 98) {
+      const targetItem = work.excerpt[Math.min(resumeIdx, work.excerpt.length - 1)];
+      const sectionHint = targetItem?.heading ? ` (${escapeHTML(targetItem.heading)})` : "";
+      resumeBannerEl.hidden = false;
+      resumeBannerEl.className = "resume-banner";
+      resumeBannerEl.innerHTML = `
+        <span>Bạn đã đọc đến <strong>${resumePct}%</strong>${sectionHint}.</span>
+        <div class="row" style="gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-resume-scroll">Cuộn đến vị trí cũ</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-resume">Ẩn</button>
+        </div>
+      `;
+      resumeBannerEl.querySelector("#btn-resume-scroll").addEventListener("click", () => {
+        scrollToReadingPercent(resumePct);
+        resumeBannerEl.hidden = true;
+      });
+      resumeBannerEl.querySelector("#btn-dismiss-resume").addEventListener("click", () => {
+        resumeBannerEl.hidden = true;
+      });
+    } else {
+      resumeBannerEl.hidden = true;
+      resumeBannerEl.innerHTML = "";
+    }
+  }
+
+  function renderToc(work) {
+    const items = work.excerpt || [];
+    if (items.length <= 1) {
+      tocEl.style.display = "none";
+      tocEl.innerHTML = "";
+      return;
+    }
+    tocEl.style.display = "flex";
+    tocEl.innerHTML = items.map((p, idx) => {
+      const label = p.heading ? p.heading : `Đoạn ${idx + 1}`;
+      return `<button type="button" class="reader-toc-chip" data-toc-idx="${idx}">${escapeHTML(label)}</button>`;
+    }).join("");
+  }
+
+  async function renderWork(options = {}) {
+    const { preserveScroll = false } = options;
+    const work = getActiveWork();
     if (!work) return;
     activeWorkId = work.id;
     renderTabs();
+
+    const totalWords = (work.excerpt || []).reduce((acc, p) => acc + String(p.text || "").trim().split(/\s+/).filter(Boolean).length, 0);
 
     metaEl.innerHTML = `
       <div class="row" style="gap:0.5rem; margin-bottom:var(--space-2);">
         <span class="badge badge-forest">${escapeHTML(work.period)}</span>
         <span class="badge badge-gold">${escapeHTML(work.genre)}</span>
         <span class="badge">${escapeHTML(work.readingTime)}</span>
+        <span class="badge">${work.excerpt.length} phần • ~${totalWords} từ</span>
       </div>
       <h2 style="font-size:var(--text-xl); margin-bottom:4px;">${escapeHTML(work.title)}</h2>
-      <p style="color:var(--text-muted); font-size:var(--text-sm); margin-bottom:var(--space-3);">Tác giả: <strong>${escapeHTML(work.author)}</strong> (${work.year})</p>
+      <p style="color:var(--text-muted); font-size:var(--text-sm); margin-bottom:var(--space-3);">Tác giả: <strong>${escapeHTML(work.author)}</strong> (${work.year}) • Chủ đề: ${escapeHTML(work.theme || "")}</p>
       <p style="font-size:var(--text-sm); margin:0;">${escapeHTML(work.summary)}</p>
+      ${work.context ? `<div class="work-context-box"><strong>Hoàn cảnh &amp; bối cảnh:</strong> ${escapeHTML(work.context)}</div>` : ""}
     `;
 
-    articleEl.style.setProperty("--reader-font-size", `${readerFontSize}px`);
-    articleEl.innerHTML = work.excerpt.map((p) => `
-      <p class="literary-paragraph">${highlightDevices(p)}</p>
-      ${showHighlights && p.devices?.length ? `
-        <div style="margin:-0.5rem 0 1.2rem; display:flex; flex-direction:column; gap:6px;">
-          ${p.devices.map((d) => `
-            <div style="font-size:var(--text-xs); background:var(--brand-accent-soft); color:var(--text-primary); padding:0.45rem 0.75rem; border-radius:var(--radius-sm);">
-              <strong>${escapeHTML(d.type)}:</strong> "${escapeHTML(d.phrase)}" — ${escapeHTML(d.note)}
-            </div>
-          `).join("")}
-        </div>
-      ` : ""}
-    `).join("");
+    renderToc(work);
 
-    keyPointsEl.innerHTML = work.keyPoints.map((kp) => `<li style="margin-bottom:6px; font-size:var(--text-sm);">${escapeHTML(kp)}</li>`).join("");
+    articleEl.style.setProperty("--reader-font-size", `${readerFontSize}px`);
+    articleEl.innerHTML = (work.excerpt || []).map((p, idx) => {
+      const isQuote = p.kind === "quote";
+      const badgeLabel = p.isVerse ? "Trích thơ" : isQuote ? "Trích đoạn" : "Diễn biến & tóm lược";
+      const badgeCls = p.isVerse ? "badge-gold" : isQuote ? "badge-forest" : "";
+      return `
+        <section class="excerpt-section ${isQuote ? "is-quote" : ""}" data-section-idx="${idx}" id="excerpt-sec-${idx}">
+          ${p.heading ? `
+            <div class="excerpt-section-header">
+              <h3 class="excerpt-heading">${escapeHTML(p.heading)}</h3>
+              <span class="badge ${badgeCls}">${badgeLabel}</span>
+            </div>
+          ` : ""}
+          ${renderExcerptBody(p)}
+          ${showHighlights && p.devices?.length ? `
+            <div class="excerpt-devices">
+              ${p.devices.map((d) => `
+                <div class="excerpt-device-note">
+                  <strong>${escapeHTML(d.type)}:</strong> "${escapeHTML(d.phrase)}" — ${escapeHTML(d.note)}
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+          ${showAnalysis && p.analysis ? `
+            <div class="excerpt-analysis">
+              <strong>Phân tích nhanh:</strong> ${escapeHTML(p.analysis)}
+            </div>
+          ` : ""}
+        </section>
+      `;
+    }).join("");
+
+    keyPointsEl.innerHTML = (work.keyPoints || []).map((kp) => `<li style="margin-bottom:6px; font-size:var(--text-sm);">${escapeHTML(kp)}</li>`).join("");
+
+    if (work.artisticFeatures?.length) {
+      artisticCardEl.hidden = false;
+      artisticEl.innerHTML = work.artisticFeatures.map((af) => `<li style="margin-bottom:6px;">${escapeHTML(af)}</li>`).join("");
+    } else {
+      artisticCardEl.hidden = true;
+    }
+
+    if (work.readingQuestions?.length) {
+      questionsCardEl.hidden = false;
+      questionsEl.innerHTML = work.readingQuestions.map((q) => `<li>${escapeHTML(q)}</li>`).join("");
+    } else {
+      questionsCardEl.hidden = true;
+    }
 
     document.getElementById("link-to-outline").href = `./student-outline.html?work=${encodeURIComponent(work.id)}`;
     document.getElementById("link-to-writing").href = `./student-writing.html?work=${encodeURIComponent(work.id)}`;
+    const quizLink = document.getElementById("link-to-quiz-bottom");
+    if (quizLink) quizLink.href = `./student-quiz.html`;
 
     const characters = await api.getCharactersByWork(work.id);
     renderCharacterMap(characters);
     renderAnnotations();
+
+    if (!preserveScroll) {
+      renderResumeBanner(work);
+    }
+
+    // Measure current live position without inflating saved progress just from toggling highlights/font
+    window.requestAnimationFrame(() => measureReadingScroll(false));
   }
 
-  tabsEl.addEventListener("click", (e) => {
+  // Events
+  tabsEl.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-work-id]");
     if (!btn) return;
-    activeWorkId = btn.dataset.workId;
-    renderWork();
+    const nextId = btn.dataset.workId;
+    if (nextId === activeWorkId) return;
+
+    // Flush pending progress save for the previous work before switching
+    const prevWork = getActiveWork();
+    if (prevWork && saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      await api.setReadingProgress(prevWork.id, prevWork.progress, {
+        lastScrollPct: lastLivePct,
+        lastSectionIndex: lastActiveSectionIdx
+      });
+    }
+
+    isSwitchingWork = true;
+    activeWorkId = nextId;
+    const url = new URL(window.location.href);
+    url.searchParams.set("work", nextId);
+    window.history.replaceState({}, "", url);
+
+    await renderWork({ preserveScroll: false });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setTimeout(() => {
+      isSwitchingWork = false;
+      measureReadingScroll(false);
+    }, 80);
+  });
+
+  tocEl.addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-toc-idx]");
+    if (!chip) return;
+    const target = document.getElementById(`excerpt-sec-${chip.dataset.tocIdx}`);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   });
 
   document.getElementById("btn-font-dec").addEventListener("click", () => {
     readerFontSize = Math.max(14, readerFontSize - 1);
     articleEl.style.setProperty("--reader-font-size", `${readerFontSize}px`);
+    window.requestAnimationFrame(() => measureReadingScroll(false));
   });
 
   document.getElementById("btn-font-inc").addEventListener("click", () => {
     readerFontSize = Math.min(23, readerFontSize + 1);
     articleEl.style.setProperty("--reader-font-size", `${readerFontSize}px`);
+    window.requestAnimationFrame(() => measureReadingScroll(false));
   });
 
   document.getElementById("btn-toggle-highlights").addEventListener("click", (e) => {
     showHighlights = !showHighlights;
     e.currentTarget.textContent = showHighlights ? "Ẩn chú giải tu từ" : "Hiện chú giải tu từ";
-    renderWork();
+    renderWork({ preserveScroll: true });
+  });
+
+  document.getElementById("btn-toggle-analysis").addEventListener("click", (e) => {
+    showAnalysis = !showAnalysis;
+    e.currentTarget.textContent = showAnalysis ? "Ẩn phân tích" : "Hiện phân tích";
+    renderWork({ preserveScroll: true });
   });
 
   noteForm.addEventListener("submit", (e) => {
@@ -206,13 +542,60 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   document.getElementById("btn-mark-read").addEventListener("click", async () => {
-    const work = works.find((w) => w.id === activeWorkId);
+    const work = getActiveWork();
     if (!work) return;
-    const nextProgress = Math.min(100, Math.max(work.progress || 0, 100));
-    work.progress = nextProgress;
-    await api.update("works", work.id, { progress: nextProgress });
+    work.progress = 100;
+    work.lastScrollPct = 100;
+    work.lastSectionIndex = Math.max(0, (work.excerpt?.length || 1) - 1);
+    completedToastShownFor.add(work.id);
+    await api.setReadingProgress(work.id, 100, {
+      lastScrollPct: 100,
+      lastSectionIndex: work.lastSectionIndex
+    });
+    updateTabBadge(work.id, 100);
+    updateHudBadges(work, lastLivePct);
+    resumeBannerEl.hidden = true;
     showToast(`Đã đánh dấu hoàn thành đọc hiểu "${work.title}".`);
   });
 
-  await renderWork();
+  document.getElementById("btn-reset-read").addEventListener("click", async () => {
+    const work = getActiveWork();
+    if (!work) return;
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    work.progress = 0;
+    work.lastScrollPct = 0;
+    work.lastSectionIndex = 0;
+    completedToastShownFor.delete(work.id);
+    await api.setReadingProgress(work.id, 0, { lastScrollPct: 0, lastSectionIndex: 0 });
+    updateTabBadge(work.id, 0);
+    updateHudBadges(work, 0);
+    resumeBannerEl.hidden = true;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast(`Đã đặt lại tiến độ đọc "${work.title}" về 0%.`);
+  });
+
+  // Scroll & resize listeners for auto-tracking reading progress bar
+  window.addEventListener("scroll", scheduleScrollMeasure, { passive: true });
+  window.addEventListener("resize", () => measureReadingScroll(false), { passive: true });
+
+  // Flush pending progress when user leaves tab or closes page
+  const flushSave = () => {
+    const work = getActiveWork();
+    if (!work || !saveTimer) return;
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    api.setReadingProgress(work.id, work.progress, {
+      lastScrollPct: lastLivePct,
+      lastSectionIndex: lastActiveSectionIdx
+    });
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushSave();
+  });
+  window.addEventListener("beforeunload", flushSave);
+
+  await renderWork({ preserveScroll: false });
 });

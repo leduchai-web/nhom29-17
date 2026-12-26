@@ -44,7 +44,7 @@
           <div class="role-picker" role="radiogroup" aria-label="Chọn vai trò đăng ký">
             <button type="button" class="role-option active" data-role-pick="student" role="radio" aria-checked="true">
               <strong>Học sinh</strong>
-              <span>Khám phá tác phẩm, luyện viết</span>
+              <span>Khám phá tác phẩm, luyện viết · nhập mã lớp sau khi đăng nhập</span>
             </button>
             <button type="button" class="role-option" data-role-pick="teacher" role="radio" aria-checked="false">
               <strong>Giáo viên</strong>
@@ -62,10 +62,6 @@
             <label for="r-email">Email <span class="req">*</span></label>
             <input class="input" id="r-email" name="email" type="email" required data-validate="email" placeholder="ban@example.com">
             <div class="err-msg"></div>
-          </div>
-          <div class="field" id="r-class-wrap">
-            <label for="r-class">Lớp học</label>
-            <select class="select" id="r-class" name="classId"></select>
           </div>
           <div class="field">
             <label for="r-pass">Mật khẩu <span class="req">*</span></label>
@@ -104,9 +100,6 @@
 
     VF.bindValidation(form);
 
-    const classes = API._db().classes.filter(c => c.status !== "archived");
-    VF.qs("#r-class").innerHTML = classes.map(c => '<option value="' + c.id + '">' + VF.esc(c.name) + "</option>").join("");
-
     // Chọn vai trò dạng thẻ (Figma 64:20) — chặn tự gán admin
     VF.qsa("[data-role-pick]").forEach(btn => btn.addEventListener("click", () => {
       const r = btn.getAttribute("data-role-pick");
@@ -117,7 +110,6 @@
         x.classList.toggle("active", active);
         x.setAttribute("aria-checked", active ? "true" : "false");
       });
-      VF.qs("#r-class-wrap").style.display = r === "student" ? "" : "none";
     }));
 
     form.addEventListener("submit", async e => {
@@ -142,7 +134,7 @@
           email: VF.qs("#r-email").value.trim(),
           password: VF.qs("#r-pass").value,
           role: safeRole,
-          classId: safeRole === "student" ? VF.qs("#r-class").value : null
+          classId: null
         });
         API.logout();
         VF.toast("Tạo tài khoản thành công cho " + u.name + "! Đang chuyển sang đăng nhập…", "success");

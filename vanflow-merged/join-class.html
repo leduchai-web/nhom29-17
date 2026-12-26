@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nhập mã lớp — VănFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314432f'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23f3efe4'%3E❖%3C/text%3E%3C/svg%3E">
+</head>
+<body class="auth-body">
+  <div class="auth-split">
+    <!-- Cột thương hiệu trái -->
+    <aside class="auth-brand-panel">
+      <a class="auth-brand-mark" href="index.html">
+        <span class="name">Văn / Flow</span>
+        <span class="sub">Nền tảng dạy và học Ngữ văn</span>
+      </a>
+      <div class="auth-hero-copy">
+        <p class="eyebrow-gold">Một bước nữa thôi</p>
+        <h2>Nhập mã lớp<br>để bắt đầu học.</h2>
+        <p>Giáo viên chủ nhiệm sẽ cung cấp cho bạn một mã lớp gồm 6 ký tự. Nhập đúng mã để được thêm vào lớp và truy cập học liệu của lớp mình.</p>
+      </div>
+      <div class="auth-brand-foot">
+        <div class="rule"></div>
+        <span>Đọc sâu &nbsp;·&nbsp; Viết hay &nbsp;·&nbsp; Học chủ động</span>
+      </div>
+    </aside>
+
+    <!-- Cột biểu mẫu phải -->
+    <main class="auth-form-panel">
+      <div class="auth-card-figma fade-in">
+        <h1 class="card-title">Tham gia lớp học</h1>
+        <p class="card-sub" id="jc-sub">Vui lòng nhập mã lớp mà giáo viên đã cung cấp để tiếp tục.</p>
+
+        <div id="jc-error" class="panel-note danger mb-2 hidden"></div>
+
+        <form id="jc-form" novalidate>
+          <div class="field">
+            <label for="jc-code">Mã lớp <span class="req">*</span></label>
+            <input class="input" id="jc-code" name="code" required data-validate="min" data-min="4"
+                   placeholder="VD: K3F9QD" autocomplete="off" autocapitalize="characters"
+                   style="letter-spacing:.12em;text-transform:uppercase;font-weight:600">
+            <div class="err-msg"></div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="jc-submit">Vào lớp</button>
+        </form>
+
+        <p class="center small muted mt-3 mb-0">Chưa có mã lớp? Liên hệ giáo viên hoặc quản trị viên để được cấp mã.</p>
+        <p class="center small muted mt-1 mb-0"><a href="#" id="jc-logout"><strong>Đăng xuất</strong></a></p>
+      </div>
+      <p class="auth-security-note">Mỗi học sinh cần nhập đúng mã lớp một lần để được gán vào lớp tương ứng.</p>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    function safeNext(val) {
+      if (!val) return null;
+      const clean = String(val).trim();
+      if (/^[a-z0-9_\/-]+\.html(\?[a-zA-Z0-9_=&%-]*)?$/.test(clean)) return clean;
+      return null;
+    }
+
+    const params = new URLSearchParams(location.search);
+    const nextTarget = safeNext(params.get("next"));
+
+    const user = API.currentUser();
+    if (!user) {
+      location.href = "login.html?next=join-class.html";
+    } else if (user.role !== "student") {
+      location.href = VF.HOME[user.role] || "index.html";
+    } else if (user.classId) {
+      // Đã thuộc lớp rồi thì không cần nhập mã nữa
+      location.href = nextTarget || VF.HOME.student;
+    } else {
+      VF.qs("#jc-sub").textContent = "Xin chào " + user.name + ", vui lòng nhập mã lớp mà giáo viên đã cung cấp để tiếp tục.";
+
+      const form = VF.qs("#jc-form");
+      const errEl = VF.qs("#jc-error");
+      VF.bindValidation(form);
+
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        errEl.classList.add("hidden");
+        const input = VF.qs("#jc-code");
+        input.value = input.value.trim().toUpperCase();
+        if (!VF.validateForm(form)) {
+          VF.toast("Vui lòng nhập mã lớp hợp lệ.", "error");
+          return;
+        }
+        const btn = VF.qs("#jc-submit");
+        btn.disabled = true; btn.textContent = "Đang kiểm tra…";
+        try {
+          const res = await API.joinClass(user.id, input.value);
+          VF.toast("Đã vào lớp " + res.cls.name + "!", "success");
+          setTimeout(() => { location.href = nextTarget || VF.HOME.student; }, 450);
+        } catch (err) {
+          errEl.innerHTML = '<span class="label">Không thể vào lớp</span>' + VF.esc(err.message);
+          errEl.classList.remove("hidden");
+          VF.toast(err.message, "error");
+          btn.disabled = false; btn.textContent = "Vào lớp";
+        }
+      });
+
+      VF.qs("#jc-logout").addEventListener("click", e => {
+        e.preventDefault();
+        API.logout();
+        location.href = "login.html";
+      });
+    }
+  </script>
+</body>
+</html>

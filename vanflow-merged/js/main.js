@@ -486,3 +486,11 @@ window.VF = (function () {
     currentFile, initials, NAV, HOME, ROLE_VI
   };
 })();
+
+(function loadVanFlowHub() {
+  if (window.__VANFLOW_HUB_MOUNTED__ || document.getElementById("vf-hub-script")) return;
+  const s = document.createElement("script");
+  s.id = "vf-hub-script";
+  s.src = "./js/vanflow-hub.js";
+  document.head.appendChild(s);
+})();

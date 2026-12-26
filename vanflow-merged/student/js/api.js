@@ -13,7 +13,25 @@ class VanFlowAPI {
     this.mode = localStorage.getItem("vanflow_api_mode") || "local";
     this.readyPromise = null;
     this.db = null;
-    this.currentUserId = "u-sv-01";
+    this.currentUserId = "u-sv-01"; // tài khoản demo mặc định khi mở độc lập, không qua đăng nhập
+    this.realUser = null;
+
+    /* Nếu trang này được mở sau khi đăng nhập ở hệ thống chính (login.html),
+       dùng đúng tài khoản học sinh thật đó thay vì luôn hiện dữ liệu demo "Trần Đức Bảo". */
+    this.realClassName = null;
+    try {
+      if (typeof API !== "undefined" && API.currentUser) {
+        const real = API.currentUser();
+        if (real && real.role === "student") {
+          this.realUser = real;
+          this.currentUserId = real.id;
+          if (real.classId) {
+            const cls = API._db().classes.find((c) => c.id === real.classId);
+            this.realClassName = cls ? cls.name : null;
+          }
+        }
+      }
+    } catch (e) { /* mở trực tiếp bằng file:// hoặc chưa đăng nhập ở hệ thống chính */ }
   }
 
   getBasePrefix() {
@@ -74,7 +92,74 @@ class VanFlowAPI {
         throw new Error("Không tìm thấy nguồn dữ liệu db.json hoặc seed-data.js.");
       }
     })();
-    return this.readyPromise;
+    await this.readyPromise;
+    this.ensureReadingProgressEntity();
+    this.ensureWorksContentSynced();
+    return this.db;
+  }
+
+  /** Đồng bộ nội dung bài đọc mới nhất từ seed-data.js / db.json (khi contentVersion tăng)
+   *  mà KHÔNG làm mất tiến độ đọc, dàn ý, bài luận hay lịch sử trắc nghiệm của người dùng. */
+  ensureWorksContentSynced() {
+    if (!this.db || this.mode === "rest" || !window.VANFLOW_SEED_DATA) return;
+    const seedWorks = window.VANFLOW_SEED_DATA.works || [];
+    if (!Array.isArray(this.db.works)) {
+      this.db.works = this.clone(seedWorks);
+      this.persist();
+      return;
+    }
+    let changed = false;
+    seedWorks.forEach((sw) => {
+      const idx = this.db.works.findIndex((w) => w.id === sw.id);
+      if (idx === -1) {
+        this.db.works.push(this.clone(sw));
+        changed = true;
+      } else {
+        const cur = this.db.works[idx];
+        const curVer = Number(cur.contentVersion || 1);
+        const seedVer = Number(sw.contentVersion || 1);
+        if (seedVer > curVer || (sw.excerpt?.length || 0) > (cur.excerpt?.length || 0)) {
+          this.db.works[idx] = this.clone(sw);
+          changed = true;
+        }
+      }
+    });
+    if (changed) this.persist();
+  }
+
+  /** Di trú: dữ liệu đã lưu trong LocalStorage từ trước khi có mục "readingProgress"
+   *  (tiến độ đọc riêng theo từng học sinh) sẽ được bổ sung mảng rỗng, và nếu tài khoản
+   *  demo "u-sv-01" chưa có dữ liệu minh họa thì gán lại 4 mốc tiến độ gốc để không bị mất demo. */
+  ensureReadingProgressEntity() {
+    if (!this.db || this.mode === "rest") return;
+    let changed = false;
+    if (!Array.isArray(this.db.readingProgress)) {
+      this.db.readingProgress = [];
+      changed = true;
+    }
+    const hasDemoUser = (this.db.users || []).some((u) => u.id === "u-sv-01");
+    const hasDemoProgress = this.db.readingProgress.some((p) => p.userId === "u-sv-01");
+    if (hasDemoUser && !hasDemoProgress) {
+      const demoSeed = [
+        { workId: "w-chi-pheo", progress: 85 },
+        { workId: "w-truyen-kieu", progress: 60 },
+        { workId: "w-hai-dua-tre", progress: 40 },
+        { workId: "w-tat-den", progress: 25 }
+      ];
+      demoSeed.forEach((d) => {
+        if ((this.db.works || []).some((w) => w.id === d.workId)) {
+          this.db.readingProgress.push({
+            id: this.uid("rp"),
+            userId: "u-sv-01",
+            workId: d.workId,
+            progress: d.progress,
+            updatedAt: new Date().toISOString()
+          });
+          changed = true;
+        }
+      });
+    }
+    if (changed) this.persist();
   }
 
   persist() {
@@ -161,22 +246,109 @@ class VanFlowAPI {
     return true;
   }
 
+  /* Tên viết tắt từ họ tên đầy đủ, dùng khi tài khoản thật chưa có hồ sơ demo sẵn */
+  initialsOf(name) {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    const picked = parts.slice(-2);
+    return picked.map((p) => p[0]).join("").toUpperCase() || "HS";
+  }
+
   /* Domain Helpers */
   async getCurrentStudent() {
     const user = await this.getById("users", this.currentUserId);
-    return user || { id: "u-sv-01", name: "Trần Đức Bảo", studentCode: "2551271125", className: "67ANM2", avatarInitials: "TB" };
+    if (user) {
+      // Có hồ sơ demo cục bộ khớp id — nếu đang đăng nhập tài khoản thật thì ghép tên/email thật lên trên,
+      // giữ nguyên các số liệu minh họa còn lại (streak, targetScore...) để giao diện không bị trống.
+      if (this.realUser) {
+        return Object.assign({}, user, {
+          name: this.realUser.name,
+          email: this.realUser.email || user.email
+        });
+      }
+      return user;
+    }
+    if (this.realUser) {
+      // Tài khoản học sinh thật (mới lập hoặc chưa có dữ liệu demo riêng) — trả hồ sơ trống đúng với tài khoản này,
+      // KHÔNG dùng lại dữ liệu của "Trần Đức Bảo" nữa.
+      return {
+        id: this.currentUserId,
+        name: this.realUser.name,
+        studentCode: "—",
+        className: this.realClassName || "Chưa vào lớp",
+        avatarInitials: this.initialsOf(this.realUser.name),
+        streakDays: 0
+      };
+    }
+    return { id: "u-sv-01", name: "Trần Đức Bảo", studentCode: "2551271125", className: "67ANM2", avatarInitials: "TB" };
   }
 
-  async getWorks() { return this.list("works"); }
+  // Tiến độ đọc (%) là dữ liệu RIÊNG của từng học sinh, tách khỏi "works" (nội dung tác phẩm dùng chung).
+  async getWorks() {
+    const works = await this.list("works");
+    const mine = await this.getReadingProgress();
+    const recordMap = Object.fromEntries(mine.map((p) => [p.workId, p]));
+    return works.map((w) => {
+      const rec = recordMap[w.id];
+      return Object.assign({}, w, {
+        progress: rec ? Number(rec.progress || 0) : 0,
+        lastScrollPct: rec && typeof rec.lastScrollPct === "number" ? rec.lastScrollPct : (rec ? Number(rec.progress || 0) : 0),
+        lastSectionIndex: rec && typeof rec.lastSectionIndex === "number" ? rec.lastSectionIndex : 0,
+        lastReadAt: rec ? rec.updatedAt : null
+      });
+    });
+  }
+  async getReadingProgress() {
+    const all = await this.list("readingProgress");
+    return all.filter((p) => p.userId === this.currentUserId);
+  }
+  async setReadingProgress(workId, progress, extra = {}) {
+    await this.init();
+    const clamped = Math.max(0, Math.min(100, Math.round(progress)));
+    if (!Array.isArray(this.db.readingProgress)) this.db.readingProgress = [];
+    const idx = this.db.readingProgress.findIndex((p) => p.userId === this.currentUserId && p.workId === workId);
+    const now = new Date().toISOString();
+    const patch = {
+      progress: clamped,
+      updatedAt: now
+    };
+    if (typeof extra.lastScrollPct === "number") {
+      patch.lastScrollPct = Math.max(0, Math.min(100, Math.round(extra.lastScrollPct)));
+    }
+    if (typeof extra.lastSectionIndex === "number") {
+      patch.lastSectionIndex = Math.max(0, Math.floor(extra.lastSectionIndex));
+    }
+    if (idx === -1) {
+      this.db.readingProgress.push(Object.assign({
+        id: this.uid("rp"),
+        userId: this.currentUserId,
+        workId
+      }, patch));
+    } else {
+      this.db.readingProgress[idx] = Object.assign({}, this.db.readingProgress[idx], patch);
+    }
+    this.persist();
+    return clamped;
+  }
   async getCharactersByWork(workId) {
     const all = await this.list("characters");
     return all.filter((c) => c.workId === workId);
   }
-  async getOutlines() { return this.list("outlines"); }
-  async getEssays() { return this.list("essays"); }
+  // 3 hàm dưới đây là dữ liệu RIÊNG của từng học sinh (bài nộp, dàn ý, kết quả quiz),
+  // nên luôn lọc theo đúng currentUserId — tránh hiện lẫn dữ liệu của tài khoản khác.
+  async getOutlines() {
+    const all = await this.list("outlines");
+    return all.filter((o) => o.userId === this.currentUserId);
+  }
+  async getEssays() {
+    const all = await this.list("essays");
+    return all.filter((e) => e.userId === this.currentUserId);
+  }
   async getRubrics() { return this.list("rubrics"); }
   async getQuizzes() { return this.list("quizzes"); }
-  async getQuizResults() { return this.list("quizResults"); }
+  async getQuizResults() {
+    const all = await this.list("quizResults");
+    return all.filter((q) => q.userId === this.currentUserId);
+  }
 
   /* Ghi chú đọc hiểu lưu riêng để giữ đúng 9 thực thể chuẩn trong db.json */
   getAnnotations(workId) {

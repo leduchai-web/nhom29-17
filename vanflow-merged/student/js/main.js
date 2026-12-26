@@ -109,4 +109,14 @@
     initSidebar();
     hydrateShell();
   });
+
+  (function loadVanFlowHub() {
+    if (window.__VANFLOW_HUB_MOUNTED__ || document.getElementById("vf-hub-script")) return;
+    const p = window.location.pathname.replace(/\\/g, "/");
+    const prefix = p.includes("/pages/") ? "../../" : "../";
+    const s = document.createElement("script");
+    s.id = "vf-hub-script";
+    s.src = prefix + "js/vanflow-hub.js";
+    document.head.appendChild(s);
+  })();
 })();

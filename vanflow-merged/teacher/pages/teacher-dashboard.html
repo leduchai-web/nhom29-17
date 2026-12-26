@@ -22,7 +22,9 @@
       <div class="vf-t-page-head">
         <div>
           <p class="vf-t-kicker">Bảng điều khiển</p>
-          <h1 class="vf-t-title" id="classTitle">Lớp của tôi</h1>
+          <h1 class="vf-t-title" id="classTitle"><span id="classTitleText">Lớp của tôi</span>
+            <span class="vf-t-tag vf-t-tag--gold" id="classCodeTag" style="vertical-align:middle;font-size:0.6em;letter-spacing:.06em;cursor:pointer" title="Bấm để sao chép mã lớp">Mã lớp: …</span>
+          </h1>
           <p class="vf-t-subtitle" id="classSub">Đang tải dữ liệu lớp…</p>
         </div>
         <div class="vf-t-tools">
@@ -115,6 +117,9 @@
     <div class="vf-container vf-t-foot-inner"></div>
   </footer>
 
+  <!-- Dữ liệu & phiên đăng nhập THẬT của hệ thống (dùng để lấy đúng mã lớp mà học sinh sẽ nhập) -->
+  <script src="../../js/data.js"></script>
+  <script src="../../js/api.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/teacher-shell.js"></script>
   <script>
@@ -123,6 +128,17 @@
 
     VT.renderFooter('<a href="../../student/pages/student-dashboard.html" title="Mở khu vực học sinh">Mở thử khu vực học sinh</a> ·');
     if (!VT.guardTeacherRole()) return;
+
+    /* Lớp & mã lớp THẬT theo tài khoản giáo viên đang đăng nhập ở hệ thống chính (không phải dữ liệu minh họa riêng của khu Giáo viên). */
+    var realClass = null, realTeacherUser = null;
+    try {
+      if (typeof API !== "undefined" && API.currentUser) {
+        realTeacherUser = API.currentUser();
+        if (realTeacherUser && realTeacherUser.role === "teacher" && realTeacherUser.classId) {
+          realClass = API._db().classes.find(function (c) { return c.id === realTeacherUser.classId; }) || null;
+        }
+      }
+    } catch (e) { /* mở trực tiếp bằng file:// hoặc chưa đăng nhập ở hệ thống chính */ }
 
     var teacher = VT.getTeacher();
 
@@ -169,7 +185,31 @@
         : null;
       var openTasks = tasks.filter(function (t) { return t.status !== "closed"; });
 
-      document.getElementById("classTitle").textContent = "Lớp " + teacher.className;
+      document.getElementById("classTitleText").textContent = realClass ? realClass.name : ("Lớp " + teacher.className);
+      var codeTag = document.getElementById("classCodeTag");
+      if (realClass && realClass.code) {
+        // Mã lớp THẬT: trùng với mã mà trang "Nhập mã lớp" của học sinh kiểm tra, nên chắc chắn dùng được.
+        var realName = String(realClass.name || "").replace(/^Lớp\s+/i, "");
+        codeTag.textContent = "Mã lớp " + realName + ": " + realClass.code;
+        codeTag.title = "Mã lớp thật của " + realClass.name + " — bấm để sao chép, học sinh dùng mã này ở trang \"Nhập mã lớp\" sau khi đăng nhập.";
+        codeTag.onclick = function () {
+          navigator.clipboard.writeText(realClass.code).then(function () {
+            VT.toast("Đã sao chép mã lớp " + realClass.code + " (" + realClass.name + "). Gửi mã này cho học sinh để các em vào lớp.");
+          });
+        };
+      } else if (teacher.classCode) {
+        // Dữ liệu minh họa của riêng khu Giáo viên (chưa đăng nhập ở hệ thống chính) — chỉ để xem demo giao diện,
+        // KHÔNG dùng được ở trang "Nhập mã lớp" của học sinh vì đó là hai kho dữ liệu khác nhau.
+        codeTag.textContent = "Mã lớp (demo): " + teacher.classCode;
+        codeTag.title = "Đây là mã minh họa của khu Giáo viên khi mở độc lập, không liên kết với tài khoản học sinh thật. Hãy đăng nhập ở trang chủ VănFlow bằng tài khoản giáo viên để lấy mã lớp thật.";
+        codeTag.onclick = function () {
+          navigator.clipboard.writeText(teacher.classCode).then(function () {
+            VT.toast("Đã sao chép mã minh họa " + teacher.classCode + ". Lưu ý: mã này KHÔNG dùng được cho học sinh thật, hãy đăng nhập bằng tài khoản giáo viên thật để lấy mã lớp thật.", "error");
+          });
+        };
+      } else {
+        codeTag.style.display = "none";
+      }
       document.getElementById("classSub").textContent =
         teacher.name + " · " + students.length + " học sinh · " +
         openTasks.length + " đề bài đang mở · điểm trung bình bài viết " +
@@ -216,7 +256,9 @@
       document.getElementById("headBanner").innerHTML = emptyClass
         ? '<div class="vf-t-banner vf-t-banner--danger"><span>⚠</span><span><b>Lớp ' +
           VT.escapeHTML(teacher.className) + " hiện không có học sinh nào.</b> Mọi số liệu bên dưới sẽ trống — đây là trạng thái rỗng thật của hệ thống khi giáo viên mới nhận lớp.</span></div>"
-        : '<div class="vf-t-banner vf-t-banner--ok"><span>◈</span><span>Toàn bộ dữ liệu đọc từ <b>LocalStorage</b> qua <code>js/api.js</code>. Đổi giáo viên ở góc trên bên phải để thấy phạm vi dữ liệu thay đổi theo lớp.</span></div>';
+        : realClass
+          ? '<div class="vf-t-banner vf-t-banner--ok"><span>◈</span><span>Mã lớp phía trên là mã <b>thật</b> của tài khoản giáo viên bạn đang đăng nhập — học sinh dùng đúng mã này để vào lớp. Riêng các số liệu bài viết/quiz bên dưới vẫn là dữ liệu minh họa của khu Giáo viên, chưa nối với lớp thật.</span></div>'
+          : '<div class="vf-t-banner vf-t-banner--ok"><span>◈</span><span>Toàn bộ dữ liệu đọc từ <b>LocalStorage</b> qua <code>js/api.js</code>. Đổi giáo viên ở góc trên bên phải để thấy phạm vi dữ liệu thay đổi theo lớp.</span></div>';
     }
 
     /* ---------- Bài chờ chấm ---------- */
