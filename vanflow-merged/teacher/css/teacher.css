@@ -160,7 +160,17 @@ html, body { margin: 0; padding: 0; }
 .vf-t-tools { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 
 /* ---------- 03 · KPI ---------- */
-.vf-t-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.vf-t-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.vf-t-class-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+.vf-t-class-pill {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.34rem 0.78rem; border-radius: 999px;
+  border: 1px solid var(--vf-border); background: var(--vf-bg-card);
+  color: var(--vf-forest-ink); font-size: 0.78rem; font-weight: 600;
+  cursor: pointer; transition: all 140ms ease;
+}
+.vf-t-class-pill:hover { border-color: var(--vf-forest); }
+.vf-t-class-pill.is-active { background: var(--vf-forest); border-color: var(--vf-forest); color: #FAF6EE; }
 .vf-t-kpi {
   background: var(--vf-bg-card); border: 1px solid var(--vf-border);
   border-radius: var(--vf-radius); padding: 1.1rem 1.2rem; box-shadow: var(--vf-shadow);

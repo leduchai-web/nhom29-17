@@ -41,6 +41,29 @@
         </div>
 
         <div class="card card-pad">
+          <div class="row between wrap mb-2" style="gap:10px">
+            <div>
+              <h3 class="section-title" style="font-size:21px">Lớp học &amp; Giáo viên phụ trách</h3>
+              <span class="small muted" id="ad-classes-sub">Danh sách lớp, cô/thầy giáo chủ nhiệm và sĩ số học sinh</span>
+            </div>
+            <a class="link-arrow" href="admin-user-management.html#classes">Quản lý lớp →</a>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Lớp học</th>
+                  <th>Mã lớp</th>
+                  <th>Giáo viên phụ trách</th>
+                  <th>Sĩ số</th>
+                </tr>
+              </thead>
+              <tbody id="ad-classes-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card card-pad">
           <h3 class="section-title mb-2" style="font-size:21px">Phân bố người dùng theo vai trò</h3>
           <div id="ad-roles" class="col" style="gap:14px"></div>
         </div>
@@ -119,6 +142,25 @@
       VF.qs("#ad-alerts").innerHTML = alerts.length
         ? '<div class="grid cols-' + Math.min(alerts.length, 3) + '">' + alerts.map(a => '<div class="panel-note ' + a.tone + '"><span class="label">Cần lưu ý · ' + VF.esc(a.title) + '</span>' + VF.esc(a.body) + '</div>').join("") + '</div>'
         : '<div class="panel-note green"><span class="label">Hệ thống ổn định</span>Không có cảnh báo nào cần xử lý ngay.</div>';
+
+      // Lớp học & Giáo viên phụ trách
+      const activeClasses = (db.classes || []).filter(c => c.status !== "archived");
+      const totalClassStudents = activeClasses.reduce((s, c) => s + Number(c.studentCount || 0), 0);
+      VF.qs("#ad-classes-sub").textContent = activeClasses.length + " lớp đang hoạt động · Tổng sĩ số " + totalClassStudents + " học sinh";
+      VF.qs("#ad-classes-body").innerHTML = activeClasses.length
+        ? activeClasses.map(c => {
+            const teacher = users.find(x => x.id === c.teacherId);
+            const enrolled = users.filter(x => x.role === "student" && x.status !== "archived" && x.classId === c.id).length;
+            return '<tr>' +
+              '<td><span class="cell-title">' + VF.esc(c.name) + '</span><div class="cell-sub">Khối ' + VF.esc(c.grade) + '</div></td>' +
+              '<td><code style="letter-spacing:.08em;font-weight:600">' + VF.esc(c.code || "—") + '</code></td>' +
+              '<td>' + (teacher
+                ? '<span class="cell-title">' + VF.esc(teacher.name) + '</span><div class="cell-sub">' + VF.esc(teacher.email) + '</div>'
+                : '<span class="muted">Chưa phân công</span>') + '</td>' +
+              '<td><span class="badge solid">' + Number(c.studentCount || 0) + ' học sinh</span><div class="cell-sub">' + enrolled + ' tài khoản đã vào lớp</div></td>' +
+              '</tr>';
+          }).join("")
+        : '<tr><td colspan="4" class="small muted" style="text-align:center;padding:18px">Chưa có lớp học nào.</td></tr>';
 
       // Phân bố vai trò
       const roles = [

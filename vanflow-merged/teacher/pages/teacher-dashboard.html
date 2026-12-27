@@ -26,6 +26,7 @@
             <span class="vf-t-tag vf-t-tag--gold" id="classCodeTag" style="vertical-align:middle;font-size:0.6em;letter-spacing:.06em;cursor:pointer" title="Bấm để sao chép mã lớp">Mã lớp: …</span>
           </h1>
           <p class="vf-t-subtitle" id="classSub">Đang tải dữ liệu lớp…</p>
+          <div class="vf-t-class-pills" id="teacherClassPills" hidden></div>
         </div>
         <div class="vf-t-tools">
           <a href="teacher-work-manage.html" class="vf-t-btn">Tác phẩm &amp; bản đồ</a>
@@ -57,8 +58,9 @@
             <div class="vf-t-panel-head">
               <div>
                 <h2 class="vf-t-panel-title">Học sinh trong lớp</h2>
-                <p class="vf-t-panel-sub">Danh sách lấy từ kho dữ liệu mẫu, lọc theo lớp của giáo viên đang đăng nhập.</p>
+                <p class="vf-t-panel-sub" id="studentsPanelSub">Danh sách học sinh thuộc lớp của giáo viên đang đăng nhập.</p>
               </div>
+              <span class="vf-t-tag vf-t-tag--green" id="studentCountTag">— học sinh</span>
             </div>
             <div class="vf-t-panel-body vf-t-table-scroll" id="studentsArea"></div>
           </section>
@@ -130,12 +132,20 @@
     if (!VT.guardTeacherRole()) return;
 
     /* Lớp & mã lớp THẬT theo tài khoản giáo viên đang đăng nhập ở hệ thống chính (không phải dữ liệu minh họa riêng của khu Giáo viên). */
-    var realClass = null, realTeacherUser = null;
+    var realClass = null, realTeacherUser = null, realClasses = [], realDb = null;
     try {
       if (typeof API !== "undefined" && API.currentUser) {
         realTeacherUser = API.currentUser();
-        if (realTeacherUser && realTeacherUser.role === "teacher" && realTeacherUser.classId) {
-          realClass = API._db().classes.find(function (c) { return c.id === realTeacherUser.classId; }) || null;
+        realDb = API._db();
+        if (realTeacherUser && realTeacherUser.role === "teacher") {
+          realClasses = (realDb.classes || []).filter(function (c) {
+            return c.teacherId === realTeacherUser.id && c.status !== "archived";
+          });
+          var qClassId = new URLSearchParams(location.search).get("class");
+          realClass = realClasses.find(function (c) { return c.id === qClassId; })
+            || realClasses.find(function (c) { return c.id === realTeacherUser.classId; })
+            || realClasses[0]
+            || null;
         }
       }
     } catch (e) { /* mở trực tiếp bằng file:// hoặc chưa đăng nhập ở hệ thống chính */ }
@@ -153,6 +163,15 @@
     VanFlowAPI.setSession(teacher.id);
 
     var students = VT.studentsOf(teacher);
+    var realStudents = (realClass && realDb)
+      ? (realDb.users || []).filter(function (u) {
+          return u.role === "student" && u.status !== "archived" && u.classId === realClass.id;
+        })
+      : [];
+    var classSizeTotal = realClass ? Number(realClass.studentCount || realStudents.length || 0) : students.length;
+    var activeStudentCount = realClass
+      ? realStudents.filter(function (u) { return u.status === "active"; }).length
+      : students.filter(function (u) { return u.status === "active"; }).length;
     var studentIds = students.map(function (s) { return Number(s.id); });
     var works = VanFlowAPI.getAll("works");
     var tasks = VanFlowAPI.getAll("writingTasks").filter(function (t) {
@@ -210,8 +229,27 @@
       } else {
         codeTag.style.display = "none";
       }
+      var pillsEl = document.getElementById("teacherClassPills");
+      if (pillsEl && realClasses.length > 1) {
+        pillsEl.hidden = false;
+        pillsEl.innerHTML = realClasses.map(function (c) {
+          var isAct = realClass && c.id === realClass.id;
+          return '<button type="button" class="vf-t-class-pill' + (isAct ? ' is-active' : '') + '" data-real-class="' + VT.escapeHTML(c.id) + '">' +
+            VT.escapeHTML(c.name) + ' · ' + Number(c.studentCount || 0) + ' HS</button>';
+        }).join("");
+        pillsEl.querySelectorAll("[data-real-class]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var url = new URL(location.href);
+            url.searchParams.set("class", btn.getAttribute("data-real-class"));
+            location.href = url.toString();
+          });
+        });
+      }
+
+      var teacherDisplayName = realTeacherUser ? realTeacherUser.name : teacher.name;
       document.getElementById("classSub").textContent =
-        teacher.name + " · " + students.length + " học sinh · " +
+        teacherDisplayName + " · Sĩ số: " + classSizeTotal + " học sinh" +
+        (realClass ? " (" + realStudents.length + " tài khoản trên hệ thống)" : "") + " · " +
         openTasks.length + " đề bài đang mở · điểm trung bình bài viết " +
         (avg === null ? "chưa có dữ liệu" : avg.toFixed(1) + "/10");
 
@@ -222,6 +260,12 @@
         : null;
 
       var cards = [
+        {
+          label: "Sĩ số lớp", value: classSizeTotal, unit: " HS",
+          note: realClass
+            ? (realStudents.length + " tài khoản đã vào lớp (" + activeStudentCount + " hoạt động)")
+            : (activeStudentCount + " học sinh đang hoạt động")
+        },
         {
           label: "Chờ chấm", value: subs.filter(function (s) { return s.status === "pending"; }).length,
           note: "Bài nộp rồi nhưng chưa có nhận xét", dark: true
@@ -299,8 +343,32 @@
 
     function renderStudents() {
       var box = document.getElementById("studentsArea");
+      var countTag = document.getElementById("studentCountTag");
+      var subEl = document.getElementById("studentsPanelSub");
+      if (countTag) {
+        countTag.textContent = "Sĩ số: " + classSizeTotal + " học sinh";
+      }
+      if (subEl && realClass) {
+        subEl.textContent = "Sĩ số " + realClass.name + ": " + classSizeTotal + " học sinh (" + realStudents.length + " tài khoản đã tham gia lớp trên hệ thống).";
+      }
+
+      if (realClass && realStudents.length) {
+        var realRows = realStudents.map(function (st) {
+          return "<tr><td class='is-name'>" + VT.escapeHTML(st.name) +
+            '<span class="vf-t-cell-note">' + VT.escapeHTML(st.email) + "</span></td>" +
+            "<td>" + VT.statusTag(st.status) + "</td>" +
+            "<td>" + VT.escapeHTML(realClass.name) + "</td>" +
+            "<td>" + VT.fmtDate((st.createdAt || "").slice(0, 10)) + "</td>" +
+            "<td class='is-actions'><span class='vf-t-tag vf-t-tag--green'>Đã vào lớp</span></td></tr>";
+        }).join("");
+        box.innerHTML = '<table class="vf-t-table"><thead><tr>' +
+          "<th>Học sinh</th><th>Trạng thái</th><th>Lớp</th><th>Ngày tham gia</th><th></th>" +
+          "</tr></thead><tbody>" + realRows + "</tbody></table>";
+        return;
+      }
+
       if (!students.length) {
-        VT.renderEmpty(box, "Chưa có học sinh", "Tài khoản học sinh do khu Quản trị tạo; trang giáo viên chỉ đọc danh sách theo lớp.");
+        VT.renderEmpty(box, "Chưa có học sinh", "Sĩ số khai báo: " + classSizeTotal + " học sinh. Hiện chưa có tài khoản học sinh nào nhập mã lớp để tham gia.");
         return;
       }
 

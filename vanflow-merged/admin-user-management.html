@@ -47,7 +47,9 @@
 
     function init() {
       const className = id => { const c = API._db().classes.find(x => x.id === id); return c ? c.name : "—"; };
-      const teacherName = id => { const t = API._db().users.find(x => x.id === id); return t ? t.name : "—"; };
+      const teacherObj = id => API._db().users.find(x => x.id === id) || null;
+      const teacherName = id => { const t = teacherObj(id); return t ? t.name : "Chưa phân công"; };
+      const enrolledCount = classId => API._db().users.filter(x => x.role === "student" && x.status !== "archived" && x.classId === classId).length;
       const ROLE = { student: "Học sinh", teacher: "Giáo viên", admin: "Quản trị" };
       const roleBadge = r => '<span class="badge ' + (r === "admin" ? "solid" : r === "teacher" ? "amber" : "blue") + '">' + ROLE[r] + "</span>";
 
@@ -180,14 +182,17 @@
         searchPlaceholder: "Tìm lớp…",
         createLabel: "+ Thêm lớp",
         sort: { key: "name", dir: "asc" },
-        filters: [{ key: "grade", label: "Khối", options: [{ value: "9", label: "Khối 9" }, { value: "10", label: "Khối 10" }, { value: "12", label: "Khối 12" }] }],
+        filters: [
+          { key: "grade", label: "Khối", options: [{ value: "9", label: "Khối 9" }, { value: "10", label: "Khối 10" }, { value: "12", label: "Khối 12" }] },
+          { key: "teacherId", label: "Giáo viên", options: API._db().users.filter(x => x.role === "teacher" && x.status !== "archived").map(t => ({ value: t.id, label: t.name })) }
+        ],
         columns: [
           { key: "name", label: "Lớp", sortable: true, render: r => '<span class="cell-title">' + VF.esc(r.name) + "</span>" },
           { key: "grade", label: "Khối", sortable: true, render: r => "Khối " + r.grade },
           { key: "code", label: "Mã lớp", render: r => '<code style="letter-spacing:.08em;font-weight:600">' + VF.esc(r.code || "—") + '</code> ' +
             '<button type="button" class="btn btn-ghost btn-sm" title="Sao chép mã lớp" onclick="navigator.clipboard.writeText(\'' + VF.esc(r.code || "") + '\').then(()=>VF.toast(\'Đã sao chép mã lớp.\',\'success\'))">Sao chép</button>' },
-          { key: "teacherId", label: "Giáo viên chủ nhiệm", render: r => VF.esc(teacherName(r.teacherId)) },
-          { key: "studentCount", label: "Sĩ số", sortable: true, render: r => r.studentCount + " học sinh" }
+          { key: "teacherId", label: "Giáo viên chủ nhiệm", render: r => { const t = teacherObj(r.teacherId); return t ? '<span class="cell-title">' + VF.esc(t.name) + '</span><div class="cell-sub">' + VF.esc(t.email) + '</div>' : '<span class="muted">Chưa phân công</span>'; } },
+          { key: "studentCount", label: "Sĩ số", sortable: true, render: r => '<span class="badge solid">' + Number(r.studentCount || 0) + ' học sinh</span><div class="cell-sub">' + enrolledCount(r.id) + ' tài khoản trên hệ thống</div>' }
         ],
         rowActions: r => '<button class="btn btn-outline btn-sm" data-action="edit">Sửa</button>' +
           '<button class="btn btn-ghost btn-sm" data-action="regen-code" title="Tạo mã lớp mới, mã cũ sẽ không còn dùng được">Mã mới</button>' +
@@ -244,12 +249,17 @@
         });
       }
 
-      VF.qsa("#um-tabs .tab").forEach(b => b.addEventListener("click", () => {
-        VF.qsa("#um-tabs .tab").forEach(x => x.classList.toggle("active", x === b));
-        const t = b.getAttribute("data-tab");
+      function activateTab(t) {
+        VF.qsa("#um-tabs .tab").forEach(x => x.classList.toggle("active", x.getAttribute("data-tab") === t));
         VF.qs("#um-users").hidden = t !== "users";
         VF.qs("#um-classes").hidden = t !== "classes";
+      }
+
+      VF.qsa("#um-tabs .tab").forEach(b => b.addEventListener("click", () => {
+        activateTab(b.getAttribute("data-tab"));
       }));
+
+      if (location.hash === "#classes") activateTab("classes");
     }
   </script>
 </body>
