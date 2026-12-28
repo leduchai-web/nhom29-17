@@ -131,6 +131,8 @@
     VT.renderFooter('<a href="../../student/pages/student-dashboard.html" title="Mở khu vực học sinh">Mở thử khu vực học sinh</a> ·');
     if (!VT.guardTeacherRole()) return;
 
+    var teacher = VT.getTeacher();
+
     /* Lớp & mã lớp THẬT theo tài khoản giáo viên đang đăng nhập ở hệ thống chính (không phải dữ liệu minh họa riêng của khu Giáo viên). */
     var realClass = null, realTeacherUser = null, realClasses = [], realDb = null;
     try {
@@ -138,19 +140,22 @@
         realTeacherUser = API.currentUser();
         realDb = API._db();
         if (realTeacherUser && realTeacherUser.role === "teacher") {
-          realClasses = (realDb.classes || []).filter(function (c) {
-            return c.teacherId === realTeacherUser.id && c.status !== "archived";
-          });
-          var qClassId = new URLSearchParams(location.search).get("class");
-          realClass = realClasses.find(function (c) { return c.id === qClassId; })
-            || realClasses.find(function (c) { return c.id === realTeacherUser.classId; })
-            || realClasses[0]
-            || null;
+          var matchesSelected = !teacher || realTeacherUser.name === teacher.name;
+          if (matchesSelected) {
+            realClasses = (realDb.classes || []).filter(function (c) {
+              return c.teacherId === realTeacherUser.id && c.status !== "archived";
+            });
+            var qClassId = new URLSearchParams(location.search).get("class");
+            realClass = realClasses.find(function (c) { return c.id === qClassId; })
+              || realClasses.find(function (c) { return c.id === realTeacherUser.classId; })
+              || realClasses[0]
+              || null;
+          } else {
+            realTeacherUser = null;
+          }
         }
       }
     } catch (e) { /* mở trực tiếp bằng file:// hoặc chưa đăng nhập ở hệ thống chính */ }
-
-    var teacher = VT.getTeacher();
 
     if (!teacher) {
       VT.renderError(document.getElementById("kpiArea"), "Kho dữ liệu không còn tài khoản giáo viên nào. Hãy khôi phục dữ liệu mẫu.", function () {
@@ -246,7 +251,7 @@
         });
       }
 
-      var teacherDisplayName = realTeacherUser ? realTeacherUser.name : teacher.name;
+      var teacherDisplayName = teacher ? teacher.name : (realTeacherUser ? realTeacherUser.name : "Giáo viên");
       document.getElementById("classSub").textContent =
         teacherDisplayName + " · Sĩ số: " + classSizeTotal + " học sinh" +
         (realClass ? " (" + realStudents.length + " tài khoản trên hệ thống)" : "") + " · " +

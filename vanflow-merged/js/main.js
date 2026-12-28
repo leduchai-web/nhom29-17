@@ -122,7 +122,7 @@ window.VF = (function () {
     const items = [
       { role: "guest", label: "Khách", desc: "Trang chủ, xem trước tác phẩm mẫu, đăng ký / đăng nhập" },
       { role: "student", label: "Học sinh · Minh Anh", desc: "Kiểm thử phân quyền (mở trang Admin sẽ sang 403.html)" },
-      { role: "teacher", label: "Giáo viên · Trần Thị B", desc: "Kiểm thử phân quyền (mở trang Admin sẽ sang 403.html)" },
+      { role: "teacher", label: "Giáo viên · Phạm Thanh Hương", desc: "Kiểm thử phân quyền (mở trang Admin sẽ sang 403.html)" },
       { role: "admin", label: "Quản trị viên", desc: "Dashboard Admin, quản lý tài khoản/lớp, cấu hình hệ thống" }
     ];
     const body = items.map(i =>
@@ -148,7 +148,7 @@ window.VF = (function () {
     const demos = [
       { role: "admin", label: "Quản trị viên", email: "admin@vanflow.vn", pass: "admin123" },
       { role: "student", label: "Học sinh · Minh Anh", email: "minhanh@vanflow.vn", pass: "hocsinh123" },
-      { role: "teacher", label: "Giáo viên · Trần Thị B", email: "tranthib@vanflow.vn", pass: "giaovien123" }
+      { role: "teacher", label: "Giáo viên · Phạm Thanh Hương", email: "tranthib@vanflow.vn", pass: "giaovien123" }
     ];
     openModal({
       title: "Đăng nhập VănFlow",

@@ -1,10 +1,10 @@
 /* VănFlow — dữ liệu mẫu (seed). Nạp vào LocalStorage qua api.js lần đầu mở trang. */
 window.VANFLOW_SEED = {
-  meta: { app: "VănFlow", version: 3, seededAt: "2026-12-24T07:00:00.000Z" },
+  meta: { app: "VănFlow", version: 4, seededAt: "2026-12-24T07:00:00.000Z" },
 
   users: [
     { id: "u-admin", name: "Quản trị viên", email: "admin@vanflow.vn", password: "admin123", role: "admin", classId: null, status: "active", avatar: "QT", createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-10T02:00:00.000Z" },
-    { id: "u-gv-b", name: "Trần Thị B", email: "tranthib@vanflow.vn", password: "giaovien123", role: "teacher", classId: "c-10a1", status: "active", avatar: "TB", createdAt: "2026-09-02T02:00:00.000Z", updatedAt: "2026-12-12T02:00:00.000Z" },
+    { id: "u-gv-b", name: "Phạm Thanh Hương", email: "tranthib@vanflow.vn", password: "giaovien123", role: "teacher", classId: "c-10a1", status: "active", avatar: "TH", createdAt: "2026-09-02T02:00:00.000Z", updatedAt: "2026-12-12T02:00:00.000Z" },
     { id: "u-gv-nam", name: "Lê Văn Nam", email: "levannam@vanflow.vn", password: "giaovien123", role: "teacher", classId: "c-12a3", status: "active", avatar: "LN", createdAt: "2026-09-03T02:00:00.000Z", updatedAt: "2026-12-08T02:00:00.000Z" },
     { id: "u-hs-anh", name: "Minh Anh", email: "minhanh@vanflow.vn", password: "hocsinh123", role: "student", classId: "c-9a2", status: "active", avatar: "MA", createdAt: "2026-09-05T02:00:00.000Z", updatedAt: "2026-12-14T02:00:00.000Z" },
     { id: "u-hs-binh", name: "Quốc Bình", email: "quocbinh@vanflow.vn", password: "hocsinh123", role: "student", classId: "c-9a2", status: "active", avatar: "QB", createdAt: "2026-09-05T02:00:00.000Z", updatedAt: "2026-12-13T02:00:00.000Z" },
@@ -15,7 +15,7 @@ window.VANFLOW_SEED = {
 
   classes: [
     { id: "c-9a2", name: "Lớp 9A2", grade: 9, teacherId: "u-gv-b", studentCount: 38, code: "K3F9QD", createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-01T02:00:00.000Z" },
-    { id: "c-10a1", name: "Lớp 10A1", grade: 10, teacherId: "u-gv-b", studentCount: 41, code: "7XZP2M", createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-01T02:00:00.000Z" },
+    { id: "c-10a1", name: "Lớp 12A1", grade: 12, teacherId: "u-gv-b", studentCount: 41, code: "7XZP2M", createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-01T02:00:00.000Z" },
     { id: "c-12a3", name: "Lớp 12A3", grade: 12, teacherId: "u-gv-nam", studentCount: 35, code: "N5W8YT", createdAt: "2026-09-01T02:00:00.000Z", updatedAt: "2026-12-01T02:00:00.000Z" }
   ],
 
@@ -234,10 +234,10 @@ window.VANFLOW_SEED = {
   ],
 
   notifications: [
-    { id: "nt-1", userId: "u-hs-anh", title: "Bài viết đã được chấm", body: "Cô Trần Thị B đã chấm bài 'Tình cha con'. Xem điểm và phản hồi.", kind: "success", read: false, link: "student-writing.html", createdAt: "2026-12-14T03:00:00.000Z", updatedAt: "2026-12-14T03:00:00.000Z" },
+    { id: "nt-1", userId: "u-hs-anh", title: "Bài viết đã được chấm", body: "Cô Phạm Thanh Hương đã chấm bài 'Tình cha con'. Xem điểm và phản hồi.", kind: "success", read: false, link: "student-writing.html", createdAt: "2026-12-14T03:00:00.000Z", updatedAt: "2026-12-14T03:00:00.000Z" },
     { id: "nt-2", userId: "u-hs-anh", title: "Bài tập mới: Lập dàn ý", body: "Hạn nộp 19/12. Dùng trình lập dàn ý 3 bước.", kind: "info", read: false, link: "student-outline.html", createdAt: "2026-12-12T02:00:00.000Z", updatedAt: "2026-12-12T02:00:00.000Z" },
     { id: "nt-3", userId: "u-gv-b", title: "2 bài viết chờ chấm", body: "Lớp 9A1 và 9A2 có bài nộp mới môn Ngữ văn.", kind: "warning", read: false, link: "teacher-grading.html", createdAt: "2026-12-15T10:00:00.000Z", updatedAt: "2026-12-15T10:00:00.000Z" },
-    { id: "nt-4", userId: "u-admin", title: "Tài khoản bị vô hiệu hóa", body: "Hoàng Duy (10A1) đã được chuyển sang trạng thái vô hiệu.", kind: "info", read: true, link: "admin-user-management.html", createdAt: "2026-12-09T02:00:00.000Z", updatedAt: "2026-12-09T02:00:00.000Z" }
+    { id: "nt-4", userId: "u-admin", title: "Tài khoản bị vô hiệu hóa", body: "Hoàng Duy (12A1) đã được chuyển sang trạng thái vô hiệu.", kind: "info", read: true, link: "admin-user-management.html", createdAt: "2026-12-09T02:00:00.000Z", updatedAt: "2026-12-09T02:00:00.000Z" }
   ],
 
   config: {
